@@ -1,0 +1,10 @@
+name = "logic-dsl"
+version = "0.1.0"
+defaultTargets = ["logic-dsl"]
+
+[[lean_lib]]
+name = "LogicDsl"
+
+[[lean_exe]]
+name = "logic-dsl"
+root = "Main"
