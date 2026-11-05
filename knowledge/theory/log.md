@@ -1,0 +1,29 @@
+# Update Log
+
+## 2026-11-05
+
+- **Planning navigation**: Updated the theory index to point to coarse phase
+  order and defer concrete proof goals to the active phase's mini-plan.
+
+- **Full scope audit**: Reviewed all supporting articles. Removed the remaining
+  implication that contextual checking must follow a simpler first language;
+  declaration contexts are needed whenever a language requires them. Clarified
+  that the theory index is supporting material, with sequencing supplied by the
+  language roadmap.
+
+- **Scope cleanup**: Made the typed-embedding explanation independent of the
+  deferred ALC case study and removed its incoming overview-section link.
+
+- **Embedding boundary**: Removed the typed-embedding article's commitment to
+  concrete ALC syntax and splice sorts. The ALC stage will choose its own contract
+  when active; the handoff scaffold and inherited decisions are deferred references.
+
+## 2026-10-26
+
+- **Navigation**: Updated the ALC example link to its section in the project overview.
+
+- **References**: Removed transfer-document citations; retained the developed theory articles and links to language-design and Lean primary sources.
+
+- **Design synthesis**: Digested the tutorial transfer into subject-level articles on embedded languages, typed embedding, static semantics, and scope/continuations. Corrected the review interpretation: the subject is DSL design; formal logics supply object languages.
+
+- **Creation**: Added the DSL boundary article as a standalone design explanation, linked to the handoff and current module plan.

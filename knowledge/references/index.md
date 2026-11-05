@@ -1,0 +1,9 @@
+# References
+
+- [Logic-Based Modeling Language Sources](./logic-languages.md) - Assesses primary sources for the selected language fragments and the semantic boundaries between lineage branches.
+- [Programming-Language and DSL Design Resources](./language-design.md) - Identifies supplementary language-design and host-extensibility resources for the logic-language lineage.
+- [Lean Language and Build Resources](./lean.md) - Collects official resources for language extensions and Lake alongside the local toolchain pin.
+- [OKF and Lean Project Organization](./okf.md) - Records the bundle format, validation tooling, and reusable workflow for integrated theory and Lean development.
+- [Reading PLAI for Logic DSL Design](./plai-reading-guide.md) - Provides supplementary chapter-by-chapter reading priorities for PLAI 3.2.5, with revisiting triggers from the language lineage.
+- [Deferred ALC Reference Archive](./alc-handoff.md) - Locates the preserved ALC scaffolds and historical design notes for consultation at the description-logic stage.
+- [Update log](./log.md) - Newest-first changes in this scope.

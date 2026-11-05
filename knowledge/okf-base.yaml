@@ -1,0 +1,34 @@
+okf_version: "0.1"
+
+base:
+  name: Logic DSL Knowledge Bundle
+  roots:
+    - path: "."
+  reserved_files:
+    index: index.md
+    log: log.md
+
+profile:
+  types:
+    Project Overview: &concept_fields
+      required: [type, title, description, timestamp]
+      optional: [resource, tags]
+    Architecture Decision: *concept_fields
+    Project Plan: *concept_fields
+    Project Backlog: *concept_fields
+    Tooling Guide: *concept_fields
+    Module Plan: *concept_fields
+    Dependency Decision Record: *concept_fields
+    Theory Article: *concept_fields
+    Language Design: *concept_fields
+    Research Reference: *concept_fields
+    Reading Guide: *concept_fields
+    Project Reference: *concept_fields
+    Software Reference: *concept_fields
+  date_fields: []
+
+hygiene:
+  broken_links: warn
+  reserved_files: error
+  unknown_fields: off
+  split_candidates: off

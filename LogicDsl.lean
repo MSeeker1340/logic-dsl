@@ -1,3 +1,7 @@
--- This module serves as the root of the `LogicDsl` library.
--- Import modules here that should be built as part of the library.
-import LogicDsl.Basic
+/-!
+# Logic DSL project
+
+Library entry point for the language lineage. Add imports as pedagogical
+languages are implemented; no particular logic or shared representation is
+selected by this scaffold.
+-/

@@ -1,6 +1,6 @@
 name = "logic-dsl"
 version = "0.1.0"
-defaultTargets = ["logic-dsl"]
+defaultTargets = ["LogicDsl", "logic-dsl"]
 
 [[lean_lib]]
 name = "LogicDsl"
