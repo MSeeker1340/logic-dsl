@@ -1,5 +1,18 @@
 # Update Log
 
+## 2026-11-06
+
+- **S1 reference and design-only main**: Preserved the complete current S1
+  implementation and syntax at `reference/s1-current-syntax`
+  (`1ea0211351586f6d669b35edf112607494945123`), then returned to the pre-S1 main
+  source baseline. Added only knowledge changes for independent review: the
+  surface-syntax constraints, shared declaration/command document candidate,
+  independent formulas and brace-free query form, open scope/embedding questions,
+  and suspended many-sortedness question. Retained the supporting source review
+  and synchronized overview, roadmap, indexes, and scoped logs. Implementation
+  changes remain on hold; the user will launch the reviewer. The OKF/Lean hook,
+  whitespace checks, and 78 local documentation links/anchors passed on main.
+
 ## 2026-11-05
 
 - **Baseline readiness**: Reviewed the repository for beginning phase-sized

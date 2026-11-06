@@ -1,9 +1,9 @@
 ---
 type: Project Overview
 title: "Logic DSL Project"
-description: "Defines a lineage of logic-based modeling languages embedded in Lean, with implementations and pedagogical proofs about their underlying logical systems."
+description: "Defines the language lineage, surface-syntax decisions and open questions, and source organization for logic DSLs embedded in Lean."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-05T05:10:30Z
+timestamp: 2026-11-06T04:53:18Z
 ---
 
 # Purpose
@@ -108,6 +108,18 @@ and validation without conflating their jobs. The diagram identifies each node's
 new constructs; the [sidenotes below](#lean-sidenotes-along-the-lineage) connect
 those constructs to supporting Lean topics.
 
+The labels F0, Q1, and so on are local planning shorthand, not industry-standard
+language names. Modules and namespaces use descriptive domain names rather than
+these labels.
+
+Progression should apply to the surface language as well as to the represented
+constructs. Preserve familiar grammatical structure when a later variant adds
+expressions or declarations. The
+[surface design review](#query-surface-design-status) separates a formula language,
+context-building declarations, and commands that consume formulas or query
+specifications. This is a design criterion, not a claim that the branches already
+share an AST or have identical semantics.
+
 Pure Horn search earns its place because logical consequence and search order
 can disagree operationally: an answer may exist while depth-first execution
 diverges. The finite-model branch earns its place because relations can describe
@@ -120,6 +132,26 @@ are constraint logic programming, answer-set programming, richer description
 logics and OWL profiles, and richer SPARQL patterns. They remain optional branches
 to consider after their foundations are developed. Full Prolog, Alloy, RDF/SPARQL,
 SHACL, and OWL standards conformance would each be a much larger undertaking.
+
+# Sorts and typing as a candidate extension
+
+**Status: suspended for overview-level review.** No many-sorted or typed extension,
+lineage placement, or concrete sort syntax has been selected. The initial relational
+candidate uses one string domain. Names in `relation Works(person, organization);`
+label argument positions; they do not declare variables or sorts. Lean types used
+to represent an AST do not themselves supply an object-language sorting discipline.
+
+The displayed lineage has no explicit many-sorted increment. The open question is
+whether this warrants a separate teaching increment, a shared discipline introduced
+at an appropriate point, or continued deferral. That choice could affect relation
+signatures, constant declarations, and variable-binder notation. Named positions
+leave a place to describe arguments but do not settle any of those choices.
+
+The [source assessment](../references/logic-languages.md#sorts-and-static-typing)
+retains SMT-LIB, Soufflé, and Alloy as different comparison points. They do not
+establish that one of their sorting disciplines should be adopted. Review this
+question with the whole lineage and its pedagogical goals before selecting syntax
+or implementation work; no new phase is activated by recording it.
 
 # Lean sidenotes along the lineage
 
@@ -253,10 +285,12 @@ variables remain explicit data; they are not Lean metavariables. Runtime search
 continuations and elaboration continuations have different roles. A stage that
 needs no new metaprogramming should say so and reuse its existing frontend.
 
-Names and declarations initially have whole-block visibility; no declaration-order
-semantics is added just to exercise an API. Object-language scope appears when
-query and rule variables need it, then explicit quantifiers deepen that account.
-Introduce additional host mechanisms when a language requirement justifies them.
+Declaration visibility must follow the selected document design. The interleaved
+declaration/command candidate raises a sequential-context question, recorded in the
+[surface review](#query-surface-design-status), rather than requiring a host API
+for its own sake. Vocabulary visibility and object-language variable binding are
+separate scope questions. Introduce additional host mechanisms when the language
+requires them.
 
 Each substantial stage delivers a language account, commented Lean source,
 positive examples, relevant diagnostics, selected pedagogical proofs, and a clear
@@ -264,16 +298,162 @@ account of what its executable and proved results establish. Small reference
 algorithms and focused logical results are sufficient; production
 solver engineering and large theorem inventories are outside the core route.
 
+# Query surface design status
+
+## Review scope and settled constraints
+
+The current work is a design review in the context of the entire lineage. The
+overview records agreed constraints and the current candidate separately from
+questions that still need a decision. Examples in this section are schematic,
+not executable Lean syntax. Implementation changes are suspended pending review.
+
+- Use curly braces for general document/block grouping and semicolons for
+  statement termination. Their C-family familiarity is acceptable.
+- Drop the unexplained `!` suffix from custom DSL entry forms.
+- Declare relation signatures with named positions, for example
+  `relation Works(person, organization);`. Position names describe roles; no sort
+  annotations or sorting discipline have been selected.
+- Keep signatures, facts, and later definitions in a common context container.
+  Their distinct AST roles do not require separate surface blocks. A container
+  including declarations must not be called `facts`.
+- Put ordered answer variables in a query header and make hidden-variable
+  quantification explicit. A `?` marker or omission from the output does not
+  replace an object-language existential binder in the canonical notation.
+- Expose the logical constructs being taught. Both explicit conjunction and a
+  clearly specified implicitly conjunctive formula block can serve that goal;
+  familiar punctuation alone does not establish pedagogical quality.
+- Evaluate syntax by how it can grow along the lineage. Keep the output/formula
+  boundary stable while allowing the permitted terms, formulas, and contextual
+  definitions to grow.
+
+These are project design choices. The [textbook and language comparison](../references/query-notation.md)
+establishes several legitimate teaching presentations, including calculus,
+rules/tableaux, and Alloy's explicitly quantified constraint blocks. It supplies
+no comparative learning-outcome evidence and does not make a particular custom
+wrapper an industry standard.
+
+## Current candidate: declarations and commands in one document
+
+The candidate under review uses a single `dsl { … }` document containing both
+context-building declarations and `#`-prefixed commands. Declarations add schema,
+facts, rules, or definitions to the program context. Commands consume the available
+context and report results while preserving the surrounding program context.
+This allows an author/add/query/add/query workflow without conflating those item
+forms. The command names currently proposed are `#query` and `#check`.
+
+```text
+dsl {
+  relation Works(person, organization);
+  relation Located(organization, country);
+
+  Works("alice", "lab");
+  Located("lab", "nz");
+
+  #query (person) exists organization,
+    Works(person, organization) ∧ Located(organization, "nz");
+
+  #check exists person, Works(person, "lab");
+
+  Works("bob", "lab");
+  #query (person) Works(person, "lab");
+}
+```
+
+There is no required brace pair after `#query`. Its keyword identifies the command,
+the parenthesized output tuple delimits the header, and the semicolon terminates
+the command. The candidate grammar is `#query (outputVariables) formula;`, parallel
+to `#check formula;`. A separator such as `|` between the tuple and formula is an
+optional readability choice still open to review. Formula-internal grouping is a
+separate question from adding a mandatory command-body block.
+
+This borrows Lean's visible interactive-command convention. Lean itself also calls
+declarations commands; its `#` prefix does not enforce context preservation. The
+DSL's proposed preservation rule is therefore an explicit project contract.
+Lean's message log can report source-associated results without requiring direct
+console IO; the [Lean reference assessment](../references/lean.md#interactive-commands-and-reporting)
+records that distinction. The operation intended by the proposed DSL `#check`
+must be specified separately from Lean's type-reporting command of the same name.
+
+## Independent formulas and narrow query specifications
+
+Formula syntax is an independent category with its own connectives, grouping, and
+variable binders. Each consuming construct refers to that shared grammar. A
+formula occurrence may be nested in a command's syntax tree without the command
+defining a private formula language. At the AST boundary, command wrappers and
+query output specifications are distinct from the logical `Formula` representation.
+This is a conceptual decomposition, not a selected universal AST for all branches.
+
+A narrow query specification consists of an ordered output tuple and a formula.
+The header binds the output variables over that formula; explicit quantifiers
+bind hidden variables. The proposed `#check` instead accepts a closed formula,
+with no free object-language variables. Output order belongs to the query
+specification. Command names, reporting options, and local context extensions
+belong to the enclosing request rather than the formula grammar.
+
+This separates a narrow query from a query facility that also supports temporary
+definitions or options. Definitions can be context entries while the narrow
+query keeps its output/formula structure. If a command later permits temporary
+context additions, their scope must be restricted to that request and must not
+leak into the following document context. No local-extension spelling is selected.
+
+Additional formula constructs, declaration forms, and commands can consequently be
+reviewed independently. This does not require every variant to permit every
+formula in every declaration position: ground facts and restricted rule bodies
+can retain their own formation requirements.
+
+## Open syntax questions
+
+- **Document visibility:** does each command see only preceding context entries,
+  or declarations from the whole document? The interleaved workflow motivates
+  sequential visibility, but forward references and grouping later recursive
+  definitions still need a coherent rule. No new visibility rule is implemented.
+- **Formula notation and scope:** choose connective/quantifier spellings,
+  precedence, grouping, and shadowing rules. Decide whether implicitly conjunctive
+  formula blocks are also admitted, and, if standalone `exists` statements are
+  allowed in them, precisely where their bindings end. Output binders, quantified
+  variables, and vocabulary declarations have separate scopes.
+- **Query header details:** settle whether the tuple/formula separator is omitted
+  or written explicitly, and specify empty and repeated output-variable handling.
+  Braces are not necessary merely to identify the query command.
+- **Embedding boundary:** decide the role of `dsl` as a Lean command or a value
+  expression, how multiple command results are exposed, and whether/how named
+  contexts are reused across documents. The reporting workflow motivates a command
+  embedding but has not selected one.
+- **Lineage compatibility:** check the declaration/formula/command boundaries
+  against later rule, relational-modeling, ontology, and graph fragments. Check
+  whether optional command-local context forms need distinct grouping.
+- **Many-sortedness:** revisit the [suspended extension question](#sorts-and-typing-as-a-candidate-extension)
+  before fixing notation that might need sort annotations. No typing decision is
+  implied by the named-position syntax.
+
+This review concerns grammar, grouping, binding, visibility, and modularity.
+Algorithms and concrete query semantics are separate design concerns; differences
+there do not by themselves require different query wrappers. The existing
+[semantic contracts](#semantic-contracts) remain independently applicable to the
+lineage. Review should assess the candidate on these stated grounds without
+inferring an unstated user preference or treating a recommendation as a decision.
+
 # Current state
 
-The active repository contains a `LogicDsl.lean` library entry point, the scaffold
-executable, verification tooling, and an OKF bundle. Language implementations
-remain planned work. Modules and shared interfaces will be introduced as the
-corresponding language stages establish their requirements.
+`main` contains the pre-S1 library/executable scaffold, verification tooling, and
+the knowledge bundle. Its current work is the surface-language and overview
+review described above. No implementation phase is active, and no proposed
+syntax migration has been applied.
 
-All language increments in the lineage remain planned. The first implementation
-target is F0 followed by Q1. A substantive newcomer README follows the first
-useful completed language stage.
+A completed S1 reference implementation is preserved on local branch
+`reference/s1-current-syntax` at commit
+`1ea0211351586f6d669b35edf112607494945123`. It includes the finite-facts and
+conjunctive-query source, proofs, checks, examples, README, and contemporaneous
+knowledge. Its syntax is unchanged: a combined `db` block with named relation
+positions and `query { select …; where … }` with `?`-prefixed variables. It does
+not implement the candidate `dsl`, `#query`, independent quantified formula
+grammar, or `#check` notation. Consult it with `git show
+reference/s1-current-syntax:<path>` or a separate worktree; the reference is not
+merged into `main`.
+
+The [roadmap](./roadmap.md) records S1 as preserved reference work and leaves
+later phases planned. The independent design review precedes any selection of
+further implementation work.
 
 # Source organization
 

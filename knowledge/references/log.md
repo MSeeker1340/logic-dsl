@@ -1,5 +1,23 @@
 # Update Log
 
+## 2026-11-06
+
+- **Surface-design research retained**: Carried the query-notation source review
+  from the S1 reference branch onto main as evidence for independent design
+  review. It compares textbook calculus, rule/tableau, and Alloy constraint-block
+  presentations with official implemented-language notation. Examples remain
+  adaptations, not external interoperability tests or learning-outcome evidence.
+  Updated its framing to the brace-free `#query` candidate and the main/reference
+  separation without carrying the S1 implementation article or proof inventory.
+- **Lean command distinction**: Retained the pinned 4.35.0 interaction manual
+  and `elabCheckCore` source assessment: `#` is a convention, declarations are
+  commands too, and ordinary results use source-associated messages rather than
+  requiring direct console IO. A closed-formula DSL `#check` would have its own
+  operation, distinct from Lean's term/type report.
+- **Suspended typing context**: Retained SMT-LIB, Soufflé, and Alloy source entry
+  points for later many-sortedness review, with no selected sorting discipline,
+  lineage placement, or implementation. The overview owns that open decision.
+
 ## 2026-11-05
 
 - **Phase-sized planning**: Updated resource guidance to select source

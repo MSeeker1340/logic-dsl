@@ -3,7 +3,7 @@ type: Research Reference
 title: "Logic-Based Modeling Language Sources"
 description: "Assesses primary sources for the selected language fragments and the semantic boundaries between lineage branches."
 tags: ["logic-programming", "relational-modeling", "description-logics", "rdf", "primary-sources"]
-timestamp: 2026-11-05T05:10:30Z
+timestamp: 2026-11-06T04:53:18Z
 ---
 
 # Role of these sources
@@ -41,6 +41,13 @@ models, with any language-specific refinements stated explicitly.
 
 # Queries, rules, and search
 
+The [query-notation comparison](./query-notation.md) records the reviewed textbook
+and implemented-language evidence for the pending surface-language review.
+Calculus, rule/tableau presentations, and Alloy's quantified constraint blocks
+provide different precedents; none establishes comparative learning outcomes for
+the project's proposed notation. The exact design status belongs in the
+[overview](../project/overview.md#query-surface-design-status).
+
 - The [Soufflé tutorial](https://souffle-lang.github.io/tutorial), introduction and
   transitive-closure example, motivates function-free finite-domain Datalog and
   recursive reachability. Its discussion of arithmetic extensions explains why
@@ -59,6 +66,25 @@ models, with any language-specific refinements stated explicitly.
 F0/Q1 use a small relational vocabulary and conjunctive-query fragment selected
 for this project. R1's exact schema discipline and Q1-to-R1 translation require
 explicit definitions; syntax similarity alone is no translation evidence.
+
+# Sorts and static typing
+
+- [SMT-LIB 2.7 reference](https://smt-lib.org/papers/smt-lib-reference-v2.7-r2026-09-09.pdf),
+  chapter 5, distinguishes signatures, well-sorted terms, and structures. It is
+  a reference for separating argument-sort requirements from semantic domains,
+  not a selected syntax or a dependency.
+- [Soufflé types](https://souffle-lang.github.io/types) and
+  [relation declarations](https://souffle-lang.github.io/relations) illustrate
+  named, typed relation attributes and restrictions on variables used across
+  differently typed positions.
+- [Alloy types and overloading](https://alloytools.org/spec.html) provides another
+  discipline involving arity, signatures, and relational types. It should not be
+  identified with a simple collection of disjoint sort domains.
+
+These sources retain context for the overview's
+[suspended many-sortedness question](../project/overview.md#sorts-and-typing-as-a-candidate-extension).
+No object-language sorting discipline, lineage placement, or concrete annotations
+are selected. Named positions in the relational candidate remain role labels.
 
 # Finite relational models
 

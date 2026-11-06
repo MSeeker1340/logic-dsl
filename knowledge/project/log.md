@@ -1,5 +1,61 @@
 # Update Log
 
+## 2026-11-06
+
+- **S1 preservation and review boundary**: At the user's request, committed all
+  current S1 source, proofs, tests, examples, build configuration, README, guidance,
+  and contemporaneous knowledge on local branch `reference/s1-current-syntax`,
+  commit `1ea0211351586f6d669b35edf112607494945123`, based on main's
+  `e2cd40a` baseline. The snapshot preserves the implemented `db` and
+  `query { select …; where … }` syntax, including `?` variables. Its OKF/Lean hook
+  passed with the 35-job build before preservation. Returned to `main` without
+  merging implementation changes. Main's source, configuration, README, and
+  AGENTS.md remain at the baseline; only knowledge changes are carried forward.
+- **Naming and basic syntax decisions**: Retained the agreed use of descriptive
+  module/namespace names rather than local F0/Q1 tracking labels, braces and
+  semicolon statement syntax, removal of the unexplained `!` suffix, and named
+  relation-position declarations. Signature/fact AST distinctions do not require
+  separate surface containers. The earlier combined `db` name replaced `facts`
+  because the container also held declarations; the newer common `dsl` document
+  is the current candidate for review, rather than an implemented replacement.
+- **Query and pedagogical direction**: Retained ordered output variables in a
+  header, explicit existential quantification of hidden variables, and progressive
+  surface compatibility across the lineage. The calculus-style output/formula
+  separation distinguishes a narrow query from a facility that also accepts
+  contextual definitions. Both explicit conjunction and a specified implicitly
+  conjunctive formula block can be pedagogical. Earlier arrow and query-block
+  proposals were alternatives examined in discussion, not selected standards.
+  Textbook/language evidence is retained without claims of comparative teaching
+  effectiveness. Syntax assessment concerns grammar, scope, and binding rather
+  than algorithms or concrete query semantics, and must not infer user preferences.
+- **Shared document and requests**: Recorded the user's `dsl` and `#`-command
+  proposals as the current architecture for independent review. Context-building
+  declarations are distinct from requests preserving the surrounding context;
+  formulas have their own grammar and conceptual AST layer. A query specification
+  adds an output binder to a formula, while proposed `#check` consumes a closed
+  formula. Temporary command contexts, if added, stay outside the formula grammar
+  and do not leak into later statements. Exact embedding and visibility remain
+  unresolved. Lean's prefix convention and message reporting support the analogy
+  without enforcing the DSL's proposed preservation contract.
+- **Brace-free query candidate**: Following the user's latest question, recorded
+  `#query (outputVariables) formula;`, parallel to `#check formula;`, without a
+  required brace pair after `#query`. A tuple/formula separator remains optional
+  for readability. Formula grouping and the scope of any implicit-conjunction
+  block are independent questions. No parser or AST migration was authorized.
+- **Many-sortedness suspension**: Retained the user's decision to postpone
+  many-sorted/typed-language selection. Restored the question to the overview's
+  lineage context for the requested independent review. No phase, sort syntax,
+  or discipline is selected; relation-position labels alone are not sorts.
+- **Review handoff**: Consolidated decisions, current candidate, schematic
+  examples, open questions, branch provenance, and the implementation hold in the
+  overview. Synchronized the coarse roadmap and reference navigation. The user
+  will launch the independent reviewer; no reviewer agent was launched here.
+- **Verification**: On main, the OKF/Lean pre-commit hook passed with the restored
+  7-job scaffold build. Whitespace checks and 78 local Markdown links/anchors
+  across 23 files passed. Confirmed that changes from the original main baseline
+  are confined to knowledge/, and that the S1 reference commit retains its source
+  and parser files. These checks do not execute the proposed syntax.
+
 ## 2026-11-05
 
 - **Readiness review**: Reviewed the complete pending repository baseline before
