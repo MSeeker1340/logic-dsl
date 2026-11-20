@@ -3,7 +3,7 @@ type: Software Reference
 title: "Lean Language and Build Resources"
 description: "Collects official resources for language extensions and Lake alongside the local toolchain pin."
 tags: ["lean", "metaprogramming", "resources"]
-timestamp: 2026-11-06T04:53:18Z
+timestamp: 2026-11-20T07:01:23Z
 ---
 
 # Local authority
@@ -28,8 +28,10 @@ pinned local toolchain before implementation. These resources support the
 - [Macros, quotations, and hygiene](https://lean-lang.org/doc/reference/latest/Notations-and-Macros/Macros/)
   supports typed-embedding implementation questions.
 - [Extending do-notation](https://lean-lang.org/doc/reference/latest/Notations-and-Macros/Extending--do--Notation/)
-  is an optional reference if a language eventually requires continuation-aware
-  statement elaboration; it is not a scheduled curriculum stage.
+  describes custom elements inside Lean `do` blocks. A `DoElemCont` represents
+  elaboration of the remaining block. This supports elements that need to control
+  the remainder's Lean elaboration context. The DSL document's sequential
+  vocabulary and fact context can be carried as ordinary data.
 
 # Interactive commands and reporting
 
@@ -45,5 +47,12 @@ The installed Lean 4.35.0 source, `Lean/Elab/BuiltinCommand.lean`, confirms that
 `elabCheckCore` reports through `logInfoAt`. Results can therefore use Lean's
 diagnostic reporting path without requiring direct writes to standard output.
 An external solver may have separate IO requirements. This source review supports
-the [proposed document/request split](../project/overview.md#query-surface-design-status);
-no new command frontend or reporting implementation has been tested.
+the [shared document and command design](../project/surface-language-specification.md#shared-document-and-sequential-context).
+
+# Parsing individual items
+
+Lean 4.35.0's [`Lean.Parser.runParserCategory`](https://github.com/leanprover/lean4/blob/v4.35.0/src/Lean/Parser/Extension.lean)
+accepts a category name, an environment containing its parser registrations, and
+an input string. It checks that the category consumes the complete input. A
+terminal interface can use the same item category as the document grammar and
+handle its own input buffering, persistent session context, and result display.

@@ -3,17 +3,18 @@ type: Research Reference
 title: "Query Notation in Textbooks and Implemented Languages"
 description: "Compares textbook and implemented query forms, separating projection, conjunction, binding, and result semantics."
 tags: ["queries", "syntax", "pedagogy", "relational-calculus", "datalog"]
-timestamp: 2026-11-06T04:53:18Z
+timestamp: 2026-11-20T07:07:29Z
 ---
 
 # Scope and reading method
 
-This comparison concerns the [query surface design](../project/overview.md#query-surface-design-status)
-for finite facts and conjunctive queries in the wider language lineage. The
-question is which established notations illuminate answers, conjunction,
-existential witnesses, and scope. It does not select a project grammar or resolve
-the suspended typing question. The overview records the current command candidate;
-the S1 implementation is preserved separately on `reference/s1-current-syntax`.
+This comparison concerns the [query surface design](../project/surface-language-specification.md#independent-formulas-and-narrow-query-specifications)
+for the single-sorted F0/Q1 baseline. The question is which established notations
+illuminate answers, conjunction, existential witnesses, and scope. The overview
+records the separate [Q1S sorting branch](../project/overview.md#many-sorted-facts-and-queries).
+
+The [side-by-side programs](../project/surface-language-specification.md#surface-examples) show the current DSL
+sketches, including the non-query branches of the lineage.
 
 The evidence consists of textbook passages and official language documentation.
 It establishes what those sources teach or specify, not comparative learning
@@ -101,11 +102,9 @@ some o: Organization {
 }
 ```
 
-Alloy quantifies over an expression and binds a block/formula directly; it does
-not use our proposed standalone `exists organization;` declaration. That statement
-would still need its own scope rule. The textbook precedent establishes that
-explicit quantification and implicit conjunction coexist in a pedagogical logic
-language.
+Alloy quantifies over an expression and scopes the binder over a block or
+formula. The textbook precedent establishes that explicit quantification and
+implicit conjunction coexist in a pedagogical logic language.
 
 Source: [Appendix B, §B.10](https://softwareabstractions.org/sample-chapters/appendix-b-language-reference.pdf#page=33).
 
@@ -193,6 +192,9 @@ a positive basic-pattern comparison over a supplied graph; RDF terms, richer
 SPARQL operators, and result multiplicities prevent identifying the full language
 with our string-based query fragment.
 
+For a Q2 comparison, map `ex:works` and `ex:country` to distinct quoted property
+names in the DSL graph. Namespace expansion belongs to the SPARQL example.
+
 Source: [SPARQL 1.1, §5.1–2 and §15.2–3](https://www.w3.org/TR/sparql11-query/).
 
 ## Prolog
@@ -212,9 +214,8 @@ answers, Prolog also has:
 ```
 
 The `O^` form explicitly hides `O` from grouping. `setof/3` sorts and deduplicates
-answers; its inherited `bagof/3` behavior fails when no solution exists, unlike
-the reference S1 service's successful empty result. This is an instructive
-quantification precedent, not an exact replacement for that database service.
+answers and inherits `bagof/3`'s behavior of failing when no solution exists.
+A database query can instead return an empty set of rows.
 
 The shared Prolog term notation does not erase the distinction between authoring
 clauses and submitting goals. SWI-Prolog treats terms entered at the top level
@@ -266,25 +267,24 @@ The source evidence separates four decisions:
    defined extent.
 
 These choices are partly independent. An explicit existential binder can coexist
-with either explicit connective symbols or implicit block conjunction. The
-accepted header and explicit-witness direction does not settle formula notation.
+with either explicit connective symbols or implicit block conjunction. The Q1
+design uses ordered output variables and explicit witness binders.
 
 An arrow wrapper `query (person) => formula` and a statement block
-`query (person) { exists organization; … }` are both custom spellings. The surveyed
+`query (person) { ∃ organization; … }` are both custom spellings. The surveyed
 sources do not establish either as a standard. Alloy is a demonstrated precedent
 for explicit binders and implicit conjunction, with quantifier scope attached to
 a block or expression. A standalone binder statement would still need its own
 defined extent.
 
-The current candidate instead uses `#query (outputVariables) formula;` inside a
-shared document. Its keyword and delimited header make mandatory outer query
-braces unnecessary. The same independent formula grammar can also occur after
-`#check`. Optional formula blocks and their binder scope remain a separate design
-question. This command spelling is a project proposal, not a textbook quotation.
+The shared Q1 design defines a formula view with `def` and evaluates it with
+`#query Name;`. Soufflé's `.output` directive illustrates supplying a relation
+name with its projection already specified. A SQL view illustrates keeping the
+formula and output columns in a reusable definition. The DSL request uses the
+context available at its position in the document. [Soufflé output directives](https://souffle-lang.github.io/directives#output-directive) · [PostgreSQL views](https://www.postgresql.org/docs/18/sql-createview.html)
 
 The evidence supports teaching the correspondence between a concrete query and
 its logical meaning. It supplies no basis for claiming that a custom wrapper is
 uniquely textbook-pedagogical or has demonstrated superior learning outcomes.
-The [project overview](../project/overview.md#query-surface-design-status) separates
-the reference implementation, agreed constraints, current candidate, and open
-review questions.
+The [surface-language specification](../project/surface-language-specification.md#surface-language-specification) records the
+shared surface core and implementation-round choices.

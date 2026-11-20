@@ -1,5 +1,43 @@
 # Update Log
 
+## 2026-11-20
+
+- **S1 history.** Removed the old S1 implementation from active design and
+  reference guidance. Its provenance is recorded in the project log.
+- **Surface-language specification.** Updated the project and reference links
+  to the renamed informal specification.
+- **Surface design location.** Consolidated the DSL syntax and conventions in
+  the [surface-language document](./project/surface-language-specification.md) and updated
+  the roadmap and reference links.
+- **Logical notation.** Aligned the DSL design, examples, and reference
+  comparison on Unicode operators and quantifiers with English aliases.
+- **Shared surface core.** Closed the lineage-wide design review and aligned
+  the overview, comparison tables, roadmap, and reference guidance with the
+  reviewed design.
+
+## 2026-11-19
+
+- **Graph syntax review.** Synchronized the declared triple relation candidate
+  and quoted names across the overview, examples, and reference comparisons.
+- **Named query review.** Synchronized the candidate name-only request and
+  Q1 formula views across the overview, examples, roadmap, and reference guidance.
+- **Surface examples.** Collected the candidate programs and real-language
+  comparisons in one document. Updated active design guidance to use `def` for
+  signatures and definitions.
+
+## 2026-11-18
+
+- **Symbolic graph names.** Synchronized the lineage, roadmap, and reference
+  examples with the decision to use simple graph names in the DSL.
+- **Shared document decision.** Recorded one sequential DSL document for
+  declarations and requests, updated the remaining review questions, and linked
+  the Lean sources for custom `do` and reusable item parsing. The possible REPL
+  is tracked as an interface option.
+- **Many-sorted coverage.** Added Q1S as a planned side branch of Q1 and confined
+  general many-sorted variants to that branch. Synchronized the diagram, roadmap,
+  reference guidance, and navigation. The scope decision applies to the planned
+  lineage. The S1 implementation remains on its preserved reference branch.
+
 ## 2026-11-06
 
 - **S1 reference and design-only main**: Preserved the complete current S1

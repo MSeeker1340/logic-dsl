@@ -4,7 +4,7 @@ title: "Reading PLAI for Logic DSL Design"
 description: "Provides supplementary chapter-by-chapter reading priorities for PLAI 3.2.5, with revisiting triggers from the language lineage."
 resource: "https://www.plai.org/3/5/plai-v325.pdf"
 tags: ["reading-guide", "plai", "language-design", "logic-dsl", "lean"]
-timestamp: 2026-11-05T04:55:36Z
+timestamp: 2026-11-18T05:37:38Z
 ---
 
 # Scope and edition
@@ -108,7 +108,7 @@ not to skip the problem of specifying that feature for another language.
 | [Growing Types: Division, Conditionals](https://www.plai.org/3/5/plai-v325.pdf#page=116) | 115–122 | Deep | Prioritize the sections on axioms/rules, judgments/errors, and where typing differs from evaluation. Apply that separation to parsing, vocabulary checks, host escapes, and semantic inconsistency; these are different diagnostic responsibilities. |
 | [Growing Types: Typing Functions](https://www.plai.org/3/5/plai-v325.pdf#page=124) | 123–132 | Read; revisit for Q1/M1 | Trace how a judgment uses and extends a context; read the assume/guarantee discussion carefully. The general function and recursion machinery is useful background, but our first DSL need not acquire those features. |
 | [Safety and Soundness](https://www.plai.org/3/5/plai-v325.pdf#page=134) | 133–145 | Targeted | Read the safety framing and Soundness section carefully; skim the explicit-memory implementation and revisit it for runtime work. State the particular guarantee a proposed DSL check would establish. Lean accepting the implementation does not itself establish that guarantee. |
-| [Type Inference](https://www.plai.org/3/5/plai-v325.pdf#page=147) | 146–150 | Skim; deepen for inferred sorts | Understand the distinction between checking a supplied sort and solving for an unknown one. Work the details if a later DSL needs inferred sorts, arities, or constraints. Distinguish inference variables from binders and from logic-programming query variables. |
+| [Type Inference](https://www.plai.org/3/5/plai-v325.pdf#page=147) | 146–150 | Skim, with a revisit if Q1S infers sorts | Understand the distinction between checking a supplied sort and solving for an unknown one. Distinguish inference variables from binders and from logic-programming query variables. |
 | [Algebraic Datatypes](https://www.plai.org/3/5/plai-v325.pdf#page=152) | 151–155 | Read | Use your Lean knowledge to move quickly through familiar syntax. Concentrate on the design consequences of representation and elimination, and ask which invalid DSL shapes the datatype rules out versus which still require a contextual check. |
 | [Union Types and Retrofitted Types](https://www.plai.org/3/5/plai-v325.pdf#page=157) | 156–165 | Skim; mostly defer | Keep the lesson that static rules must fit the language people actually use. Detailed retrofitting examples can wait for heterogeneous or partially checked DSLs. Relation union is a semantic operation and does not require a host-language union type. |
 | [Nominal Types, Structural Types, and Subtyping](https://www.plai.org/3/5/plai-v325.pdf#page=167) | 166–171 | Read selectively | Understand the design distinctions, especially identity and substitutability. Use them to question any proposed relationship between language fragments. A file import, AST embedding, concept subsumption, and host subtyping need separately stated contracts. |
@@ -135,6 +135,8 @@ not to skip the problem of specifying that feature for another language.
 1. **Facts and queries (F0/Q1):** revisit representation, parsing, syntactic sugar,
    local binding, and context-based judgments as needed. Keep the distinction
    between query variables, declared predicate symbols, and host names explicit.
+   In the [Q1S branch](../project/overview.md#many-sorted-facts-and-queries), revisit
+   typing judgments when specifying how argument sorts constrain query variables.
 2. **Rules and search (D1/D2/P1):** use Relations for the distinction between
    specifying and searching a relation. Learn fixed-point and SLD semantics from
    the [logic-language sources](./logic-languages.md). Revisit Generators or Control

@@ -3,7 +3,7 @@ type: Research Reference
 title: "Logic-Based Modeling Language Sources"
 description: "Assesses primary sources for the selected language fragments and the semantic boundaries between lineage branches."
 tags: ["logic-programming", "relational-modeling", "description-logics", "rdf", "primary-sources"]
-timestamp: 2026-11-06T04:53:18Z
+timestamp: 2026-11-20T07:01:23Z
 ---
 
 # Role of these sources
@@ -41,12 +41,12 @@ models, with any language-specific refinements stated explicitly.
 
 # Queries, rules, and search
 
-The [query-notation comparison](./query-notation.md) records the reviewed textbook
-and implemented-language evidence for the pending surface-language review.
+The [query-notation comparison](./query-notation.md) records the textbook and
+implemented-language evidence behind the shared surface design.
 Calculus, rule/tableau presentations, and Alloy's quantified constraint blocks
 provide different precedents; none establishes comparative learning outcomes for
 the project's proposed notation. The exact design status belongs in the
-[overview](../project/overview.md#query-surface-design-status).
+[surface-language specification](../project/surface-language-specification.md#surface-language-specification).
 
 - The [Soufflé tutorial](https://souffle-lang.github.io/tutorial), introduction and
   transitive-closure example, motivates function-free finite-domain Datalog and
@@ -81,10 +81,11 @@ explicit definitions; syntax similarity alone is no translation evidence.
   discipline involving arity, signatures, and relational types. It should not be
   identified with a simple collection of disjoint sort domains.
 
-These sources retain context for the overview's
-[suspended many-sortedness question](../project/overview.md#sorts-and-typing-as-a-candidate-extension).
-No object-language sorting discipline, lineage placement, or concrete annotations
-are selected. Named positions in the relational candidate remain role labels.
+These sources inform the sort discipline for
+[Q1S](../project/overview.md#many-sorted-facts-and-queries). Soufflé's attribute
+checks and Alloy's disjoint-join diagnostics illustrate how a static check can
+identify an incompatible join before evaluation. Q1S uses conjunctive queries
+to study that distinction.
 
 # Finite relational models
 
@@ -111,6 +112,12 @@ will define model-theoretic entailment and develop small verified examples;
 a complete description-logic reasoner is outside those stages' initial scope.
 
 # Graph representation, inference, querying, and validation
+
+The graph DSL examples use quoted strings as symbolic names. Map source IRIs
+to distinct quoted names in each comparison, preserving repeated uses of the
+same name. The source syntax supplies its own namespace and IRI handling.
+The project scope is recorded in the
+[graph semantic contract](../project/overview.md#semantic-contracts).
 
 - [RDF 1.1 Concepts](https://www.w3.org/TR/rdf11-concepts/), §3, defines graph terms
   and triple positions. [RDF 1.1 Semantics](https://www.w3.org/TR/rdf11-mt/), §5,

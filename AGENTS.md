@@ -59,6 +59,11 @@ experience, and select them to serve the logical results.
 - Follow the overview and phase roadmap for language choices and the
   order in which language constructs and their supporting techniques are introduced.
 
+## DSL identifiers
+
+- Follow the [DSL identifier conventions](knowledge/project/surface-language-specification.md#identifier-conventions)
+  when writing DSL code and examples.
+
 ## Verification and delivery
 
 - Preserve unrelated edits and reference inputs; keep changes within the task.

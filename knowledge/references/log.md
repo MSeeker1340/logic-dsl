@@ -1,5 +1,35 @@
 # Update Log
 
+## 2026-11-20
+
+- **Logical spelling alignment.** Updated the hypothetical DSL notation in
+  the query comparison to use the canonical Unicode spelling.
+- **Surface review handoff.** Updated the reference catalog and query-notation
+  comparison to point to the shared surface core and implementation-round choices.
+
+## 2026-11-19
+
+- **Quoted graph names.** Updated the RDF and SPARQL comparisons to map
+  source IRIs to quoted names in the DSL examples.
+- **Named query comparisons.** Linked formula views to SQL view definitions
+  and name-only requests to Soufflé output directives.
+- **Surface example navigation.** Linked the query-notation comparison to the
+  maintained side-by-side programs across the lineage.
+
+## 2026-11-18
+
+- **Graph name comparisons.** Updated the RDF and SPARQL references to describe
+  how examples map source IRIs to simple DSL symbols.
+- **Sequential context references.** Checked `DoElemCont` and
+  `Lean.Parser.runParserCategory` in the pinned Lean 4.35.0 sources. A temporary
+  parser probe accepted a declaration and a query both as document items and as
+  standalone input. It also rejected an incomplete item. This establishes the
+  shared-grammar parsing route for a potential REPL.
+- **Q1S source guidance.** Linked the sorting sources and PLAI typing material to
+  Q1S and stated the single-sorted baseline for the query notation comparison.
+  Rechecked the primary sources for typed attributes and join diagnostics and
+  retained the distinct roles of SMT-LIB, Soufflé, Alloy, and PLAI.
+
 ## 2026-11-06
 
 - **Surface-design research retained**: Carried the query-notation source review

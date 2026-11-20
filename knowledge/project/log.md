@@ -1,5 +1,111 @@
 # Update Log
 
+## 2026-11-20
+
+- **S1 history.** Removed the old implementation and syntax from the overview,
+  surface-language specification, and active guidance. The November 6 entry
+  records the historical implementation and its provenance.
+- **Surface-language specification.** Renamed the existing document to the
+  [Logic DSL Surface Language Specification](./surface-language-specification.md)
+  and introduced it in the overview as the informal specification for the lineage.
+- **Surface design location.** Consolidated the shared syntax, identifier and
+  notation conventions, request forms, and grammar questions in the
+  [surface-language document](./surface-language-specification.md). The overview links to
+  that document alongside its account of the lineage and semantic contracts.
+- **DSL identifiers.** Recorded ASCII English names, `snake_case` for atomic
+  names, and `UpperCamelCase` for predicates and types. Also applied
+  `snake_case` to variable and argument labels. Aligned the examples and linked
+  the convention from the repository guidance.
+- **Logical spellings.** Standardized the DSL examples on Unicode and recorded
+  English aliases for the same first-order constructs. Assigned the first
+  alias macro example to Q1, where conjunction enters the lineage.
+- **Surface review complete.** Recorded the shared core of explicit `def`
+  declarations, bare sentences, lexical binders, and named requests. Aligned
+  the P1 constructor and O2 individual declarations in the examples. Kept
+  detailed grammar and reasoning choices in their implementation phases.
+  Checked all nine comparison tables and the preserved reference commit.
+  The repository hook passed OKF validation and the Lean scaffold build.
+- **V1 implication.** Described `→` as ordinary logical implication.
+  `#validate` reports assignments that falsify the named predicate.
+- **Named validation candidate.** Moved the focus binder and guarded condition
+  into a `def`. The `#validate` request takes that name and reports targets
+  failing the condition.
+- **Q2 variable and projection candidate.** Reused plain variables with
+  binders in a `def` header. A second definition projects the matched rows
+  with R1's projection notation and retains their multiplicities.
+- **Bare-name blank-node declaration.** Used `def workplace;` in the G1
+  candidate. Parentheses mark a predicate signature, so the blank declaration
+  can use the bare name.
+- **Bodyless blank-node declaration.** Changed the candidate spelling from
+  `def workplace := blank;` to `def blank workplace;`. The item declares a fresh
+  graph-local node with a handle.
+- **Blank-node declaration candidate.** Reworked the graph comparison to
+  declare a blank node with `def` and reference it from separate triples.
+  The graph retains node identity and existential interpretation. Sequential
+  requests can observe each triple after it is added.
+
+## 2026-11-19
+
+- **Graph witness candidate.** Used an explicit existential binder over a
+  conjunction of triples in the G1 comparison. Its scope is one document
+  item. The Turtle counterpart uses a repeated graph-local blank-node label.
+- **Graph surface candidate.** Replaced the built-in `Triple` spelling in the
+  examples with a declared ternary relation. Named graph terms use quoted
+  strings, and a separate schematic form marks a blank node. Updated the O2
+  examples to quote individual names as well. G2's vocabulary assignment
+  remains a design question.
+- **Query result metadata.** Recorded that elaboration preserves the ordered
+  argument labels so `#query` can report name-to-value assignments. The S1
+  reference already carries labels on relation signatures and uses indices for
+  query projections. Named view results in the planned interface also need
+  their output labels. Linked this requirement from the S1 boundary.
+- **Closed-sentence check candidate.** Used `#check` in the Q1, ontology, and
+  graph entailment examples. Recorded the possible shared request and its
+  fragment-specific reasoning contracts, including bounded counterexample
+  search in M1 and inconclusive search in P1.
+- **Shared query keyword.** Adopted `#query model for 3;` for the M1 model-finding
+  example alongside the name-only form for relation answers. Recorded the
+  command in the overview, roadmap, and Alloy comparison. M1's scope semantics
+  belong to its design round.
+- **Named query candidate.** Revised the comparison tables to have `#query`
+  take a name. Q1 puts the output binders and formula in a view definition.
+  Updated Datalog, Horn, and graph query examples to use a named request.
+  An inline form remains a possible shorthand with a request-local definition.
+  Checked the SQL view's results in SQLite before and after adding a fact.
+- **Sentence item candidate.** Updated the surface examples to use bare
+  sentences for context additions. Facts, rules, model constraints, and
+  ontology inclusions use this form. Soufflé's separate relation declarations
+  and rule items motivated the comparison. The spelling remains under review.
+- **Shared declaration keyword.** Adopted `def` for signatures and for
+  signature-plus-body definitions where the fragment admits a body. Recorded
+  completion of an earlier signature as an open question. Moved the working
+  side-by-side examples into their own concept and synchronized the overview,
+  index, and roadmap with it.
+- **Verification.** Checked all nine comparison tables and their project links.
+  Executed the two SQL queries in SQLite and checked the expected rows. The
+  repository hook passed OKF validation and the Lean scaffold build.
+
+## 2026-11-18
+
+- **Graph name scope.** Adopted simple symbolic names for the graph lineage.
+  RDF IRIs and prefix processing stay in source-language examples. Clarified
+  that each family supplies the grammar for its own formulas and expressions.
+- **Sequential document.** Adopted a single document grammar with declarations
+  and read-only requests in source order. For F0/Q1, relation signatures precede
+  use and each request observes the database at its position. This supersedes the
+  separate value forms and whole-block signature visibility of the S1 reference
+  for the planned authoring interface. The standalone REPL remains an interface
+  option, and custom Lean `do` elements remain a mechanism for a later construct
+  that needs to control host elaboration of the remaining statements.
+- **Q1S lineage scope.** Selected Q1S as the many-sorted facts-and-queries branch
+  of Q1 and the sole increment dedicated to general object-language sorting.
+  Retained the direct Q1-to-D1 path and made Q1S independent of S2 scheduling.
+  Replaced the suspended lineage decision with this scope. Q1S's detailed sort
+  rules and syntax belong to its design round.
+- **Verification.** The repository hook passed OKF validation and the seven-job
+  Lean scaffold build. Checked the Q1S links and both outgoing diagram edges
+  from Q1 for the rule and sorting increments.
+
 ## 2026-11-06
 
 - **S1 preservation and review boundary**: At the user's request, committed all
