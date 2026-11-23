@@ -2,6 +2,38 @@
 
 ## 2026-11-20
 
+- **Q1S in the roadmap.** Included the sorted query extension alongside its
+  Q1 prerequisite in the phase table and kept its scheduling independent of D1.
+- **Roadmap and surface DSL.** Linked each phase to its specified surface
+  forms and the logical result its example should explain. The S1 boundary
+  exercises a named view at two document positions and a closed-formula
+  check. The phase workflow distinguishes settled notation from the design
+  choices that depend on the selected increment.
+- **Overview exposition.** Connected the DSLs introduced in the project
+  purpose to their use in logic-based modeling and the rationale for the
+  lineage. Restored the revisions to the development and implementation
+  sections.
+- **Project orientation.** Restored the account of logic-based modeling and
+  the rationale for a branching development in the [overview](./overview.md).
+  The opening locates the specification and roadmap and distinguishes the
+  current scaffold from the planned teaching fragments.
+- **Lineage first.** Placed the [language lineage](./overview.md#language-lineage)
+  and its diagram directly after the project purpose. Shared notation and
+  semantic contracts now sit beneath the lineage they describe.
+- **Surface specification and overview hierarchy.** Introduced the
+  [surface specification](./surface-language-specification.md) at the start
+  of the [overview](./overview.md). Grouped the shared notation, lineage, and
+  semantic contracts under language design. Grouped source organization and
+  verification under the Lean implementation.
+- **Overview structure.** Integrated Q1S into the account of the lineage.
+  Consolidated the material on examples, proofs, and Lean sidenotes into a
+  single account of developing a fragment. Preserved the link targets for
+  sorted queries and result metadata.
+- **Project framing and surface specification.** Clarified the educational
+  purpose of developing the DSLs in the [overview](./overview.md). Aligned
+  the Q1 sidenote and the [S1 phase boundary](./roadmap.md#phases) with
+  named views and sequential requests. Replaced design-review commentary
+  with current implementation status.
 - **S1 history.** Removed the old implementation and syntax from the overview,
   surface-language specification, and active guidance. The November 6 entry
   records the historical implementation and its provenance.
