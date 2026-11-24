@@ -3,7 +3,7 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-24T03:39:06Z
+timestamp: 2026-11-24T05:49:46Z
 ---
 
 # Logic DSL Project
@@ -173,11 +173,10 @@ the claims proved. [Working within a phase](./roadmap.md#working-within-a-phase)
 
 ## Lean implementation
 
-The repository currently contains the project articles, surface specification,
-and a buildable Lean scaffold. The roadmap records the phase boundaries and
-current status. Implementation awaits phase selection. The layout below
-describes where the code for a selected fragment belongs.
-[Project roadmap](./roadmap.md)
+The Lean tutorial opens with the modeling vocabulary for finite relational
+facts in the [F0 module](../../LogicDsl/Logics/Relational/F0.lean).
+The [S1 progress record](./s1-progress.md) tracks the chapter section by
+section within the [phase roadmap](./roadmap.md).
 
 ### Source organization
 

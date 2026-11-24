@@ -1,7 +1,7 @@
+import LogicDsl.Logics.Relational.F0
+
 /-!
 # Logic DSL project
 
-Library entry point for the language lineage. Add imports as pedagogical
-languages are implemented; no particular logic or shared representation is
-selected by this scaffold.
+The tutorial begins with finite relational facts in `LogicDsl.Logics.Relational.F0`.
 -/

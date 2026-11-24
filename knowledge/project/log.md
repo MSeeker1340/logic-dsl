@@ -2,6 +2,18 @@
 
 ## 2026-11-24
 
+- Approved the [step 1 opening](../../LogicDsl/Logics/Relational/F0.lean)
+  and selected step 2 of the [S1 plan](./s1-progress.md).
+
+- Revised the [F0 opening](../../LogicDsl/Logics/Relational/F0.lean) during
+  step 1 review to give the mathematical meaning of a relation and explain how
+  recorded facts determine its tuples in F0.
+
+- Began S1 with the [F0 tutorial opening](../../LogicDsl/Logics/Relational/F0.lean).
+  The [S1 progress record](./s1-progress.md) preserves the approved outline,
+  including the reason for adding surface notation to a language already
+  expressible through its AST. Step 1 is awaiting review.
+
 - Made the [phase order](./roadmap.md#phases) the tutorial’s reading and
   writing order. Each chapter draws on what the reader has already built.
   F0 is S1, Q1 is S2, and Q1S is S3. Datalog follows in S4, and the
