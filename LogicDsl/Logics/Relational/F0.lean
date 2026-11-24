@@ -20,14 +20,171 @@ and the objects in order, asserting that their tuple belongs to the set.
 In *logic-based modeling* we choose a vocabulary for a domain, use it to
 make statements, and give those statements a precise meaning so that we
 can reason about the domain we have described. The first language we will
-build in Lean, F0, needs just enough vocabulary to record a finite collection
-of facts. An author declares a relation by naming it and identifying its
-positions. In F0 the recorded facts determine the set of tuples for each
-declared relation. That set starts empty. Recording a fact adds its tuple,
+build in Lean, F0, will let us describe a domain by recording a finite
+collection of facts. We will use the recorded facts to determine each
+relation's set of tuples. That set starts empty. Recording a fact adds its tuple,
 and recording the same fact twice leaves just one copy in the set.
 
-This gives our first language a question it can answer. Given a declared
+This gives our first language a question it can answer. Given a named
 relation and an object for each position, have we recorded that fact?
-To answer, we will need Lean representations both for what the author
-declared and for what the author asserted about particular objects.
+To answer, we must be able to read a fact and tell which relation it
+names and which objects fill its positions. How will we know how many
+objects to expect?
 -/
+
+/-!
+## Representing declarations and statements in Lean
+
+The *abstract syntax* of a language describes the constructs we can build
+and the parts each one contains. Each use of a construct has an
+*abstract syntax tree* (AST). Its root tells us which construct we have, and
+its children give the parts of that construct. A part can in turn have parts
+of its own. In Lean we can build these trees directly as values.
+
+The number of positions in a relation is its *arity*. We could let the
+first fact to use a new name introduce the relation. Counting the objects
+in that fact would give us its arity, and later uses would have to agree
+with the count. But suppose the author accidentally leaves an object out
+of the first fact. What would tell us that a position was missing?
+
+We want to catch that mistake on the first use and to be able to tell
+the reader what belongs in each position. Let's have the author declare
+the relation by giving it a name and labeling its positions in order.
+Together the name and ordered labels form a *signature*. We can now
+read the intended arity from the length of the label list.
+-/
+
+namespace LogicDsl.F0
+
+/-- The name of a declared relation and the labels of its positions, in order. -/
+structure Signature where
+  name : String
+  labels : List String
+
+/-!
+To say which objects occupy those positions, we need a way to refer to an
+individual object. An object name used this way is called a *constant*.
+To refer to an object by name, we can store the spelling in a string.
+Giving constants a Lean type of their own lets us say exactly what may
+occupy an argument position.
+-/
+
+/-- An F0 name for an individual object. -/
+structure Constant where
+  name : String
+  deriving DecidableEq
+
+/-!
+Applying a relation name to constants gives us a statement about one
+particular tuple. We call it an *atom* because it makes a single claim,
+and *ground* because every argument names a specific object. Its tree is
+shallow. At the root is the relation application, with a name identifying
+the relation and an ordered list of constants supplying its arguments.
+We can build this expression whether we intend to assert it or ask if it holds.
+-/
+
+/-- A relation applied to an ordered list of object names. -/
+structure GroundAtom where
+  relation : String
+  arguments : List Constant
+  deriving DecidableEq
+
+/-!
+Now we can put the declaration to work. Given a signature and an atom,
+check that the atom names the declared relation and supplies one argument
+for each label.
+-/
+
+/-- Does the atom use the declared name and supply one argument per position? -/
+def GroundAtom.fitsSignature (atom : GroundAtom) (signature : Signature) : Bool :=
+  let expectedCount := signature.labels.length
+  let actualCount := atom.arguments.length
+  atom.relation == signature.name && actualCount == expectedCount
+
+namespace Examples
+
+/-!
+To describe employment, declare a relation called `Works`. Its first
+position names the person doing the work and its second names the
+organization they work for. To say that Alice works at the lab, which
+constant should go in each position?
+-/
+
+def worksSignature : Signature where
+  name := "Works"
+  labels := ["person", "org"]
+
+def employment : GroundAtom where
+  relation := worksSignature.name
+  arguments := [⟨"alice"⟩, ⟨"lab"⟩]
+
+/-!
+The declaration calls for two arguments. Our atom supplies both. Suppose
+we had given only Alice's name on the very first use of `Works`. We could
+still build that tree in Lean, but the declared arity would already tell
+us that the employment claim is missing an argument.
+-/
+
+example : employment.fitsSignature worksSignature = true := rfl
+
+example :
+    let missingEmployer : GroundAtom := { employment with arguments := [⟨"alice"⟩] }
+    missingEmployer.fitsSignature worksSignature = false := rfl
+
+/-!
+The signature also tells us how to read the atom aloud. Pair the first
+label, `person`, with the first argument, `"alice"`, and the second label,
+`org`, with `"lab"`. We can use these pairs to *pretty-print* the atom,
+giving each argument a visible label. First check that the atom fits.
+Then `zip` pairs labels and arguments in order, and `reprStr` supplies
+the quotes around each object name.
+-/
+
+private def prettyAtom (signature : Signature) (atom : GroundAtom) : Option String :=
+  if atom.fitsSignature signature then
+    let labeledArguments := signature.labels.zip atom.arguments
+    let fields := labeledArguments.map fun (label, argument) =>
+      label ++ " = " ++ reprStr argument.name
+    let contents := String.intercalate ", " fields
+    some (atom.relation ++ "(" ++ contents ++ ")")
+  else
+    none
+
+#eval prettyAtom worksSignature employment
+-- Expected output: some "Works(person = \"alice\", org = \"lab\")"
+
+/-!
+Exchanging the arguments puts the lab in the worker's position and Alice
+in the employer's. Both expressions use the same relation and the same two
+names. Lean can decide that their trees differ by comparing the fields
+in order, using the equality decisions derived above.
+-/
+
+def reversedEmployment : GroundAtom :=
+  { employment with arguments := [⟨"lab"⟩, ⟨"alice"⟩] }
+
+example : employment ≠ reversedEmployment := by
+  decide
+
+#eval reversedEmployment.fitsSignature worksSignature
+-- Expected output: true
+
+/-!
+Why does the reversed atom still fit? The labels tell us how to read the two
+positions, but both positions accept any constant from the same domain. To
+express that the worker must be a person and the employer an organization, we
+would need to distinguish kinds of objects, called *sorts*, and specify the
+sort each position accepts. We return to this question in the planned chapter
+on [many-sorted facts and queries](../../../knowledge/project/overview.md#many-sorted-facts-and-queries).
+-/
+
+end Examples
+
+/-!
+We can now write an F0 atom entirely in Lean. Even this short claim asks
+the reader to look through a record, a list, and two constant constructors
+to see who works where. How could we give authors a more readable way to
+write the same tree?
+-/
+
+end LogicDsl.F0

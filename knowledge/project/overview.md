@@ -3,7 +3,7 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-24T05:49:46Z
+timestamp: 2026-11-24T07:05:37Z
 ---
 
 # Logic DSL Project
@@ -138,6 +138,15 @@ logics, and the RDF family that motivate these contracts.
 
 ## Developing a fragment
 
+Use the agreed lineage to decide which features belong in each chapter.
+Write the tutorial from the point of view of the author and reader designing
+the language together. Give the reader a reason to choose a feature before
+implementing it. Where another design would also work, explain what each
+choice would let the modeler express, check, or discover. For instance,
+inferring a relation's arity from its first use saves a declaration. Wanting
+to catch a missing argument even on that first use gives us a reason to
+declare the positions in advance.
+
 Within a selected phase, each round begins with a question that readers can
 answer by hand. People and organizations provide the running examples for
 relational queries, and directed graphs provide examples for reachability.
@@ -153,6 +162,14 @@ identifies its constructs, and the surface grammar shows how an author can
 write them.
 A small executable checkpoint exercises those definitions before the next
 construct extends them. The completed document tests the resulting language.
+
+Keep examples easy to trace for readers with little functional programming
+experience. Heavy use of point-free style leaves readers to reconstruct which
+arguments each function receives. Name those arguments and use intermediate
+values when they make the steps easier to follow, even if the example takes
+a few more lines. Use plain `#eval` for demonstrations of computed values and
+give the expected output in an adjacent comment so readers can compare it
+with what Lean displays.
 
 That expected behavior guides the Lean implementation. Declaring relations
 requires a way to recognize their names when reading facts. Adding query
@@ -174,7 +191,9 @@ the claims proved. [Working within a phase](./roadmap.md#working-within-a-phase)
 ## Lean implementation
 
 The Lean tutorial opens with the modeling vocabulary for finite relational
-facts in the [F0 module](../../LogicDsl/Logics/Relational/F0.lean).
+facts and builds their abstract syntax in ordinary Lean. Its first worked
+example constructs an employment relation's signature and applies its name
+to two constants. [F0 module](../../LogicDsl/Logics/Relational/F0.lean)
 The [S1 progress record](./s1-progress.md) tracks the chapter section by
 section within the [phase roadmap](./roadmap.md).
 

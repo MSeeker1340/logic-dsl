@@ -2,6 +2,29 @@
 
 ## 2026-11-24
 
+- Approved the [F0 abstract syntax and employment example](../../LogicDsl/Logics/Relational/F0.lean)
+  and selected step 3 of the [S1 plan](./s1-progress.md).
+
+- Used the reversed employment atom to motivate [argument sorts](./overview.md#many-sorted-facts-and-queries).
+  The [F0 tutorial](../../LogicDsl/Logics/Relational/F0.lean) displays the pretty-printed
+  atom and the reversed atom's signature check with `#eval` and expected-output comments.
+
+- Moved the choice between inferred arities and declared signatures before
+  the first Lean structure in [F0](../../LogicDsl/Logics/Relational/F0.lean).
+  Recorded how the agreed lineage guides feature selection and how the reader
+  participates in each design choice in the [overview](./overview.md#developing-a-fragment).
+
+- Revised the [F0 signature examples](../../LogicDsl/Logics/Relational/F0.lean)
+  to explain the option of inferring arity, check a missing argument against
+  the declaration, and pretty-print an atom using its position labels. Added
+  guidance on naming arguments and intermediate values in tutorial examples
+  to the [overview](./overview.md#developing-a-fragment).
+
+- Added the abstract syntax section to the [F0 tutorial](../../LogicDsl/Logics/Relational/F0.lean).
+  Lean checked the signature and ground atom for the employment example,
+  their label–argument pairing, and the claim that exchanging the constants
+  gives a different atom. Step 2 is awaiting review.
+
 - Approved the [step 1 opening](../../LogicDsl/Logics/Relational/F0.lean)
   and selected step 2 of the [S1 plan](./s1-progress.md).
 

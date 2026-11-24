@@ -3,14 +3,14 @@ type: Module Plan
 title: "S1 Progress: A Language for Recording Facts"
 description: "Tracks the approved F0 tutorial outline, the current Lean section, and its review status."
 tags: ["f0", "relational-facts", "tutorial"]
-timestamp: 2026-11-24T06:08:10Z
+timestamp: 2026-11-24T07:20:01Z
 ---
 
 # S1 progress
 
-**Current review.** The [opening of the F0 Lean module](../../LogicDsl/Logics/Relational/F0.lean)
-is approved. Step 2 develops the abstract syntax. Review the cumulative tutorial
-after each step.
+**Current review.** Steps 1 and 2 of the [F0 tutorial](../../LogicDsl/Logics/Relational/F0.lean)
+are approved. Step 3 develops readable notation for the signatures and atoms
+we can now build in Lean.
 
 ## Approved reading order
 
@@ -20,16 +20,19 @@ after each step.
    recorded facts determine each declared relation's set of tuples. Explain how a
    vocabulary and a meaning for statements support reasoning. Locate F0 in
    the lineage by the question it can answer about a finite collection of
-   facts. End by asking what a declaration and an assertion must retain.
+   facts. End by asking how to tell how many objects a relation takes.
 
 2. **How do we represent the constructs in Lean?** Introduce abstract syntax
    as a description of the constructs and their parts, and an abstract syntax
-   tree (AST) as a representation of a particular construct. Explain signatures
-   with ordered argument labels, constants naming objects, and ground atoms
+   tree (AST) as a representation of a particular construct. Consider inferring
+   arity from the first fact. Motivate explicit signatures by asking how to
+   catch an omitted argument on first use and label the positions for a reader.
+   Explain constants naming objects and ground atoms
    applying relations to constants. Implement their representations in ordinary
    Lean. Only then construct the first worked example, the `Works` signature
-   and an atom about Alice and the lab. Exchange its arguments and explain why
-   the claim changes.
+   and an atom about Alice and the lab.
+   Use the declared signature to catch a missing argument and print the atom
+   with labeled positions. Exchange its arguments and explain why the claim changes.
 
 3. **How can we make the constructs easier to write and read?** The AST already
    gives us a language we can use directly in Lean. As expressions grow, their
