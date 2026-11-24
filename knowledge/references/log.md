@@ -1,5 +1,13 @@
 # Update Log
 
+## 2026-11-24
+
+- Added an [author's guide to Lean tutorials](./writing-lean-tutorials.md)
+  after reading the arithmetic evaluator and tail recursion passages in
+  *Functional Programming in Lean* and the inductive types chapter in
+  *Theorem Proving in Lean 4*. Recorded how to motivate the F0–Q1 transition
+  and how to mark the boundaries of examples in the library source.
+
 ## 2026-11-20
 
 - **Logical spelling alignment.** Updated the hypothetical DSL notation in
