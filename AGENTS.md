@@ -6,6 +6,11 @@ the progression. Assume no prior Lean metaprogramming experience; introduce need
 techniques gradually as sidenotes serving each language increment, without aiming
 for comprehensive metaprogramming coverage.
 
+Teach each increment in the Lean library that implements it. Readers follow
+the declarations, proofs, and executable examples in this checkout. Introduce
+each project dependency before a teaching module imports it. S1 starts with
+the host toolchain alone.
+
 Pedagogical proofs about the underlying logical systems are also a project goal.
 Explain relevant Lean proof techniques more briefly, assuming basic tactic-writing
 experience, and select them to serve the logical results.

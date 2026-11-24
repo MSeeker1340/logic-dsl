@@ -1,5 +1,22 @@
 # Update Log
 
+## 2026-11-24
+
+- Made the [phase order](./roadmap.md#phases) the tutorial’s reading and
+  writing order. Each chapter draws on what the reader has already built.
+  F0 is S1, Q1 is S2, and Q1S is S3. Datalog follows in S4, and the
+  subsequent phases retain their relative order through S8. Q1S and D1
+  both extend Q1 in the [language lineage](./overview.md#language-lineage).
+
+- Revised the [phase table](./roadmap.md#phases) so F0 and
+  Q1 each have a teaching module and a separate reading-order review. F0
+  starts from Lean alone and ends with an executable facts language. Q1
+  imports it to build queries.
+
+- Made first introductions part of [overview review](./roadmap.md#working-within-a-phase).
+  A reader brings ordinary Lean and basic tactics. Both the modeling ideas
+  and the techniques for extending Lean need to be taught from their first use.
+
 ## 2026-11-20
 
 - **Q1S in the roadmap.** Included the sorted query extension alongside its

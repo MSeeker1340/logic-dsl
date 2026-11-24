@@ -3,7 +3,7 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-20T08:33:52Z
+timestamp: 2026-11-24T03:39:06Z
 ---
 
 # Logic DSL Project
@@ -145,6 +145,14 @@ A comparison with a familiar language helps pin down the expected answer.
 For instance, comparing a query with SQL requires specifying whether two
 matches that produce the same row count once or twice.
 [Side-by-side examples](./surface-language-specification.md#surface-examples)
+
+Readers work through the Lean implementation in the project checkout. Each
+module uses project imports only from earlier increments in the reading order.
+Each fragment opens with its purpose in the lineage. The abstract syntax
+identifies its constructs, and the surface grammar shows how an author can
+write them.
+A small executable checkpoint exercises those definitions before the next
+construct extends them. The completed document tests the resulting language.
 
 That expected behavior guides the Lean implementation. Declaring relations
 requires a way to recognize their names when reading facts. Adding query
