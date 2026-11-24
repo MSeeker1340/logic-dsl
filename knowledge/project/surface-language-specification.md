@@ -3,7 +3,7 @@ type: Language Design
 title: "Logic DSL Surface Language Specification"
 description: "Informally specifies the shared surface language, fragment-specific forms, and open grammar decisions across the lineage."
 tags: ["surface-syntax", "language-lineage", "examples"]
-timestamp: 2026-11-20T07:07:29Z
+timestamp: 2026-11-24T07:29:12Z
 ---
 
 # Surface language specification
@@ -17,8 +17,10 @@ forms. Implementation rounds settle the remaining
 
 ## Shared surface core
 
-- Use a sequential `dsl { … }` document with semicolon-terminated items.
-  Declarations and sentences extend the context for subsequent items.
+- Use a sequential `dsl { … }` document. The block grammar reads each item
+  followed by a semicolon, including the final item. The item grammar describes
+  the declaration, sentence, or request itself. Declarations and sentences
+  extend the context for subsequent items.
 - Write facts, rules, model constraints, and ontology axioms directly as
   sentences. Each fragment determines its admitted sentence forms.
 - Use `def` to introduce vocabulary explicitly, including predicates, term

@@ -3,7 +3,7 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-24T07:05:37Z
+timestamp: 2026-11-24T07:22:12Z
 ---
 
 # Logic DSL Project
@@ -193,7 +193,9 @@ the claims proved. [Working within a phase](./roadmap.md#working-within-a-phase)
 The Lean tutorial opens with the modeling vocabulary for finite relational
 facts and builds their abstract syntax in ordinary Lean. Its first worked
 example constructs an employment relation's signature and applies its name
-to two constants. [F0 module](../../LogicDsl/Logics/Relational/F0.lean)
+to two constants. Readers then give the same declaration and atom a surface
+grammar and try it on complete items. [Abstract syntax](../../LogicDsl/Logics/Relational/F0/AbstractSyntax.lean) ·
+[Surface grammar](../../LogicDsl/Logics/Relational/F0/Grammar.lean)
 The [S1 progress record](./s1-progress.md) tracks the chapter section by
 section within the [phase roadmap](./roadmap.md).
 

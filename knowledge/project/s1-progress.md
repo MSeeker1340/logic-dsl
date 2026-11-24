@@ -3,14 +3,19 @@ type: Module Plan
 title: "S1 Progress: A Language for Recording Facts"
 description: "Tracks the approved F0 tutorial outline, the current Lean section, and its review status."
 tags: ["f0", "relational-facts", "tutorial"]
-timestamp: 2026-11-24T07:20:01Z
+timestamp: 2026-11-24T08:11:21Z
 ---
 
 # S1 progress
 
-**Current review.** Steps 1 and 2 of the [F0 tutorial](../../LogicDsl/Logics/Relational/F0.lean)
-are approved. Step 3 develops readable notation for the signatures and atoms
-we can now build in Lean.
+**Current review.** Steps 1 through 3 are approved. Start with the
+[modeling vocabulary and abstract syntax](../../LogicDsl/Logics/Relational/F0/AbstractSyntax.lean),
+then read [step 3 on surface grammar](../../LogicDsl/Logics/Relational/F0/Grammar.lean).
+A document sketch motivates its two item forms.
+Lean reads each item on its own, with the surrounding block responsible for
+the terminating semicolon. Dropping the comma between labels or the quotes around constants
+produces a parse error. A one-argument employment atom parses, motivating
+the use of the declaration context in step 4.
 
 ## Approved reading order
 
@@ -40,7 +45,7 @@ we can now build in Lean.
    surface grammar as the rules for a convenient written form, and a parser as
    the means of recognizing its structure. Define the rules for declarations
    and ground atoms using Lean syntax categories. Trace the parts of
-   `def Works(person, org);` and `Works("alice", "lab");` back to the names and
+   `def Works(person, org)` and `Works("alice", "lab")` back to the names and
    positions from step 2. Recognizing the form leaves open whether the relation
    has been declared.
 

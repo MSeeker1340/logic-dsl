@@ -2,6 +2,24 @@
 
 ## 2026-11-24
 
+- Approved the [F0 surface grammar](../../LogicDsl/Logics/Relational/F0/Grammar.lean)
+  and selected the elaboration and database semantics in [step 4](./s1-progress.md).
+
+- Expanded the [item grammar discussion](../../LogicDsl/Logics/Relational/F0/Grammar.lean)
+  with a reading of Lean's `ident,*` shorthand and the result of parsing a
+  declaration with a trailing comma.
+
+- Revised the [grammar tutorial](../../LogicDsl/Logics/Relational/F0/Grammar.lean)
+  to open with the intended document and explain Lean's category names.
+  Assigned the semicolon to the enclosing block in the [surface specification](./surface-language-specification.md#shared-surface-core).
+
+- Added [step 3 of the F0 tutorial](../../LogicDsl/Logics/Relational/F0/Grammar.lean).
+  Five parser evaluations demonstrated the declaration and fact forms,
+  missing punctuation, unquoted arguments, and a grammatical one-argument
+  employment atom. The [fragment entry point](../../LogicDsl/Logics/Relational/F0.lean)
+  links the parser-independent abstract syntax and grammar in reading order.
+  Step 3 is awaiting review.
+
 - Approved the [F0 abstract syntax and employment example](../../LogicDsl/Logics/Relational/F0.lean)
   and selected step 3 of the [S1 plan](./s1-progress.md).
 
