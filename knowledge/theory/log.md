@@ -5,6 +5,10 @@
 - Made explicit how the asserted atoms determine the interpretation of each
   relation name in [finite relational instances](./finite-relational-instances.md).
 
+- Extended [finite relational instances](./finite-relational-instances.md) with
+  the argument from single insertion to the truth of a check at its position
+  in a sequence.
+
 ## 2026-11-24
 
 - Added [finite relational instances](./finite-relational-instances.md),

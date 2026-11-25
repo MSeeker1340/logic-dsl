@@ -23,37 +23,42 @@ private def identifierName (identifier : Ident) : String :=
   identifier.getId.eraseMacroScopes.toString
 
 /-- Read a declaration and extend the context. The backtick in the input type
-names the grammar category. Here `TSyntax` carries a tree tagged as an `f0Item`.
+names the grammar category. Here `TSyntax` carries a tree tagged as an `f0Decl`.
 We use `CoreM` here so that Lean can report an error at the offending name.
 On success the result is the extended F0 declaration context. -/
-def elabDeclaration (context : Context) (item : TSyntax `f0Item) : CoreM Context := do
-  match item with
+def elabDeclaration (context : Context) (source : TSyntax `f0Decl) : CoreM Context := do
+  match source with
   -- A quotation pattern starts with a backtick. Before the bar we select the
   -- grammar and after it we write the form to match. Each dollar sign binds
   -- part of the tree. In our example, $relation:ident captures Works and
   -- $labels:ident,* captures the comma-separated identifiers person and org.
-  | `(f0Item| def $relation:ident ($labels:ident,*)) =>
+  | `(f0Decl| def $relation:ident ($labels:ident,*)) =>
     let name := identifierName relation
-    -- getElems skips the commas. Reading each identifier in order yields ["person", "org"].
-    let positionLabels := labels.getElems.toList.map identifierName
-    let signature : Signature := { name := name, labels := positionLabels }
+    -- Each label names one position. Keep the names in order and point to
+    -- the second occurrence if two positions would receive the same label.
+    let mut positionLabels := #[]
+    for label in labels.getElems do
+      let position := identifierName label
+      if positionLabels.contains position then
+        throwErrorAt label "duplicate position label '{position}' in relation '{name}'"
+      positionLabels := positionLabels.push position
+    let signature : Signature := { name := name, labels := positionLabels.toList }
     match context.declare signature with
     | .ok extended => return extended
     -- Attach a duplicate-name error to the identifier the author can change.
     | .error message => throwErrorAt relation message
-  -- A fact is also an f0Item and falls through to this branch.
-  | _ => throwErrorAt item "expected a relation declaration"
+  | _ => throwErrorAt source "expected a relation declaration"
 
 /-!
 In the example below the quotation appears to the right of `←`. Used as
-an expression, it builds the parsed item that the pattern above takes
+an expression, it builds the parsed declaration that the pattern above takes
 apart. Predict the signature that looking up `Works` will return.
 -/
 
 namespace Examples
 
 def employmentContext : CoreM Context := do
-  let declaration ← `(f0Item| def Works(person, org))
+  let declaration ← `(f0Decl| def Works(person, org))
   elabDeclaration {} declaration
 
 #eval show CoreM (Option Signature) from do
@@ -62,6 +67,15 @@ def employmentContext : CoreM Context := do
 -- Expected output: some { name := "Works", labels := ["person", "org"] }
 
 end Examples
+
+/-- Resolve a written relation name at its point of use. Both an atom and
+a request for a whole relation need the signature declared there. -/
+def lookupRelation (context : Context) (relation : Ident) : CoreM Signature := do
+  let name := identifierName relation
+  -- On some, bind the signature for the caller. On none, point to the unknown name.
+  let some signature := context[name]?
+    | throwErrorAt relation "unknown relation '{name}'"
+  return signature
 
 /-!
 In `Works("alice", "lab")` the arguments are string literals. Each one
@@ -73,17 +87,14 @@ that atom, we can compare its argument count with the declared signature.
 def elabAtom (context : Context) (source : TSyntax `f0Atom) : CoreM GroundAtom := do
   match source with
   | `(f0Atom| $relation:ident ($arguments:str,*)) =>
-    let name := identifierName relation
+    let signature ← lookupRelation context relation
     -- getString decodes each quoted literal. Constant.mk wraps that string as an F0 name.
     let constants := arguments.getElems.toList.map fun argument =>
       Constant.mk argument.getString
-    let atom : GroundAtom := { relation := name, arguments := constants }
-    -- On some, bind the signature for use below. On none, take the error branch.
-    let some signature := context[name]?
-      | throwErrorAt relation "unknown relation '{name}'"
+    let atom : GroundAtom := { relation := signature.name, arguments := constants }
     -- A count mismatch concerns the whole application. Use its source span for the diagnostic.
     unless atom.fitsSignature signature do
-      throwErrorAt source "relation '{name}' expects {signature.labels.length} arguments, got {constants.length}"
+      throwErrorAt source "relation '{signature.name}' expects {signature.labels.length} arguments, got {constants.length}"
     return atom
   | _ => throwErrorAt source "expected a ground atom"
 
@@ -133,8 +144,8 @@ Each function matches the syntax forms it handles, extracts their parts,
 and uses them to build an F0 value. What should the caller receive?
 `elabDeclaration` builds a `Signature` and returns the extended `Context`
 so later items can use it. `elabAtom` consults that context and returns
-the checked `GroundAtom`. A document elaborator can put these pieces
-together by passing the context from a declaration to the next item.
+the checked `GroundAtom`. The top-level [`elabDocument`](./Document.lean)
+uses both results as it works through the items of a block.
 
 The last example shows that the written atom elaborates to the one we
 built by hand. The arity check tells us that this claim makes sense. To decide

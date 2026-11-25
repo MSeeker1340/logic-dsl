@@ -104,6 +104,44 @@ def GroundAtom.fitsSignature (atom : GroundAtom) (signature : Signature) : Bool 
   let actualCount := atom.arguments.length
   atom.relation == signature.name && actualCount == expectedCount
 
+namespace Examples
+
+/-!
+To describe employment, declare a relation called `Works`. Its first
+position names the person doing the work and its second names the
+organization they work for. To say that Alice works at the lab, which
+constant should go in each position?
+-/
+
+def worksSignature : Signature where
+  name := "Works"
+  labels := ["person", "org"]
+
+def employment : GroundAtom where
+  relation := worksSignature.name
+  arguments := [⟨"alice"⟩, ⟨"lab"⟩]
+
+#eval worksSignature
+-- Expected output: { name := "Works", labels := ["person", "org"] }
+
+#eval employment
+-- Expected output: { relation := "Works", arguments := [{ name := "alice" }, { name := "lab" }] }
+
+/-!
+The declaration calls for two arguments. Our atom supplies both. Suppose
+we had given only Alice's name on the very first use of `Works`. We could
+still build that tree in Lean, but the declared arity would already tell
+us that the employment claim is missing an argument.
+-/
+
+example : employment.fitsSignature worksSignature = true := rfl
+
+example :
+    let missingEmployer : GroundAtom := { employment with arguments := [⟨"alice"⟩] }
+    missingEmployer.fitsSignature worksSignature = false := rfl
+
+end Examples
+
 /-!
 ## Finding the signature for an atom
 
@@ -143,27 +181,6 @@ def Context.declare (context : Context) (signature : Signature) : Except String 
 
 namespace Examples
 
-/-!
-To describe employment, declare a relation called `Works`. Its first
-position names the person doing the work and its second names the
-organization they work for. To say that Alice works at the lab, which
-constant should go in each position?
--/
-
-def worksSignature : Signature where
-  name := "Works"
-  labels := ["person", "org"]
-
-def employment : GroundAtom where
-  relation := worksSignature.name
-  arguments := [⟨"alice"⟩, ⟨"lab"⟩]
-
-#eval worksSignature
--- Expected output: { name := "Works", labels := ["person", "org"] }
-
-#eval employment
--- Expected output: { relation := "Works", arguments := [{ name := "alice" }, { name := "lab" }] }
-
 -- Can we find the relation named by the atom before and after the declaration?
 #eval show Except String (Bool × Bool) from do
   let before : Context := {}
@@ -172,19 +189,6 @@ def employment : GroundAtom where
   let knownAfter := after.contains employment.relation
   return (knownBefore, knownAfter)
 -- Expected output: Except.ok (false, true)
-
-/-!
-The declaration calls for two arguments. Our atom supplies both. Suppose
-we had given only Alice's name on the very first use of `Works`. We could
-still build that tree in Lean, but the declared arity would already tell
-us that the employment claim is missing an argument.
--/
-
-example : employment.fitsSignature worksSignature = true := rfl
-
-example :
-    let missingEmployer : GroundAtom := { employment with arguments := [⟨"alice"⟩] }
-    missingEmployer.fitsSignature worksSignature = false := rfl
 
 /-!
 The atom carries its arguments in order. Their *roles* come from the

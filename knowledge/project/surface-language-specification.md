@@ -3,7 +3,7 @@ type: Language Design
 title: "Logic DSL Surface Language Specification"
 description: "Informally specifies the shared surface language, fragment-specific forms, and open grammar decisions across the lineage."
 tags: ["surface-syntax", "language-lineage", "examples"]
-timestamp: 2026-11-25T03:41:28Z
+timestamp: 2026-11-25T09:08:06Z
 ---
 
 # Surface language specification
@@ -115,9 +115,10 @@ query output specifications are distinct from the representation of the formulas
 or expressions they consume.
 
 The name-only form `#query Name;` looks up a relation or named result and
-reports its tuples in the declared argument order using the preserved [argument labels](./overview.md#query-result-metadata).
-For example, with `def Works(person, org);`, the request `#query Works;` can
-report `person = "alice", org = "lab"`. A declared relation can supply its facts.
+reports the assignments that satisfy it. For an F0 relation, the signature
+labels name the output positions and each asserted tuple supplies their
+values. For a formula query, the output names identify the free variables
+whose bindings the author asks to see.
 Q1 adds views such as
 `def StaffInNewZealand(p) := ∃ o, Works(p, o) ∧ Located(o, "nz");`.
 In a formula view, the `def` header binds the ordered output variables and
@@ -138,6 +139,33 @@ Additional formula constructs, declaration forms, and commands can consequently 
 reviewed independently. This does not require every variant to permit every
 formula in every declaration position: ground facts and restricted rule bodies
 can retain their own formation requirements.
+
+## Query answer notation
+
+An assignment-valued `#query` displays a bracketed collection of answers.
+Each answer is a brace-delimited mapping. Write each binding as
+`name: value`, separating bindings and answers with commas. Use the output
+names from the declaration, in header order, and write values in the target
+language's surface notation. In F0 this gives identifier keys and quoted
+string constants with the same escaping as in a fact.
+
+For example, given `def Works(person, org);` and two employment facts,
+`#query Works;` can report the following assignments.
+
+```text
+[{person: "alice", org: "lab"}, {person: "ben", org: "clinic"}]
+```
+
+Each mapping has distinct keys. F0 requires distinct position labels within
+each declaration and reports a repeated label at its second occurrence. A formula query reports only its output bindings. For the view above, Alice's answer is `{p: "alice"}`. The existential
+witness for `o` stays local to the formula.
+
+An empty result is `[]`. One solution with no output bindings is `[{}]`.
+The collection preserves the fragment's answer multiplicities. F0 displays
+distinct assignments in lexicographic order of their value tuples for
+reproducibility. A bag-valued graph query displays repeated solutions as
+repeated mappings. The model-finding form `#query model for …` returns a
+model and has its own result contract.
 
 ## Closed-sentence checks
 

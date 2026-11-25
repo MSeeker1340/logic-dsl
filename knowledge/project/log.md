@@ -2,6 +2,44 @@
 
 ## 2026-11-25
 
+- Recorded final approval of all five steps in the [S1 progress record](./s1-progress.md).
+  The chapter passed OKF validation and the Lean build. Its final document
+  returned both membership results and the two labeled employment assignments.
+
+- Removed the opening membership exercise and duplicate program sketch from
+  the [document section](../../LogicDsl/Logics/Relational/F0/Document.lean).
+  The executable employment example follows the document elaborator.
+
+- Completed the [S1 reading-flow review](./s1-progress.md). The arity
+  examples precede context lookup, and the fact-set example makes its
+  declaration assumptions explicit. The final section opens with the
+  Lean calculation and closes with two workplaces so readers can see
+  which part of a more selective query they still perform themselves.
+
+- Closed the [S1 tutorial](./s1-progress.md) with the executable F0 program
+  and the question of finding a value for an open position. Removed the
+  prefix proof and its supporting insertion lemma. Future tutorial proofs
+  are selected for the question they answer about the logic.
+
+- Moved the distinct-label check into declaration elaboration. A duplicate
+  points to the repeated identifier before the signature enters the context.
+
+- Specified the shared [assignment display](./surface-language-specification.md#query-answer-notation)
+  and applied it to F0 relation queries, including empty results and zero-arity
+  facts. Querying a signature with repeated labels gives a diagnostic.
+
+- Connected the [document elaborator](../../LogicDsl/Logics/Relational/F0/Document.lean)
+  to the earlier `elabX` pattern and explained its `CoreM Unit` result in terms
+  of block-local declarations and source-associated request output.
+
+- Gave relation declarations their own [syntax category](../../LogicDsl/Logics/Relational/F0/Grammar.lean).
+  The document runner passes the declaration node to its elaborator, which
+  owns the pattern for the relation name and labels.
+
+- Reframed the [document tutorial](../../LogicDsl/Logics/Relational/F0/Document.lean)
+  around expressing a complete F0 program. Relation queries now report labeled
+  tuples with Lean's standard list and pair representation.
+
 - Restored derived `Repr` for the three F0 AST structures and removed the
   printer lesson. The [overview](./overview.md#developing-a-fragment) records
   the bottom-up AST convention and the preference for structures for
@@ -24,7 +62,32 @@
 - Revised the F0 tutorial to derive each relation's set of tuples from the
   asserted ground atoms. Renamed the semantics module and updated the
   [reading order](./s1-progress.md). AST and elaboration examples display
-  Lean's derived representation.
+  Lean's derived representation. Labeled formatting belongs to the document
+  query that uses it. Empty relation queries display `∅`.
+
+- Added a worked table beside the [row lookup](../../LogicDsl/Logics/Relational/F0/Facts.lean).
+  The Lean example selects two employment tuples from three facts and displays
+  their values in the declared column order.
+
+- Consolidated the request discussion with the document grammar and runner.
+  Row lookup now sits with the other database semantics. [S1 reading order](./s1-progress.md)
+
+- Reordered [step 5](./s1-progress.md) around the questions an author can
+  ask about recorded facts. The reader now runs the employment document
+  before generalizing its two check results with the insertion law.
+
+- Simplified [step 5](./s1-progress.md) during review. The document runner
+  handles bare atoms directly and answers each request with its own result
+  type. Removed the mixed operation type and its internal `record` tag.
+  The membership proof now inducts on the atoms from assertion lines.
+
+- Brought the [S1 document](./s1-progress.md) to the chapter review.
+  Lean checked the prefix theorem using the insertion law and ran the
+  employment document through the public import. Additional document checks
+  covered duplicate facts, relation isolation, ordered output fields, an empty
+  result, a zero-position tuple, and independent blocks. Invalid inputs
+  reported unknown names, duplicate declarations, wrong arities, and a
+  missing final semicolon. The README now opens with the runnable language.
 
 - Approved step 4. Step 5 will use the insertion law in the proof that a
   successful ground check finds an earlier assertion in the document.

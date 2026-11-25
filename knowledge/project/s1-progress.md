@@ -1,21 +1,17 @@
 ---
 type: Module Plan
 title: "S1 Progress: A Language for Recording Facts"
-description: "Tracks the approved F0 tutorial outline, the current Lean section, and its review status."
+description: "Records the completed F0 tutorial outline and its verified chapter example."
 tags: ["f0", "relational-facts", "tutorial"]
-timestamp: 2026-11-25T07:25:12Z
+timestamp: 2026-11-25T09:57:10Z
 ---
 
 # S1 progress
 
-**Current review.** Steps 1 through 4 are approved. The [abstract syntax section](../../LogicDsl/Logics/Relational/F0/AbstractSyntax.lean)
-introduces the declaration context beside the arity check. Step 4 develops the
-[translation from parsed syntax to F0 signatures and ground atoms](../../LogicDsl/Logics/Relational/F0/Elaboration.lean). The elaborator reports
-an unknown name before declaration and an arity error afterward for the
-incomplete employment atom. The [fact set section](../../LogicDsl/Logics/Relational/F0/Facts.lean)
-proves the insertion law. The [cumulative example](../../LogicDsl/Logics/Relational/F0.lean)
-checks the complete written atom against the empty fact set and after insertion,
-with results `false` and `true`. Step 5 is active. Its proof will use the insertion law to characterize a check after a document prefix.
+**S1 is complete.** All five steps passed final review on 2026-11-25. The [final program](../../LogicDsl/Logics/Relational/F0/Document.lean)
+checks Alice's employment before and after recording it, yielding `false`
+and `true`. Its query reports Alice at the lab and Ben at the clinic. The
+closing question asks how to select just the people who work at the lab.
 
 ## Approved reading order
 
@@ -34,11 +30,10 @@ with results `false` and `true`. Step 5 is active. Its proof will use the insert
    catch an omitted argument on first use and label the positions for a reader.
    Explain constants naming objects and ground atoms
    applying relations to constants. Implement their representations in ordinary
-   Lean. Build the declaration context to look up the signature an atom needs
-   for its arity check. Then construct the first worked example, the `Works` signature
-   and an atom about Alice and the lab.
-   Inspect the fields of the signature and atom. Use the
-   signature to catch a missing argument and pair labels with constants in order. Exchange its arguments and explain why the claim changes.
+   Lean. Construct the `Works` signature and Alice's employment atom.
+   Check the atom against the signature and try omitting its second argument.
+   Build the declaration context to find the signature by name. Pair its labels
+   with constants in order, then exchange the arguments and examine the result.
 
 3. **How can we make the constructs easier to write and read?** The AST already
    gives us a language we can use directly in Lean. As expressions grow, their
@@ -58,14 +53,13 @@ with results `false` and `true`. Step 5 is active. Its proof will use the insert
    admissible atom a truth value through tuple membership and implement
    insertion and checking. Explain the diagnostic for `Works("alice")` and
    the false result for Alice's full tuple in an empty relation. Check the atom
-   again after recording it. Prove that after a successful insertion an
-   admissible atom holds exactly when it was inserted or already held.
+   again after recording it.
 
 5. **How does a whole document run?** Explain the effect of each item on the
    items that follow it. Implement sequential `dsl { … }` documents, `#check`
    for a ground atom, and `#query` for the tuples of a named relation. Predict
    the results of declaring `Works`, checking Alice's atom, inserting it,
-   checking it again, and requesting the relation. Run the document and
+   checking it again, recording Ben's employment, and requesting the relation. Run the document and
    account for both checks and the argument labels in signature order.
    Close with the question of finding values that would make a check succeed.
    [Surface specification](./surface-language-specification.md#f0-and-q1)

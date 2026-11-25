@@ -3,7 +3,7 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-25T07:25:12Z
+timestamp: 2026-11-25T09:28:21Z
 ---
 
 # Logic DSL Project
@@ -188,6 +188,8 @@ them. Once a fragment has a Lean representation, ordinary Lean functions can
 evaluate queries, compute rule consequences, or search for solutions.
 [Embedding and scope](../theory/index.md) · [Lean language resources](../references/lean.md)
 
+Select a tutorial proof when it answers a question about the underlying logic.
+A chapter can end with an executable example when that establishes its learning goal.
 Running an example shows what the procedure does on a particular input.
 A proof can explain why an inference holds under stated assumptions or
 establish when the procedure computes the answers specified by the semantics.
@@ -200,14 +202,14 @@ the claims proved. [Working within a phase](./roadmap.md#working-within-a-phase)
 
 The Lean tutorial opens with the modeling vocabulary for finite relational
 facts and builds their abstract syntax in ordinary Lean. Its first worked
-example constructs an employment relation's signature, looks it up in the
-declaration context, and checks an atom with two constants. Readers then give the same declaration and atom a surface
+example checks an employment atom against its signature and shows how an
+omitted argument fails the check. Readers then build a declaration context
+to find that signature by name. They give the same declaration and atom a surface
 grammar and try it on complete items. [Abstract syntax](../../LogicDsl/Logics/Relational/F0/AbstractSyntax.lean) ·
 [Surface grammar](../../LogicDsl/Logics/Relational/F0/Grammar.lean)
 
 Looking up the relation and checking its arity turns a parsed atom into a
-claim we can check against the recorded facts. The insertion theorem explains
-which claims hold after asserting a fact. A standard-library hash map
+claim we can check against the recorded facts. A standard-library hash map
 indexes signatures by relation name, and a hash set stores whole ground
 atoms. The interpretation of a declared relation consists of the ordered tuples
 of the asserted atoms bearing its name. F0 develops this account using facts,
@@ -215,6 +217,14 @@ relations, and tuples. SQL comparisons belong with later query languages.
 [Elaboration](../../LogicDsl/Logics/Relational/F0/Elaboration.lean) ·
 [Membership and insertion](../../LogicDsl/Logics/Relational/F0/Facts.lean) ·
 [Finite relational instances](../theory/finite-relational-instances.md)
+
+DSL programs resolve names locally and keep their declarations inside the block.
+Their requests report answers through Lean’s message log. A complete F0
+document starts with an empty vocabulary and an empty fact set. A standalone
+ground atom asserts a fact. The same atom under a check asks whether the fact
+holds at that position. A named query reports all recorded tuples for its relation, pairing
+the arguments with their declared labels.
+[Requests in an executable document](../../LogicDsl/Logics/Relational/F0/Document.lean)
 
 The [S1 progress record](./s1-progress.md) tracks the chapter section by
 section within the [phase roadmap](./roadmap.md).
@@ -239,7 +249,7 @@ One piece of source information crosses the boundary between elaboration and
 reporting. For a named query, the elaborator retains the ordered argument
 labels of the relation or view. An evaluator can compute tuples by position,
 and the reporter uses those labels to identify the role of each value.
-[Named query results](./surface-language-specification.md#independent-formulas-and-narrow-query-specifications)
+[Query answer notation](./surface-language-specification.md#query-answer-notation)
 
 ### Toolchain and verification
 

@@ -1,5 +1,5 @@
 import LogicDsl.Logics.Relational.F0.AbstractSyntax
-import Std.Data.HashSet.Lemmas
+import Std.Data.HashSet.Basic
 
 /-!
 # When does an atom hold?
@@ -63,28 +63,41 @@ private def withEmployment := emptyFacts.insert employment
 end Examples
 
 /-!
-What accounts for every answer after an insertion? Consider an arbitrary
-atom we want to check. If it is the atom we just inserted, it is present.
-Any other atom must already have been in the set to be present now.
-Both reasons also suffice. This includes the case where the inserted atom
-was already present.
-
-The theorem relates the Boolean check to that logical disjunction. The
-standard library's `Std.HashSet.contains_insert` expresses the check as a
-Boolean “or”. Simplifying gives two ways for it to be true. The library
-compares the inserted atom to the queried one, so the last line uses
-symmetry of equality to express the result in the order we stated it.
+Membership answers a question about one specified tuple. To read back an
+entire relation, we can use just its name. Keep the atoms with that name
+and take their argument lists.
 -/
 
-/-- Inserting one atom makes exactly that atom or an already recorded atom hold. -/
-theorem FactSet.holds_insert_iff (facts : FactSet) (inserted queried : GroundAtom) :
-    (facts.insert inserted).contains queried = true ↔ queried = inserted ∨ facts.contains queried = true := by
-  simp only [Std.HashSet.contains_insert, Bool.or_eq_true, beq_iff_eq]
-  exact or_congr eq_comm Iff.rfl
+def FactSet.tuples (facts : FactSet) (relation : String) : List (List Constant) :=
+  let matchingAtoms := facts.toList.filter fun atom => atom.relation == relation
+  matchingAtoms.map GroundAtom.arguments
 
 /-!
-Return to the [F0 module](../F0.lean) to follow one written atom all the way
-from the declaration to the two membership checks.
+Suppose Alice works at the lab, Ben works at the clinic, and Zoe visits
+the lab. Assume `Works` and `Visits` have both been declared. Here we build
+the Lean atoms directly to examine the fact set. In a written program the
+elaborator checks each atom against its declaration. Which tuples belong to `Works`? We expect Alice's and Ben's
+pairs. Zoe's atom contributes its pair to `Visits`. Look at the constants
+inside each resulting tuple. Their positions matter, while the set of
+tuples may be enumerated in either order.
+-/
+
+namespace Examples
+
+#eval
+  let benWorks : GroundAtom := ⟨worksSignature.name, [⟨"ben"⟩, ⟨"clinic"⟩]⟩
+  let zoeVisits : GroundAtom := ⟨"Visits", [⟨"zoe"⟩, ⟨"lab"⟩]⟩
+  let facts : FactSet := (withEmployment.insert benWorks).insert zoeVisits
+  facts.tuples worksSignature.name
+-- Expected tuples (in either order):
+-- [[{ name := "ben" }, { name := "clinic" }], [{ name := "alice" }, { name := "lab" }]]
+
+end Examples
+
+/-!
+We can now check an atom against the facts. Continue with
+[writing a complete F0 program](./Document.lean) to put declaration, assertion,
+and checking together.
 -/
 
 end LogicDsl.F0

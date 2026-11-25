@@ -33,9 +33,11 @@ In Lean, a *syntax category* groups forms that can occur in the same place.
 The command `declare_syntax_cat` gives our items a category, and `syntax`
 adds a rule to it. Lean registers a category under the name we write, even
 inside a `namespace`. Calling it `f0Item` leaves other languages free to
-declare categories for their own items.
+declare categories for their own items. Give declarations their own category,
+`f0Decl`, so that later we can pass a whole declaration to its elaborator.
+The rule `syntax f0Decl : f0Item` lets a declaration occupy an item position.
 
-Read the rule below from left to right. The quoted pieces give the
+Read the declaration rule below from left to right. The quoted pieces give the
 literal keyword and punctuation. Lean's `ident` recognizes an identifier.
 Lean provides `,*` as shorthand for a comma-separated list of zero or more
 elements. So `ident,*` can be empty. For a nonempty list, read one identifier,
@@ -47,7 +49,9 @@ The category after the colon tells Lean what the whole rule recognizes.
 namespace LogicDsl.F0
 
 declare_syntax_cat f0Item
-syntax "def" ident "(" ident,* ")" : f0Item
+declare_syntax_cat f0Decl
+syntax "def" ident "(" ident,* ")" : f0Decl
+syntax f0Decl : f0Item
 
 /-!
 Read `def Works(person, org)` by hand. The identifier after `def` supplies

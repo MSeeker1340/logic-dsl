@@ -1,7 +1,7 @@
 ---
 type: Theory Article
 title: "Finite Relational Instances"
-description: "Explains truth in a finite instance as tuple membership and derives the effect of inserting a ground fact."
+description: "Explains truth in a finite instance as tuple membership and characterizes ground checks after a sequence of assertions and requests."
 tags: ["relational-model", "ground-atoms", "insertion"]
 timestamp: 2026-11-25T03:41:28Z
 ---
@@ -34,3 +34,18 @@ member of the union comes from one of its two sets. In the other, either
 membership suffices to put the claim in the union. Repeating the insertion
 preserves every answer, since the singleton is already contained in the
 updated set.
+
+## Which facts hold at a request?
+
+Consider a sequence in which each use of a relation agrees with a preceding
+signature declaration. At any position, the instance contains the initial
+facts together with the facts asserted before that position. To see why,
+start with the empty sequence. Its instance consists of the initial facts.
+Extending the sequence by a declaration makes a name available. A request
+observes the instance. Both preserve its facts. Extending the sequence by
+an assertion adds exactly the fact specified by the insertion law above.
+
+Consequently, when the initial instance is empty, a ground check succeeds
+if and only if the same atom occurred in an earlier assertion. An earlier
+check of that atom contributes no fact. An assertion after the check can
+change what a subsequent check observes. [Sequential declaration visibility](./scope-and-continuations.md)

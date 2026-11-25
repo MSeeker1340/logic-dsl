@@ -1,38 +1,46 @@
 # Logic DSLs in Lean
 
-A scaffold for developing logic-based modeling languages with separate surface syntax,
-semantic ASTs, elaborators, and ordinary Lean semantics. The project is pinned to
-Lean **4.35.0** and has no third-party Lean dependencies.
+Build a language for recording facts and asking questions about them. The
+first chapter, F0, starts with the mathematical meaning of a relation and
+ends with a working DSL embedded in Lean. The implementation is the tutorial.
+It assumes basic Lean programming and tactics and introduces Lean's parser
+and elaborator as the language needs them. [Start reading F0](LogicDsl/Logics/Relational/F0/AbstractSyntax.lean) · [Chapter reading order](LogicDsl/Logics/Relational/F0.lean)
 
-Language implementations remain planned work, beginning with finite relational
-facts and conjunctive queries. Modules will be added as the lineage develops;
-the [source overview](knowledge/project/overview.md#source-organization) describes
-their intended boundaries.
+## Try a document
 
-The [OKF knowledge bundle](knowledge/index.md) is the central project workspace:
-start there for the phase roadmap, articles, resources, and development process.
-[AGENTS.md](AGENTS.md) contains durable operating guidance.
+Run `lake build` from the repository root. The project pins Lean 4.35.0 and
+uses only its standard toolchain. Save the following as `Example.lean` in
+the checkout and run `lake env lean Example.lean`, or open it in a Lean editor.
 
-Build and run the scaffold:
+```lean
+import LogicDsl
 
-```sh
-lake build
-lake exe logic-dsl
+dsl {
+  def Works(person, org);
+  #check Works("alice", "lab"); -- false
+  Works("alice", "lab");
+  #check Works("alice", "lab"); -- true
+  #query Works;                 -- [{person: "alice", org: "lab"}]
+}
 ```
 
-Install the documentation linter and enable the versioned Git hook in a new checkout:
+The declaration tells us how to read the two positions. The assertion records
+one ordered pair. Each request sees the facts recorded above it in the same
+block.
+[Document elaborator](LogicDsl/Logics/Relational/F0/Document.lean)
+
+## Project and verification
+
+The [knowledge bundle](knowledge/index.md) contains the language lineage,
+theory articles, and [chapter roadmap](knowledge/project/roadmap.md).
+The [source overview](knowledge/project/overview.md#source-organization)
+describes module boundaries. [AGENTS.md](AGENTS.md) covers development and review.
+
+These commands install the documentation linter, enable the versioned Git hook,
+and run the same knowledge validation and Lean build used by CI.
 
 ```sh
 uv tool install okflint==0.3.1
 git config --local core.hooksPath .githooks
-```
-
-Run the same verification manually:
-
-```sh
 bash .githooks/pre-commit
 ```
-
-The hook validates the working knowledge bundle and builds the exported scaffold.
-CI runs these same checks. The
-[development guidance](AGENTS.md) covers code work and article revisions.
