@@ -3,7 +3,7 @@ type: Project Plan
 title: "Logic DSL Roadmap"
 description: "Sets out the tutorial chapters in reading order, their learning outcomes, and how to plan and review each chapter."
 tags: ["roadmap", "phases", "logic-languages", "implementation"]
-timestamp: 2026-11-25T09:28:21Z
+timestamp: 2026-11-25T12:29:00Z
 ---
 
 # Logic DSL Roadmap
@@ -17,6 +17,8 @@ that operation and asks how to find the values that would make it succeed.
 
 S1 is complete. Its [progress record](./s1-progress.md) gives
 the approved reading order and links to the final executable document.
+The [HTML edition](./overview.md#html-tutorial) uses that same source and
+reading order.
 
 ## Phases
 

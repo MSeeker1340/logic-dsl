@@ -2,6 +2,9 @@
 
 ## 2026-11-25
 
+- Connected the [F0 HTML build](./project/overview.md#html-tutorial) to the
+  [literate renderer comparison](./references/lean.md#literate-tutorial-renderers).
+
 - Aligned the [F0 tutorial](./project/s1-progress.md) and its writing guidance
   with the [interpretation of relations by asserted facts](./theory/finite-relational-instances.md).
 

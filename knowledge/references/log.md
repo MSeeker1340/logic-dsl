@@ -2,6 +2,9 @@
 
 ## 2026-11-25
 
+- Compared [literate tutorial renderers](./lean.md#literate-tutorial-renderers)
+  for Markdown source compatibility, HTML output, and executable examples.
+
 - Aligned the F0 examples in the [tutorial writing guide](./writing-lean-tutorials.md)
   with the chapter's vocabulary of assertions, ordered arguments, and facts.
 

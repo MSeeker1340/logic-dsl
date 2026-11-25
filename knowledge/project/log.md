@@ -2,6 +2,16 @@
 
 ## 2026-11-25
 
+- Recorded [how to prepare the teaching modules for the book](./overview.md#preparing-a-teaching-module)
+  after review of the live F0 chapter. Deferred further styling changes.
+
+- Built the [F0 HTML tutorial](./overview.md#html-tutorial) with the Manual
+  genre from the Basic Book template. The chapter includes the five Lean
+  modules in reading order. The earlier literate site used a module index
+  and rendered some code tokens in black against a dark background under
+  the browser's dark preference. The Manual genre's Markdown importer
+  dropped soft line breaks, so the modules use native Verso comments for prose.
+
 - Recorded final approval of all five steps in the [S1 progress record](./s1-progress.md).
   The chapter passed OKF validation and the Lean build. Its final document
   returned both membership results and the two labeled employment assignments.

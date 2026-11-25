@@ -2,9 +2,21 @@ name = "logic-dsl"
 version = "0.1.0"
 defaultTargets = ["LogicDsl", "logic-dsl"]
 
+[[require]]
+name = "verso"
+git = "https://github.com/leanprover/verso.git"
+rev = "v4.35.0"
+
 [[lean_lib]]
 name = "LogicDsl"
+
+[[lean_lib]]
+name = "Book"
 
 [[lean_exe]]
 name = "logic-dsl"
 root = "Main"
+
+[[lean_exe]]
+name = "generate-book"
+root = "BookMain"

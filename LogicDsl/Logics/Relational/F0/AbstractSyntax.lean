@@ -1,8 +1,9 @@
 import Std.Data.HashMap.Basic
 
-/-!
-# A language for recording facts
+set_option doc.verso true
+set_option doc.verso.suggestions false
 
+/-!
 When we describe some part of the world, we choose what matters for the
 questions we want to ask. The subject of our description is its *domain*.
 An *object* is an individual thing we distinguish in that domain. Naming
@@ -35,7 +36,7 @@ objects to expect?
 -/
 
 /-!
-## Representing declarations and statements in Lean
+**Representing declarations and statements in Lean**
 
 The *abstract syntax* of a language describes the constructs we can build
 and the parts each one contains. Each use of a construct has an
@@ -143,7 +144,7 @@ example :
 end Examples
 
 /-!
-## Finding the signature for an atom
+**Finding the signature for an atom**
 
 Our check takes two inputs, but the atom itself gives us only the relation's
 name and its arguments. Where do we get the signature to check it against?
@@ -221,7 +222,7 @@ positions, but both positions accept any constant from the same domain. To
 express that the worker must be a person and the employer an organization, we
 would need to distinguish kinds of objects, called *sorts*, and specify the
 sort each position accepts. We return to this question in the planned chapter
-on [many-sorted facts and queries](../../../../knowledge/project/overview.md#many-sorted-facts-and-queries).
+on many-sorted facts and queries.
 -/
 
 end Examples
@@ -230,7 +231,7 @@ end Examples
 We can now write an F0 atom entirely in Lean. Even this short claim asks
 the reader to look through a record, a list, and two constant constructors
 to see who works where. How could we give authors a more readable way to
-write the same tree? Continue with [a written form for facts](./Grammar.lean).
+write the same tree? Continue with a written form for facts.
 -/
 
 end LogicDsl.F0

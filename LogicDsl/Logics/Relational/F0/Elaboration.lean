@@ -1,10 +1,11 @@
 import LogicDsl.Logics.Relational.F0.AbstractSyntax
 import LogicDsl.Logics.Relational.F0.Grammar
 
-/-!
-# From surface syntax to an F0 abstract syntax tree
+set_option doc.verso true
+set_option doc.verso.suggestions false
 
-We can build an F0 atom by hand, and our [parser](./Grammar.lean) can read
+/-!
+We can build an F0 atom by hand, and our parser can read
 `Works("alice", "lab")`. How do we get the same `GroundAtom` from the
 syntax tree the parser gives us? We call this translation *elaboration*.
 For a declaration, we recover the relation name and ordered labels to build
@@ -132,7 +133,7 @@ private def tryIncompleteAtom (context : Context) : CoreM String := do
 end Examples
 
 /-!
-## The pattern behind `elabDeclaration` and `elabAtom`
+# The pattern behind `elabDeclaration` and `elabAtom`
 
 Both functions take the F0 declaration context and a source node tagged
 with its syntax category. The F0 context tells us which relations the
@@ -144,13 +145,13 @@ Each function matches the syntax forms it handles, extracts their parts,
 and uses them to build an F0 value. What should the caller receive?
 `elabDeclaration` builds a `Signature` and returns the extended `Context`
 so later items can use it. `elabAtom` consults that context and returns
-the checked `GroundAtom`. The top-level [`elabDocument`](./Document.lean)
+the checked `GroundAtom`. The top-level `elabDocument`
 uses both results as it works through the items of a block.
 
 The last example shows that the written atom elaborates to the one we
 built by hand. The arity check tells us that this claim makes sense. To decide
 whether it is true, we need to know which tuples belong to `Works`.
-Continue with [checking and recording facts](./Facts.lean).
+Continue with checking and recording facts.
 -/
 
 end LogicDsl.F0

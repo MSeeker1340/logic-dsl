@@ -2,9 +2,10 @@ import LogicDsl.Logics.Relational.F0.Elaboration
 import LogicDsl.Logics.Relational.F0.Facts
 import Lean.Elab.Command
 
-/-!
-# Writing a complete F0 program
+set_option doc.verso true
+set_option doc.verso.suggestions false
 
+/-!
 So far we can write a declaration or a ground atom in F0. To use them
 together, we still write Lean code to pass the declaration context to the
 atom elaborator and insert the resulting atom into the fact set. How could
@@ -33,7 +34,7 @@ syntax "#query" ident : f0Item
 syntax "dsl" "{" (f0Item ";")* "}" : command
 
 /-!
-Recall the [pattern behind `elabDeclaration` and `elabAtom`](./Elaboration.lean#the-pattern-behind-elabdeclaration-and-elabatom).
+Recall the pattern behind `elabDeclaration` and `elabAtom`.
 Each elaborates one piece of syntax and returns the value its caller needs.
 At the top level, `elabDocument` composes them. It passes a declaration to
 `elabDeclaration` and uses the resulting context to elaborate later atoms.
@@ -86,8 +87,9 @@ elab_rules : command
 /-!
 We can now write the whole employment program in F0. Predict the two
 checks on Alice's employment as you read down the block. By the time the
-query runs, which people and workplaces should it report? Place the cursor
-on each request to read its answer.
+query runs, which people and workplaces should it report? Lean reports each
+answer at its request. The comments show the results to compare with your
+predictions.
 -/
 
 dsl {
@@ -96,7 +98,9 @@ dsl {
   Works("alice", "lab");
   #check Works("alice", "lab"); -- true
   Works("ben", "clinic");
-  #query Works;                 -- [{person: "alice", org: "lab"}, {person: "ben", org: "clinic"}]
+  #query Works;
+  -- [{person: "alice", org: "lab"},
+  --  {person: "ben", org: "clinic"}]
 }
 
 /-!

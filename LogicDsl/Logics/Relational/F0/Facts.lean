@@ -1,9 +1,10 @@
 import LogicDsl.Logics.Relational.F0.AbstractSyntax
 import Std.Data.HashSet.Basic
 
-/-!
-# When does an atom hold?
+set_option doc.verso true
+set_option doc.verso.suggestions false
 
+/-!
 A signature tells us which atoms we can form. Declaring `Works(person, org)`
 allows us to ask whether Alice works at the lab. What gives that question
 a truth value? Recall that a binary relation is a set of ordered pairs.
@@ -96,7 +97,7 @@ end Examples
 
 /-!
 We can now check an atom against the facts. Continue with
-[writing a complete F0 program](./Document.lean) to put declaration, assertion,
+writing a complete F0 program to put declaration, assertion,
 and checking together.
 -/
 

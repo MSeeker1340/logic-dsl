@@ -8,8 +8,8 @@ and elaborator as the language needs them. [Start reading F0](LogicDsl/Logics/Re
 
 ## Try a document
 
-Run `lake build` from the repository root. The project pins Lean 4.35.0 and
-uses only its standard toolchain. Save the following as `Example.lean` in
+Run `lake build` from the repository root. The project pins Lean 4.35.0.
+Save the following as `Example.lean` in
 the checkout and run `lake env lean Example.lean`, or open it in a Lean editor.
 
 ```lean
@@ -28,6 +28,21 @@ The declaration tells us how to read the two positions. The assertion records
 one ordered pair. Each request sees the facts recorded above it in the same
 block.
 [Document elaborator](LogicDsl/Logics/Relational/F0/Document.lean)
+
+## Read F0 in a browser
+
+From the repository root, build the book with the pinned Lean toolchain
+and a C compiler with standard C headers
+(`build-essential` on Ubuntu). The first build downloads and compiles Verso.
+
+```sh
+lake exe generate-book
+lake exe verso-serve --port 8001 --strict-port _out/html-multi
+```
+
+Open [the local book](http://127.0.0.1:8001/) and choose “A language for
+recording facts.” The chapter presents the five Lean modules in reading order.
+[Renderer and source conventions](knowledge/project/overview.md#html-tutorial)
 
 ## Project and verification
 

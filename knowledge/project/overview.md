@@ -3,7 +3,7 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-25T09:28:21Z
+timestamp: 2026-11-25T13:10:15Z
 ---
 
 # Logic DSL Project
@@ -253,9 +253,43 @@ and the reporter uses those labels to identify the role of each value.
 
 ### Toolchain and verification
 
-The project pins `leanprover/lean4:v4.35.0` and has no external Lake
-dependencies. A proposed library or solver is assessed against a concrete
+The project pins `leanprover/lean4:v4.35.0` and uses Verso 4.35.0 in its
+root Lake workspace. A proposed DSL library or solver is assessed against a concrete
 fragment's needs, toolchain compatibility, maintenance cost, and any results
 that must be trusted. The repository hook `bash .githooks/pre-commit`
 validates the knowledge bundle and builds the Lean project. CI runs the same
 hook. [Development guidance](../../AGENTS.md)
+
+### HTML tutorial
+
+The [book](../../Book.lean) uses Verso's Manual genre and includes the F0 Lean
+modules in reading order under one chapter. The
+[F0 library entry point](../../LogicDsl/Logics/Relational/F0.lean) links to
+the same modules for readers working in the checkout.
+
+#### Preparing a teaching module
+
+1. After the imports, set `doc.verso` to `true` before the first doc comment.
+   This uses native Verso markup and preserves spacing across wrapped prose
+   lines. F0 also sets `doc.verso.suggestions` to `false` because its inline
+   code often quotes DSL text and other literal fragments.
+2. Put the narrative in `/-! ... -/` comments between the Lean commands it
+   explains. Use `/-- ... -/` for declaration-specific documentation. Keep
+   executable examples as Lean commands in the module. An unlabeled fenced
+   block in a doc comment can show a surface-language sketch before the
+   parser exists. Put expected results in short source comments next to the
+   executable example so they are visible on the page.
+   [Surface grammar](../../LogicDsl/Logics/Relational/F0/Grammar.lean) ·
+   [Complete program](../../LogicDsl/Logics/Relational/F0/Document.lean)
+3. Define the chapter title and each included module's section title in
+   `Book.lean`. Add `{includeLiterate "." Module.Name "Section title" (level := 2)}`
+   under the chapter, in reading order. A `#` heading inside a module doc
+   comment starts a subsection beneath that module's section title. Use prose
+   for transitions between modules so relative checkout paths do not become
+   broken links in the rendered book.
+4. Run `lake exe generate-book` and preview the output over HTTP. Check that
+   the section order, prose spacing, code, and expected results are readable
+   in the rendered chapter.
+
+[Build and preview instructions](../../README.md#read-f0-in-a-browser) ·
+[Renderer comparison](../references/lean.md#literate-tutorial-renderers)

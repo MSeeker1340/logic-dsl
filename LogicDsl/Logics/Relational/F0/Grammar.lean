@@ -1,15 +1,16 @@
 import Lean.Parser.Extension
 
-/-!
-# A written form for facts
+set_option doc.verso true
+set_option doc.verso.suggestions false
 
+/-!
 We can already represent an employment relation and the claim that Alice
-works at the lab using the [Lean structures we built](./AbstractSyntax.lean).
+works at the lab using the Lean structures we built.
 As our descriptions grow, looking through records and lists of constants
 makes the claims harder to pick out. How would we read the same declaration
 and claim if we wrote them this way?
 
-```text
+```
 dsl {
   def Works(person, org);
   Works("alice", "lab");
@@ -134,7 +135,7 @@ Why does the last input parse? A single string is a valid comma-separated
 list. The parser recognizes how each item was written. We can already
 work with signatures and ground atoms in Lean. How can we build those
 values from the trees our grammar recognizes? Continue with
-[translating surface syntax into the F0 AST](./Elaboration.lean).
+translating surface syntax into the F0 AST.
 -/
 
 end LogicDsl.F0
