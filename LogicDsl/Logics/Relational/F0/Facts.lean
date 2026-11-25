@@ -4,13 +4,24 @@ import Std.Data.HashSet.Lemmas
 /-!
 # When does an atom hold?
 
-Once an atom has passed the [signature check](./Elaboration.lean), we can ask
-whether its tuple belongs to the named relation. Each recorded atom gives
-us both the tuple and its relation name. A finite collection of these atoms
-therefore suffices for the database. To check membership, compare the whole
-atom so that a tuple recorded for one relation counts only for that relation.
+A signature tells us which atoms we can form. Declaring `Works(person, org)`
+allows us to ask whether Alice works at the lab. What gives that question
+a truth value? Recall that a binary relation is a set of ordered pairs.
+We need to say which set the name `Works` denotes.
 
-A list would be enough to represent a small instance, but checking an
+Let's take the constant names themselves as our objects. Start each declared
+relation with the empty set. Asserting `Works("alice", "lab")` adds the pair
+`("alice", "lab")` to the set denoted by `Works`. Checking the same atom asks
+whether that pair belongs to the set at this point. The same pair can belong
+to another relation independently.
+
+How can we represent all those sets in Lean? Each asserted ground atom
+already carries both a relation name and its tuple of constants. Keep a
+single set of these atoms. This gives an *interpretation* of each declared
+relation name, meaning the set of tuples it denotes. Its tuples are exactly
+the argument lists of the stored atoms bearing its name.
+
+A list would be enough to hold the asserted atoms, but checking an
 absent fact would visit every recorded atom. We only need to know whether
 the whole atom is present. Let's use a *hash set*, which stores each distinct
 value once. A hash computed from the atom selects a bucket to search, and
@@ -23,22 +34,21 @@ namespace LogicDsl.F0
 -- fields are the relation name and the ordered arguments, including each constant's name.
 deriving instance Hashable for Constant, GroundAtom
 
-/-- A ground atom holds in this database exactly when the set contains it. -/
-abbrev Database := Std.HashSet GroundAtom
+/-- A ground atom holds here exactly when the set contains it. -/
+abbrev FactSet := Std.HashSet GroundAtom
 
 /-!
-Predict the answers for the employment atom we built earlier. The empty
-database contains zero rows. Recording Alice's row makes her atom true,
-and recording it again leaves one row. Exchanging the worker and employer
-gives a different atom whose row is still absent.
+Before any assertion, Alice's pair is absent from `Works`. Predict what
+happens when we assert her atom twice. How many distinct facts will we
+have, and will exchanging the two arguments still give us a true claim?
 -/
 
 namespace Examples
 
-private def emptyDatabase : Database := {}
-private def withEmployment := emptyDatabase.insert employment
+private def emptyFacts : FactSet := {}
+private def withEmployment := emptyFacts.insert employment
 
-#eval emptyDatabase.contains employment
+#eval emptyFacts.contains employment
 -- Expected output: false
 
 #eval withEmployment.contains employment
@@ -55,7 +65,7 @@ end Examples
 /-!
 What accounts for every answer after an insertion? Consider an arbitrary
 atom we want to check. If it is the atom we just inserted, it is present.
-Any other atom must already have been in the database to be present now.
+Any other atom must already have been in the set to be present now.
 Both reasons also suffice. This includes the case where the inserted atom
 was already present.
 
@@ -67,8 +77,8 @@ symmetry of equality to express the result in the order we stated it.
 -/
 
 /-- Inserting one atom makes exactly that atom or an already recorded atom hold. -/
-theorem Database.holds_insert_iff (db : Database) (inserted queried : GroundAtom) :
-    (db.insert inserted).contains queried = true ↔ queried = inserted ∨ db.contains queried = true := by
+theorem FactSet.holds_insert_iff (facts : FactSet) (inserted queried : GroundAtom) :
+    (facts.insert inserted).contains queried = true ↔ queried = inserted ∨ facts.contains queried = true := by
   simp only [Std.HashSet.contains_insert, Bool.or_eq_true, beq_iff_eq]
   exact or_congr eq_comm Iff.rfl
 

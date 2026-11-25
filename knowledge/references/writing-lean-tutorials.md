@@ -3,7 +3,7 @@ type: Reading Guide
 title: "Writing a Lean Tutorial That Builds a Language"
 description: "Uses worked passages from two official Lean books to guide the progression of ideas, proofs, and examples in the teaching library."
 tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-24T01:51:30Z
+timestamp: 2026-11-25T03:41:28Z
 ---
 
 # Writing a Lean Tutorial That Builds a Language
@@ -55,9 +55,9 @@ surface spelling and follow one written form back to the parts just introduced.
 For example, F0 records facts about named relations. A fact must identify the
 relation and preserve the order of its arguments. An employment example makes
 the second requirement concrete. Exchanging the person and organization changes
-the claim. The reader has a reason to look for an ordered row in the AST and can
+the claim. The reader has a reason to look for an ordered list of arguments in the AST and can
 predict where each argument of a written fact will go. Finish F0 by showing
-what checking one fully supplied row establishes.
+what checking one fully supplied atom establishes.
 
 Open Q1 at that boundary. With F0 we can check a given person's employment
 at a given organization. What would it take to ask *which* people work there?
@@ -72,7 +72,7 @@ Give a Lean technique as much space as its role in that argument warrants.
 Explain a quotation pattern where the reader first needs to recover parts
 of a written fact. For a proof, state the logical claim in ordinary language
 and identify the step that makes it hold for every allowed input. Familiar
-tactics can be brief. A calculation on one database can motivate the claim
+tactics can be brief. A calculation on one set of facts can motivate the claim
 and give the reader a prediction to check.
 
 ## Making examples recognizable in the source

@@ -62,6 +62,7 @@ namespace LogicDsl.F0
 structure Signature where
   name : String
   labels : List String
+  deriving Repr
 
 /-!
 To say which objects occupy those positions, we need a way to refer to an
@@ -74,7 +75,7 @@ occupy an argument position.
 /-- An F0 name for an individual object. -/
 structure Constant where
   name : String
-  deriving DecidableEq
+  deriving DecidableEq, Repr
 
 /-!
 Applying a relation name to constants gives us a statement about one
@@ -89,7 +90,7 @@ We can build this expression whether we intend to assert it or ask if it holds.
 structure GroundAtom where
   relation : String
   arguments : List Constant
-  deriving DecidableEq
+  deriving DecidableEq, Repr
 
 /-!
 Now we can put the declaration to work. Given a signature and an atom,
@@ -157,6 +158,12 @@ def employment : GroundAtom where
   relation := worksSignature.name
   arguments := [⟨"alice"⟩, ⟨"lab"⟩]
 
+#eval worksSignature
+-- Expected output: { name := "Works", labels := ["person", "org"] }
+
+#eval employment
+-- Expected output: { relation := "Works", arguments := [{ name := "alice" }, { name := "lab" }] }
+
 -- Can we find the relation named by the atom before and after the declaration?
 #eval show Except String (Bool × Bool) from do
   let before : Context := {}
@@ -180,26 +187,13 @@ example :
     missingEmployer.fitsSignature worksSignature = false := rfl
 
 /-!
-The signature also tells us how to read the atom aloud. Pair the first
-label, `person`, with the first argument, `"alice"`, and the second label,
-`org`, with `"lab"`. We can use these pairs to *pretty-print* the atom,
-giving each argument a visible label. First check that the atom fits.
-Then `zip` pairs labels and arguments in order, and `reprStr` supplies
-the quotes around each object name.
+The atom carries its arguments in order. Their *roles* come from the
+signature. Once we know the atom fits, `zip` pairs each label with the
+constant at that position. What does the first pair tell us about Alice?
 -/
 
-private def prettyAtom (signature : Signature) (atom : GroundAtom) : Option String :=
-  if atom.fitsSignature signature then
-    let labeledArguments := signature.labels.zip atom.arguments
-    let fields := labeledArguments.map fun (label, argument) =>
-      label ++ " = " ++ reprStr argument.name
-    let contents := String.intercalate ", " fields
-    some (atom.relation ++ "(" ++ contents ++ ")")
-  else
-    none
-
-#eval prettyAtom worksSignature employment
--- Expected output: some "Works(person = \"alice\", org = \"lab\")"
+#eval worksSignature.labels.zip employment.arguments
+-- Expected output: [("person", { name := "alice" }), ("org", { name := "lab" })]
 
 /-!
 Exchanging the arguments puts the lab in the worker's position and Alice

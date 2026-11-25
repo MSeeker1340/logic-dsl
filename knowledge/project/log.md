@@ -2,6 +2,30 @@
 
 ## 2026-11-25
 
+- Restored derived `Repr` for the three F0 AST structures and removed the
+  printer lesson. The [overview](./overview.md#developing-a-fragment) records
+  the bottom-up AST convention and the preference for structures for
+  single-constructor nodes, including parameterized ones.
+
+- Updated F0's AST display to show the type name and labeled fields on
+  each node. A single-constructor inductive example on the pinned toolchain
+  confirmed that derived printing shows constructor names and positional
+  arguments. The tutorial keeps structure projections for its arity checks
+  and uses custom display instances. [AST examples](../../LogicDsl/Logics/Relational/F0/AbstractSyntax.lean)
+
+- Changed the [AST display](../../LogicDsl/Logics/Relational/F0/AbstractSyntax.lean)
+  to use the existing Lean constructors and list notation. The displayed
+  employment atom elaborates back to the hand-built value.
+
+- Updated the [AST examples](../../LogicDsl/Logics/Relational/F0/AbstractSyntax.lean)
+  to print signatures, constants, and ground atoms as S-expressions. Lean
+  displays the same tree for the hand-built and elaborated employment atom.
+
+- Revised the F0 tutorial to derive each relation's set of tuples from the
+  asserted ground atoms. Renamed the semantics module and updated the
+  [reading order](./s1-progress.md). AST and elaboration examples display
+  Lean's derived representation.
+
 - Approved step 4. Step 5 will use the insertion law in the proof that a
   successful ground check finds an earlier assertion in the document.
 
@@ -12,7 +36,7 @@
 - Compared list storage with the pinned toolchain's hash collections.
   The [context](../../LogicDsl/Logics/Relational/F0/AbstractSyntax.lean)
   now looks up signatures by name in a hash map. The
-  [database](../../LogicDsl/Logics/Relational/F0/Database.lean) stores atoms
+  [database](../../LogicDsl/Logics/Relational/F0/Facts.lean) stores atoms
   in a hash set. Lean checked the insertion theorem and examples covering
   duplicate declarations, repeated facts, reversed arguments, and the same
   tuple in distinct relations.

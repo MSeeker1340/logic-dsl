@@ -3,7 +3,7 @@ type: Project Plan
 title: "Logic DSL Roadmap"
 description: "Sets out the tutorial chapters in reading order, their learning outcomes, and how to plan and review each chapter."
 tags: ["roadmap", "phases", "logic-languages", "implementation"]
-timestamp: 2026-11-24T05:49:46Z
+timestamp: 2026-11-25T03:41:28Z
 ---
 
 # Logic DSL Roadmap
@@ -11,7 +11,7 @@ timestamp: 2026-11-24T05:49:46Z
 The numbered phases are the chapters of a single tutorial. We write them
 in the order readers will build the languages. Each chapter starts from what
 the reader can already explain and do. For instance, by the end of S1 the
-reader can check whether a particular row has been recorded. S2 begins with
+reader can check whether a particular atom has been asserted. S2 begins with
 that operation and asks how to find the values that would make it succeed.
 [Project overview and lineage](./overview.md#language-lineage)
 
@@ -22,7 +22,7 @@ approved reading order and identifies the section ready for review.
 
 | Phase | Development | What the example should establish |
 |---|---|---|
-| S1 · Finite relational facts (F0) | Build the F0 module from Lean alone. Represent signatures and ground atoms, then give them a surface grammar. | Declare a relation, check an atom before and after inserting it, and report the relation's rows in signature order. [Ground facts](./surface-language-specification.md#f0-and-q1) |
+| S1 · Finite relational facts (F0) | Build the F0 module from Lean alone. Represent signatures and ground atoms, then give them a surface grammar. | Declare a relation, check an atom before and after inserting it, and report the relation's tuples with labels in signature order. [Ground facts](./surface-language-specification.md#f0-and-q1) |
 | S2 · Conjunctive queries (Q1) | Import F0 in the Q1 module. Extend F0 atoms with variables and build formula trees for conjunction and existential binding. Give those trees a surface notation in named views. | Query the same view before and after adding a fact. Explain the projected answer set at each position and check a closed formula against the visible facts. [Named views](./surface-language-specification.md#f0-and-q1) |
 | S3 · Many-sorted facts and queries (Q1S) | Extend Q1 relation signatures with argument sorts. A view keeps its output header and formula. | Use the signatures to explain why one join is well-sorted and why another would require a variable to have incompatible sorts. [Sorted signatures](./surface-language-specification.md#q1s) |
 | S4 · Datalog (D1, D2) | Add universally quantified rule sentences to the relational vocabulary. Develop positive recursion first, then safe, stratified negation. | Explain a named query result by deriving reachable pairs to a least fixed point, then show how a negated premise tests absence once the relevant lower stratum is complete. [Rules and queries](./surface-language-specification.md#d1-and-d2) |

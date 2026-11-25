@@ -1,5 +1,10 @@
 # Update Log
 
+## 2026-11-25
+
+- Aligned the [F0 tutorial](./project/s1-progress.md) and its writing guidance
+  with the [interpretation of relations by asserted facts](./theory/finite-relational-instances.md).
+
 ## 2026-11-24
 
 - Connected the [F0 elaboration and semantics tutorial](./project/s1-progress.md)

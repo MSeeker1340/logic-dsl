@@ -1,5 +1,10 @@
 # Update Log
 
+## 2026-11-25
+
+- Made explicit how the asserted atoms determine the interpretation of each
+  relation name in [finite relational instances](./finite-relational-instances.md).
+
 ## 2026-11-24
 
 - Added [finite relational instances](./finite-relational-instances.md),

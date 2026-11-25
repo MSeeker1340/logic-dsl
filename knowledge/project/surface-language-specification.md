@@ -3,7 +3,7 @@ type: Language Design
 title: "Logic DSL Surface Language Specification"
 description: "Informally specifies the shared surface language, fragment-specific forms, and open grammar decisions across the lineage."
 tags: ["surface-syntax", "language-lineage", "examples"]
-timestamp: 2026-11-24T08:14:49Z
+timestamp: 2026-11-25T03:41:28Z
 ---
 
 # Surface language specification
@@ -115,7 +115,7 @@ query output specifications are distinct from the representation of the formulas
 or expressions they consume.
 
 The name-only form `#query Name;` looks up a relation or named result and
-reports its columns in signature order using the preserved [argument labels](./overview.md#query-result-metadata).
+reports its tuples in the declared argument order using the preserved [argument labels](./overview.md#query-result-metadata).
 For example, with `def Works(person, org);`, the request `#query Works;` can
 report `person = "alice", org = "lab"`. A declared relation can supply its facts.
 Q1 adds views such as
@@ -143,7 +143,7 @@ can retain their own formation requirements.
 
 `#check sentence;` asks whether a closed sentence holds under the
 reasoning contract of the current context. F0 can check a ground atom and Q1
-can evaluate a closed conjunctive formula against the current database. D1/D2
+can evaluate a closed conjunctive formula over the currently asserted facts. D1/D2
 can check admitted sentences against their selected rule interpretation. A P1
 check would search for a proof of a closed goal and report a resource limit
 as an inconclusive result. R1's relation-valued expressions serve as inputs

@@ -3,7 +3,7 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-25T02:35:38Z
+timestamp: 2026-11-25T07:25:12Z
 ---
 
 # Logic DSL Project
@@ -115,8 +115,8 @@ declarations, binders, and notation that each fragment admits.
 ### Semantic contracts
 
 What a request asks of that context depends on the meaning of the fragment.
-For instance, checking a sentence against a database asks whether it is true
-of the supplied facts. Checking an ontology consequence asks whether the
+For instance, checking a ground atom in F0 asks whether its tuple belongs to
+the relation determined by the supplied facts. Checking an ontology consequence asks whether the
 sentence holds in every *model*, a structure satisfying the ontology's axioms.
 These questions require different reasoning procedures even when both requests
 are written with `#check`.
@@ -170,7 +170,13 @@ the reader what happens to each element. When a transformation has several
 steps, name the argument and intermediate values that help the reader follow
 it. Use plain `#eval` for demonstrations of computed values and
 give the expected output in an adjacent comment so readers can compare it
-with what Lean displays.
+with what Lean displays. Use Lean’s derived `Repr` for AST examples.
+
+Build the AST bottom-up as each construct earns its place. Prefer
+`structure` for a node with one constructor, including parameterized nodes,
+and `inductive` for a category with multiple constructors. Treat this as
+an ordinary Lean implementation choice. Introduce a type parameter when
+the language increment has a use for it.
 
 That expected behavior guides the Lean implementation. Declaring relations
 requires a way to recognize their names when reading facts. Adding query
@@ -201,11 +207,13 @@ grammar and try it on complete items. [Abstract syntax](../../LogicDsl/Logics/Re
 
 Looking up the relation and checking its arity turns a parsed atom into a
 claim we can check against the recorded facts. The insertion theorem explains
-which claims hold in the resulting database. A standard-library hash map
+which claims hold after asserting a fact. A standard-library hash map
 indexes signatures by relation name, and a hash set stores whole ground
-atoms. Argument labels and values retain their list order within each row.
+atoms. The interpretation of a declared relation consists of the ordered tuples
+of the asserted atoms bearing its name. F0 develops this account using facts,
+relations, and tuples. SQL comparisons belong with later query languages.
 [Elaboration](../../LogicDsl/Logics/Relational/F0/Elaboration.lean) ·
-[Membership and insertion](../../LogicDsl/Logics/Relational/F0/Database.lean) ·
+[Membership and insertion](../../LogicDsl/Logics/Relational/F0/Facts.lean) ·
 [Finite relational instances](../theory/finite-relational-instances.md)
 
 The [S1 progress record](./s1-progress.md) tracks the chapter section by
@@ -229,8 +237,8 @@ logic’s definitions without importing syntax extensions.
 
 One piece of source information crosses the boundary between elaboration and
 reporting. For a named query, the elaborator retains the ordered argument
-labels of the relation or view. An evaluator can compute rows by position,
-and the reporter uses those labels to associate each value with its column.
+labels of the relation or view. An evaluator can compute tuples by position,
+and the reporter uses those labels to identify the role of each value.
 [Named query results](./surface-language-specification.md#independent-formulas-and-narrow-query-specifications)
 
 ### Toolchain and verification

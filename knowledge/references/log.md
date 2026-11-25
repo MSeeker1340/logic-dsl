@@ -1,5 +1,10 @@
 # Update Log
 
+## 2026-11-25
+
+- Aligned the F0 examples in the [tutorial writing guide](./writing-lean-tutorials.md)
+  with the chapter's vocabulary of assertions, ordered arguments, and facts.
+
 ## 2026-11-24
 
 - Added an [author's guide to Lean tutorials](./writing-lean-tutorials.md)

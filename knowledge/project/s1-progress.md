@@ -3,7 +3,7 @@ type: Module Plan
 title: "S1 Progress: A Language for Recording Facts"
 description: "Tracks the approved F0 tutorial outline, the current Lean section, and its review status."
 tags: ["f0", "relational-facts", "tutorial"]
-timestamp: 2026-11-25T02:58:41Z
+timestamp: 2026-11-25T07:25:12Z
 ---
 
 # S1 progress
@@ -12,9 +12,9 @@ timestamp: 2026-11-25T02:58:41Z
 introduces the declaration context beside the arity check. Step 4 develops the
 [translation from parsed syntax to F0 signatures and ground atoms](../../LogicDsl/Logics/Relational/F0/Elaboration.lean). The elaborator reports
 an unknown name before declaration and an arity error afterward for the
-incomplete employment atom. The [database section](../../LogicDsl/Logics/Relational/F0/Database.lean)
+incomplete employment atom. The [fact set section](../../LogicDsl/Logics/Relational/F0/Facts.lean)
 proves the insertion law. The [cumulative example](../../LogicDsl/Logics/Relational/F0.lean)
-checks the complete written atom against the empty database and after insertion,
+checks the complete written atom against the empty fact set and after insertion,
 with results `false` and `true`. Step 5 is active. Its proof will use the insertion law to characterize a check after a document prefix.
 
 ## Approved reading order
@@ -37,8 +37,8 @@ with results `false` and `true`. Step 5 is active. Its proof will use the insert
    Lean. Build the declaration context to look up the signature an atom needs
    for its arity check. Then construct the first worked example, the `Works` signature
    and an atom about Alice and the lab.
-   Use the declared signature to catch a missing argument and print the atom
-   with labeled positions. Exchange its arguments and explain why the claim changes.
+   Inspect the fields of the signature and atom. Use the
+   signature to catch a missing argument and pair labels with constants in order. Exchange its arguments and explain why the claim changes.
 
 3. **How can we make the constructs easier to write and read?** The AST already
    gives us a language we can use directly in Lean. As expressions grow, their
@@ -55,17 +55,17 @@ with results `false` and `true`. Step 5 is active. Its proof will use the insert
    representation using the declaration context from step 2.
    Explain quotation patterns when extracting the pieces of a parsed
    form. Look up the relation and check its argument count. Then give an
-   admissible atom its database meaning through row membership and implement
+   admissible atom a truth value through tuple membership and implement
    insertion and checking. Explain the diagnostic for `Works("alice")` and
-   the false result for Alice's full row in an empty relation. Check the row
+   the false result for Alice's full tuple in an empty relation. Check the atom
    again after recording it. Prove that after a successful insertion an
    admissible atom holds exactly when it was inserted or already held.
 
 5. **How does a whole document run?** Explain the effect of each item on the
    items that follow it. Implement sequential `dsl { … }` documents, `#check`
-   for a ground atom, and `#query` for the rows of a named relation. Predict
+   for a ground atom, and `#query` for the tuples of a named relation. Predict
    the results of declaring `Works`, checking Alice's atom, inserting it,
    checking it again, and requesting the relation. Run the document and
-   account for both checks and the column labels in signature order.
+   account for both checks and the argument labels in signature order.
    Close with the question of finding values that would make a check succeed.
    [Surface specification](./surface-language-specification.md#f0-and-q1)

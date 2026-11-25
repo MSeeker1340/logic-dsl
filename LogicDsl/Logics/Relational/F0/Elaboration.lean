@@ -47,7 +47,7 @@ def elabDeclaration (context : Context) (item : TSyntax `f0Item) : CoreM Context
 /-!
 In the example below the quotation appears to the right of `←`. Used as
 an expression, it builds the parsed item that the pattern above takes
-apart. Predict the labels that looking up `Works` will return.
+apart. Predict the signature that looking up `Works` will return.
 -/
 
 namespace Examples
@@ -56,11 +56,10 @@ def employmentContext : CoreM Context := do
   let declaration ← `(f0Item| def Works(person, org))
   elabDeclaration {} declaration
 
-#eval show CoreM (Option (List String)) from do
+#eval show CoreM (Option Signature) from do
   let context ← employmentContext
-  let signature := context["Works"]?
-  return signature.map Signature.labels
--- Expected output: some ["person", "org"]
+  return context["Works"]?
+-- Expected output: some { name := "Works", labels := ["person", "org"] }
 
 end Examples
 
@@ -113,12 +112,11 @@ private def tryIncompleteAtom (context : Context) : CoreM String := do
   tryIncompleteAtom context
 -- Expected output: "relation 'Works' expects 2 arguments, got 1"
 
-#eval show CoreM Bool from do
+#eval show CoreM GroundAtom from do
   let context ← employmentContext
   let source ← `(f0Atom| Works("alice", "lab"))
-  let atom ← elabAtom context source
-  return atom == employment
--- Expected output: true
+  elabAtom context source
+-- Expected output: { relation := "Works", arguments := [{ name := "alice" }, { name := "lab" }] }
 
 end Examples
 
@@ -139,8 +137,9 @@ the checked `GroundAtom`. A document elaborator can put these pieces
 together by passing the context from a declaration to the next item.
 
 The last example shows that the written atom elaborates to the one we
-built by hand. Whether it holds depends on the facts recorded so far.
-Continue with [checking and recording facts](./Database.lean).
+built by hand. The arity check tells us that this claim makes sense. To decide
+whether it is true, we need to know which tuples belong to `Works`.
+Continue with [checking and recording facts](./Facts.lean).
 -/
 
 end LogicDsl.F0

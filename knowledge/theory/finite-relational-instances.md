@@ -3,14 +3,17 @@ type: Theory Article
 title: "Finite Relational Instances"
 description: "Explains truth in a finite instance as tuple membership and derives the effect of inserting a ground fact."
 tags: ["relational-model", "ground-atoms", "insertion"]
-timestamp: 2026-11-24T08:14:49Z
+timestamp: 2026-11-25T03:41:28Z
 ---
 
 # Finite relational instances
 
 A relation signature fixes a name and a number of argument positions.
-A database instance assigns each declared relation a finite set of tuples
-of that length. Equivalently, collect the tuples across all relations and
+An interpretation gives a relation name its meaning by assigning it a set of
+tuples of that length. When the asserted ground facts determine the
+interpretation, the set for a name consists exactly of the tuples asserted
+under that name. A finite set of assertions gives a finite interpretation
+of each relation. Equivalently, collect the tuples across all relations and
 keep each tuple with its relation name. This gives a set of ground facts.
 The name matters because two relations with the same arity may contain
 different tuples. [Abiteboul, Hull, and Vianu, *Foundations of Databases*, §§3.2–3.3](https://webdam.di.ens.fr/Alice/pdfs/Chapter-3.pdf)
