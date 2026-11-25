@@ -2,6 +2,12 @@
 
 ## 2026-11-25
 
+- Reviewed the bundle's scope boundaries and links. The project documents
+  distinguish language contracts, chapter plans, and executable evidence.
+  The reference catalog now excludes retired handoff material and
+  superseded notation proposals. Repository instructions point to the
+  roadmap for chapter planning and to the writing guide for teaching.
+
 - Connected the [F0 HTML build](./project/overview.md#html-tutorial) to the
   [literate renderer comparison](./references/lean.md#literate-tutorial-renderers).
 

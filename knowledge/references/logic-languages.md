@@ -3,7 +3,7 @@ type: Research Reference
 title: "Logic-Based Modeling Language Sources"
 description: "Assesses primary sources for the selected language fragments and the semantic boundaries between lineage branches."
 tags: ["logic-programming", "relational-modeling", "description-logics", "rdf", "primary-sources"]
-timestamp: 2026-11-20T07:01:23Z
+timestamp: 2026-11-25T13:31:35Z
 ---
 
 # Role of these sources
@@ -93,9 +93,8 @@ The [Alloy language specification](https://alloytools.org/spec.html), sections o
 relational expressions, formulas, commands, and scope, supplies the comparison for
 R1/M1: relations compose, quantifiers constrain structures, transitive closure is
 an operator, and analysis searches within stated bounds. M1 selects a static
-fragment, omitting temporal operators and integer bitwidth behavior. Its first
-backend is planned exhaustive enumeration on tiny scopes, not an Alloy/SAT
-integration. Bounded absence of a counterexample does not prove unbounded validity.
+fragment, omitting temporal operators and integer bitwidth behavior. Bounded
+absence of a counterexample does not prove unbounded validity.
 
 # Ontologies
 

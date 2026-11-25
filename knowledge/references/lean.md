@@ -3,14 +3,15 @@ type: Software Reference
 title: "Lean Language and Build Resources"
 description: "Collects resources for language extensions and Lake, and compares literate Lean tutorial renderers."
 tags: ["lean", "metaprogramming", "resources"]
-timestamp: 2026-11-25T12:58:41Z
+timestamp: 2026-11-25T13:31:35Z
 ---
 
 # Local authority
 
 The checkout's `lean-toolchain` pins Lean 4.35.0. Consult the installed toolchain
 source and compile against that version when resolving API details. The
-[dependency policy](../project/overview.md#toolchain-and-verification) records current imports.
+[dependency policy](../project/overview.md#toolchain-and-verification) records
+the project's Lake dependencies.
 
 # Resources
 
@@ -61,7 +62,7 @@ handle its own input buffering, persistent session context, and result display.
 
 | Tool | Source format and output | Fit for the chapter |
 |---|---|---|
-| [Verso literate programming](https://github.com/leanprover/verso/blob/v4.35.0/doc/UsersGuide/Literate.lean) | Renders Markdown module docstrings and elaborated Lean commands as a static site. Page order and displayed command outputs are configurable. | The 4.35.0 release matches the project pin. F0's Markdown prose, executable examples, and custom command messages fit this pipeline. |
+| [Verso literate programming](https://github.com/leanprover/verso/blob/v4.35.0/doc/UsersGuide/Literate.lean) | Renders module docstrings and elaborated Lean commands. The literate site renderer organizes pages by module. The Manual genre can include the same source in chapters and sections. | The project uses the Manual genre for its book structure and native Verso comments for prose. |
 | [Alectryon with LeanInk](https://github.com/cpitclaudel/alectryon/blob/main/recipes/literate_lean4.lean) | Generates interactive HTML or LaTeX from Lean and reStructuredText. Its Lean source recipe puts prose in `/-\|` … `\|-/` comments. | Adopting the documented recipe would require reformatting the narrative and adding LeanInk. |
 | [mdgen](https://github.com/Seasawher/mdgen#features) | Converts `/-! ... -/` and ordinary block comments to Markdown and wraps Lean code in fences. | It fits Markdown-first publishing. HTML requires a separate renderer, and the documented conversion provides fenced source blocks. |
 

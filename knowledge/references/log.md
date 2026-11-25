@@ -2,6 +2,16 @@
 
 ## 2026-11-25
 
+- Put teaching prerequisites and the import convention in the
+  [tutorial writing guide](./writing-lean-tutorials.md).
+
+- Removed the standalone ALC handoff page from the reference catalog. The
+  [project log](../project/log.md) records the archive's provenance.
+  Reconciled the notation comparison and tooling notes with the project's
+  current choices. Removed discussion of exploratory arrow and statement
+  query wrappers from the comparison and a tentative exhaustive-enumeration
+  backend for bounded model finding from the source catalog.
+
 - Compared [literate tutorial renderers](./lean.md#literate-tutorial-renderers)
   for Markdown source compatibility, HTML output, and executable examples.
 

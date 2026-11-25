@@ -1,16 +1,39 @@
 # Logic DSLs in Lean
 
-Build a language for recording facts and asking questions about them. The
-first chapter, F0, starts with the mathematical meaning of a relation and
-ends with a working DSL embedded in Lean. The implementation is the tutorial.
-It assumes basic Lean programming and tactics and introduces Lean's parser
-and elaborator as the language needs them. [Start reading F0](LogicDsl/Logics/Relational/F0/AbstractSyntax.lean) · [Chapter reading order](LogicDsl/Logics/Relational/F0.lean)
+This tutorial introduces formal logic through the design and implementation of
+small languages in Lean. In logic-based modeling, you describe a domain by
+naming objects and relations and making statements about them. Facts describe
+what holds in a given situation. Rules let you derive further facts, and
+constraints describe which situations are possible.
+
+As you build each language, you decide what its users can say, what their
+statements mean, and what answers the language can compute. You then put those
+decisions into Lean definitions and executable examples. Where a general
+property matters, a proof explains why it holds. The tutorial assumes basic
+Lean programming and tactics and introduces metaprogramming along the way.
+
+The first chapter starts with relations and ground facts and builds a
+working language for recording and checking them. Read it in the browser or
+follow the explanations and examples directly in Lean.
+[A language for recording facts](LogicDsl/Logics/Relational/F0.lean)
+
+## Read the book in a browser
+
+The checkout pins Lean 4.35.0. To build the book, you’ll also need a C compiler
+and standard C headers (`build-essential` on Ubuntu). Run these commands from
+the repository root. The first build downloads and compiles Verso.
+
+```sh
+lake exe generate-book
+lake exe verso-serve --port 8001 --strict-port _out/html-multi
+```
+
+Open the chapter in your browser. [A language for recording facts](http://127.0.0.1:8001/A-language-for-recording-facts/)
 
 ## Try a document
 
-Run `lake build` from the repository root. The project pins Lean 4.35.0.
-Save the following as `Example.lean` in
-the checkout and run `lake env lean Example.lean`, or open it in a Lean editor.
+Run `lake build` from the repository root. Save this example as `Example.lean`
+in the checkout, then open it in a Lean editor or run `lake env lean Example.lean`.
 
 ```lean
 import LogicDsl
@@ -24,38 +47,17 @@ dsl {
 }
 ```
 
-The declaration tells us how to read the two positions. The assertion records
-one ordered pair. Each request sees the facts recorded above it in the same
-block.
-[Document elaborator](LogicDsl/Logics/Relational/F0/Document.lean)
+The declaration labels the two positions. The first check returns `false`
+because the fact hasn’t been recorded yet. The assertion adds the pair, so
+the second check returns `true`. The query lists the recorded tuples with
+their argument labels. [Why a ground fact holds](knowledge/theory/finite-relational-instances.md)
 
-## Read F0 in a browser
+## Planned chapters
 
-From the repository root, build the book with the pinned Lean toolchain
-and a C compiler with standard C headers
-(`build-essential` on Ubuntu). The first build downloads and compiles Verso.
-
-```sh
-lake exe generate-book
-lake exe verso-serve --port 8001 --strict-port _out/html-multi
-```
-
-Open [the local book](http://127.0.0.1:8001/) and choose “A language for
-recording facts.” The chapter presents the five Lean modules in reading order.
-[Renderer and source conventions](knowledge/project/overview.md#html-tutorial)
-
-## Project and verification
-
-The [knowledge bundle](knowledge/index.md) contains the language lineage,
-theory articles, and [chapter roadmap](knowledge/project/roadmap.md).
-The [source overview](knowledge/project/overview.md#source-organization)
-describes module boundaries. [AGENTS.md](AGENTS.md) covers development and review.
-
-These commands install the documentation linter, enable the versioned Git hook,
-and run the same knowledge validation and Lean build used by CI.
-
-```sh
-uv tool install okflint==0.3.1
-git config --local core.hooksPath .githooks
-bash .githooks/pre-commit
-```
+2. Conjunctive queries
+3. Many-sorted facts and queries
+4. Datalog
+5. Horn programming
+6. Relational modeling
+7. Description logics
+8. Graphs

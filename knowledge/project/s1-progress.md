@@ -1,17 +1,22 @@
 ---
 type: Module Plan
-title: "S1 Progress: A Language for Recording Facts"
-description: "Records the completed F0 tutorial outline and its verified chapter example."
+title: "A Language for Recording Facts"
+description: "Records the first chapter's reading order and verified example."
 tags: ["f0", "relational-facts", "tutorial"]
-timestamp: 2026-11-25T09:57:10Z
+timestamp: 2026-11-25T13:41:58Z
 ---
 
-# S1 progress
+# A language for recording facts
 
-**S1 is complete.** All five steps passed final review on 2026-11-25. The [final program](../../LogicDsl/Logics/Relational/F0/Document.lean)
+All five steps passed final review on 2026-11-25. The [final program](../../LogicDsl/Logics/Relational/F0/Document.lean)
 checks Alice's employment before and after recording it, yielding `false`
 and `true`. Its query reports Alice at the lab and Ben at the clinic. The
 closing question asks how to select just the people who work at the lab.
+
+The [library entry point](../../LogicDsl/Logics/Relational/F0.lean) links the
+five teaching modules in book order. The modules use only imports from the
+host toolchain and the project's own library. The final module embeds the
+document as a Lean command and reports its requests through Lean's message log.
 
 ## Approved reading order
 
@@ -62,4 +67,4 @@ closing question asks how to select just the people who work at the lab.
    checking it again, recording Ben's employment, and requesting the relation. Run the document and
    account for both checks and the argument labels in signature order.
    Close with the question of finding values that would make a check succeed.
-   [Surface specification](./surface-language-specification.md#f0-and-q1)
+   [Surface specification](./surface-language-specification.md#facts-and-conjunctive-queries)

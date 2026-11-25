@@ -2,6 +2,23 @@
 
 ## 2026-11-25
 
+- Restored the S1 phase identifier in the roadmap table.
+
+- Trimmed `AGENTS.md` to standing repository rules. The roadmap owns chapter
+  planning and review, and the chapter guide records its import baseline.
+
+- Reviewed the project, theory, and reference scopes for stale decisions,
+  misplaced guidance, and incoming links. Kept chapter status and
+  implementation detail in the [chapter guide](./s1-progress.md) and this
+  log. Removed the standalone ALC handoff page. The archived scaffolds and
+  design notes remain in `reference/alc-handoff` at
+  `f268fdb78a9a40b7814e25f21f7cd6ee526e99fb`.
+
+- Used the chapter title and plain-language descriptions for the first
+  chapter in project-wide navigation. Kept the walkthrough in the
+  [chapter guide](./s1-progress.md) and limited the overview's
+  implementation section to project-wide guidance.
+
 - Recorded [how to prepare the teaching modules for the book](./overview.md#preparing-a-teaching-module)
   after review of the live F0 chapter. Deferred further styling changes.
 
@@ -433,7 +450,7 @@
   text, the withdrawn DS-01 discussion, preservation bookkeeping from the active
   plan, and remaining archived-API comparisons in O1/O2 tasks. The current route
   explicitly begins with F0/Q1; description logics remains S5. Archive details
-  now live in references/alc-handoff.md and historical logs.
+  were recorded in the historical logs and reference branch.
 
 - **Architecture wording**: Removed residual archive-specific framing from source
   organization; the description now states the active design principles directly.

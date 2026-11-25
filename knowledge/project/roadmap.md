@@ -3,29 +3,21 @@ type: Project Plan
 title: "Logic DSL Roadmap"
 description: "Sets out the tutorial chapters in reading order, their learning outcomes, and how to plan and review each chapter."
 tags: ["roadmap", "phases", "logic-languages", "implementation"]
-timestamp: 2026-11-25T12:29:00Z
+timestamp: 2026-11-25T13:59:01Z
 ---
 
 # Logic DSL Roadmap
 
-The numbered phases are the chapters of a single tutorial. We write them
-in the order readers will build the languages. Each chapter starts from what
-the reader can already explain and do. For instance, by the end of S1 the
-reader can check whether a particular atom has been asserted. S2 begins with
-that operation and asks how to find the values that would make it succeed.
+The chapters follow the order in which readers build the languages. Each
+chapter starts from what the reader can already explain and do.
 [Project overview and lineage](./overview.md#language-lineage)
-
-S1 is complete. Its [progress record](./s1-progress.md) gives
-the approved reading order and links to the final executable document.
-The [HTML edition](./overview.md#html-tutorial) uses that same source and
-reading order.
 
 ## Phases
 
 | Phase | Development | What the example should establish |
 |---|---|---|
-| S1 · Finite relational facts (F0) | Build the F0 module from Lean alone. Represent signatures and ground atoms, then give them a surface grammar. | Declare a relation, check an atom before and after inserting it, and report the relation's tuples with labels in signature order. [Ground facts](./surface-language-specification.md#f0-and-q1) |
-| S2 · Conjunctive queries (Q1) | Import F0 in the Q1 module. Extend F0 atoms with variables and build formula trees for conjunction and existential binding. Give those trees a surface notation in named views. | Query the same view before and after adding a fact. Explain the projected answer set at each position and check a closed formula against the visible facts. [Named views](./surface-language-specification.md#f0-and-q1) |
+| S1 · [A language for recording facts](./s1-progress.md) | Represent signatures and ground atoms, then give them a surface grammar. | Declare a relation, check an atom before and after inserting it, and report the relation's tuples with labels in signature order. |
+| S2 · Conjunctive queries (Q1) | Extend ground atoms with variables and build formula trees for conjunction and existential binding. Give those trees a surface notation in named views. | Query the same view before and after adding a fact. Explain the projected answer set at each position and check a closed formula against the visible facts. [Named views](./surface-language-specification.md#facts-and-conjunctive-queries) |
 | S3 · Many-sorted facts and queries (Q1S) | Extend Q1 relation signatures with argument sorts. A view keeps its output header and formula. | Use the signatures to explain why one join is well-sorted and why another would require a variable to have incompatible sorts. [Sorted signatures](./surface-language-specification.md#q1s) |
 | S4 · Datalog (D1, D2) | Add universally quantified rule sentences to the relational vocabulary. Develop positive recursion first, then safe, stratified negation. | Explain a named query result by deriving reachable pairs to a least fixed point, then show how a negated premise tests absence once the relevant lower stratum is complete. [Rules and queries](./surface-language-specification.md#d1-and-d2) |
 | S5 · Horn programming (P1) | Extend clause terms with declared constructors. Use unification and goal search to answer a named query. | Trace a substitution back to the clauses that justify it and explain how search order or a resource limit affects which answers are found. [Horn example](./surface-language-specification.md#p1) |
@@ -34,6 +26,10 @@ reading order.
 | S8 · Graphs (G1, G2, Q2, V1) | Represent triples with a declared ternary relation and graph-local blank nodes. Use that graph for schema inference, pattern matching, and validation. | Distinguish a triple entailed by the schema, a projected query result that retains duplicate matches, and a `#validate` report identifying assignments that falsify a named predicate. [Graph inference](./surface-language-specification.md#g1-and-g2) · [Querying](./surface-language-specification.md#q2) · [Validation](./surface-language-specification.md#v1) |
 
 ## Working within a phase
+
+Keep the roadmap at chapter boundaries. Plan concrete implementation tasks
+and proof goals during the active chapter and refine the plan as examples
+and checks expose new questions.
 
 1. **Review the chapter outline.** Before writing or revising a teaching
    module, present its proposed reading order to the user. Start with what
@@ -51,4 +47,4 @@ reading order.
    language and compare their results with the hand calculations. Check the
    proofs and their assumptions. At the chapter boundary, run the project
    checks and record the results and any open questions in the project log.
-   Review the chapter with the user before beginning the next.
+   Review the chapter with the user before planning or implementing the next.

@@ -3,7 +3,7 @@ type: Reading Guide
 title: "Writing a Lean Tutorial That Builds a Language"
 description: "Uses worked passages from two official Lean books to guide the progression of ideas, proofs, and examples in the teaching library."
 tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-25T03:41:28Z
+timestamp: 2026-11-25T13:41:58Z
 ---
 
 # Writing a Lean Tutorial That Builds a Language
@@ -44,10 +44,11 @@ whose names Lean already provides.
 
 ## Writing an increment in this project
 
-Teach the construction in the library file where it lives. S1 starts with
-the Lean toolchain alone. In later modules, a project import can call on work
-the reader has already built. Before introducing a phase's abstract syntax
-tree (AST), say what someone can express in that phase. Once the reader knows
+Teach each language increment in the library that implements it. Introduce
+each project dependency before a teaching module imports it. Assume ordinary
+Lean and basic tactics. Introduce metaprogramming as each language construct
+needs it. Before introducing a chapter's abstract syntax tree (AST), say
+what someone can express in that chapter. Once the reader knows
 which parts a construct must retain, show its representation. Then give it a
 surface spelling and follow one written form back to the parts just introduced.
 [Project overview](../project/overview.md#developing-a-fragment)
@@ -76,6 +77,16 @@ tactics can be brief. A calculation on one set of facts can motivate the claim
 and give the reader a prediction to check.
 
 ## Making examples recognizable in the source
+
+Build the AST bottom-up as each construct needs a representation. Use a
+`structure` for a node with one constructor and consider an `inductive` for
+a category with several. Introduce a type parameter when the language needs it.
+
+Use plain `#eval` to demonstrate computed values. An adjacent comment gives
+the expected output, and a derived `Repr` makes AST values inspectable. When
+a transformation takes several steps, name the intermediate values that
+help readers follow it. Use `xs.map f` when a forwarding lambda would add
+no information.
 
 Use an anonymous `example` for a one-off illustration, with any one-use
 sample data bound inside it. When several demonstrations share a named value

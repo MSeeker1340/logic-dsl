@@ -3,7 +3,7 @@ type: Language Design
 title: "Logic DSL Surface Language Specification"
 description: "Informally specifies the shared surface language, fragment-specific forms, and open grammar decisions across the lineage."
 tags: ["surface-syntax", "language-lineage", "examples"]
-timestamp: 2026-11-25T09:08:06Z
+timestamp: 2026-11-25T13:31:35Z
 ---
 
 # Surface language specification
@@ -12,8 +12,8 @@ This informal specification defines how to write programs across the
 [DSL lineage](./overview.md#language-lineage). It covers document structure,
 declarations and binders, naming, logical notation, and requests. The
 [side-by-side examples](#surface-examples) show how each fragment uses these
-forms. Implementation rounds settle the remaining
-[grammar and elaboration choices](#choices-for-implementation-rounds).
+forms. The [open language choices](#open-language-choices)
+identify contracts that remain to be specified.
 
 ## Shared surface core
 
@@ -73,49 +73,28 @@ precedence, binding scope, and semantic representation.
 | `∃` | `exists` |
 | `∀` | `forall` |
 
-Introduce each pair when its construct enters the lineage. F0 begins with
-ground atoms. Q1 introduces conjunction and existential quantification, so
-expanding `and` to `∧` is the first example of a DSL macro. Use the same
-operand grammar for both spellings. [Lean macros](https://lean-lang.org/doc/reference/latest/Notations-and-Macros/Macros/)
-
 ## Shared document and sequential context
 
 The `dsl { … }` document contains context-building declarations and `#`-prefixed
-commands. Declarations extend the context for subsequent items. In F0/Q1, a
-relation signature must precede each fact or command that uses it. Commands
-report results using the context at their position and preserve that context for
-subsequent items. This supports writing a query, adding facts, and asking again
-in the same document. Requests include `#query` and `#check`. Processing can
-carry the document context as data, with formula binders scoped inside the items
-that introduce them.
+commands. Declarations extend the context for subsequent items. In documents
+of relational facts and conjunctive queries, a relation signature must precede
+its use in an assertion or request. Requests report results using the context
+at their position and preserve it for subsequent items. Formula binders are
+scoped within the items that introduce them.
+[Facts and conjunctive queries example](#facts-and-conjunctive-queries)
 
-In F0, declaring an existing relation name again gives a diagnostic. Each
-name keeps the signature against which its ground atoms were checked.
-
-The [F0/Q1 comparison](#f0-and-q1) interleaves declarations, facts, and queries
-in a complete document.
-
-The `#` prefix borrows Lean's interactive-command convention. The DSL defines
-context preservation as part of its request contract. The embedding can report
-source-associated results through Lean's message log.
-[Lean interactive commands and reporting](../references/lean.md#interactive-commands-and-reporting)
-
-A standalone read–eval–print loop (REPL) is a possible interface to the same item
-grammar. Each submission can use the context left by previous successful items.
-The document and interactive interfaces can share item processing and report
-results through their respective host. The REPL is a design option for later work.
+Within a fact document, each relation name has a single declaration.
+Each such document begins with an empty vocabulary and fact set.
 
 ## Independent formulas and narrow query specifications
 
 In a language with formulas, formula syntax has its own connectives, grouping,
 and variable binders. The constructs that consume those formulas refer to that
 language's formula grammar. Each family can share notation for the constructs it
-has in common with other families. At the AST boundary, command wrappers and
-query output specifications are distinct from the representation of the formulas
-or expressions they consume.
+has in common with other families.
 
 The name-only form `#query Name;` looks up a relation or named result and
-reports the assignments that satisfy it. For an F0 relation, the signature
+reports the assignments that satisfy it. For a declared relation, the signature
 labels name the output positions and each asserted tuple supplies their
 values. For a formula query, the output names identify the free variables
 whose bindings the author asks to see.
@@ -146,8 +125,7 @@ An assignment-valued `#query` displays a bracketed collection of answers.
 Each answer is a brace-delimited mapping. Write each binding as
 `name: value`, separating bindings and answers with commas. Use the output
 names from the declaration, in header order, and write values in the target
-language's surface notation. In F0 this gives identifier keys and quoted
-string constants with the same escaping as in a fact.
+language's surface notation.
 
 For example, given `def Works(person, org);` and two employment facts,
 `#query Works;` can report the following assignments.
@@ -156,22 +134,24 @@ For example, given `def Works(person, org);` and two employment facts,
 [{person: "alice", org: "lab"}, {person: "ben", org: "clinic"}]
 ```
 
-Each mapping has distinct keys. F0 requires distinct position labels within
-each declaration and reports a repeated label at its second occurrence. A formula query reports only its output bindings. For the view above, Alice's answer is `{p: "alice"}`. The existential
-witness for `o` stays local to the formula.
+Each mapping has distinct keys. Relation signatures require distinct position
+labels within each declaration. A formula query reports only the bindings named
+in its output header. For the view above, Alice's answer is `{p: "alice"}`.
+The existential witness for `o` stays local to the formula.
 
 An empty result is `[]`. One solution with no output bindings is `[{}]`.
-The collection preserves the fragment's answer multiplicities. F0 displays
-distinct assignments in lexicographic order of their value tuples for
-reproducibility. A bag-valued graph query displays repeated solutions as
+The collection preserves the fragment's answer multiplicities. Queries over
+recorded facts display distinct assignments in lexicographic order of their
+value tuples. A bag-valued graph query displays repeated solutions as
 repeated mappings. The model-finding form `#query model for …` returns a
 model and has its own result contract.
 
 ## Closed-sentence checks
 
 `#check sentence;` asks whether a closed sentence holds under the
-reasoning contract of the current context. F0 can check a ground atom and Q1
-can evaluate a closed conjunctive formula over the currently asserted facts. D1/D2
+reasoning contract of the current context. A ground atom holds when its
+tuple has been asserted for its relation. A closed conjunctive formula is
+evaluated over the visible facts. D1/D2
 can check admitted sentences against their selected rule interpretation. A P1
 check would search for a proof of a closed goal and report a resource limit
 as an inconclusive result. R1's relation-valued expressions serve as inputs
@@ -183,7 +163,7 @@ holds in every model of the current ontology. G2 would check entailment under
 its graph semantics. A failed claim is a reported result, distinct from a
 diagnostic about the form or names of the sentence.
 
-## Choices for implementation rounds
+## Open language choices
 
 - **Definition completion:** decide whether a later item can complete a
   signature-only `def` with a body. If supported, specify signature compatibility
@@ -206,10 +186,8 @@ diagnostic about the form or names of the sentence.
   variables in a `def` header and uses projection notation for bag-valued
   answers. The [V1 example](#v1) uses `#validate Name;`
   to report assignments that make a named predicate false on the supplied graph.
-- **Embedding boundary:** decide the role of `dsl` as a Lean command or a value
-  expression, how multiple command results are exposed, and whether/how named
-  contexts are reused across documents. The reporting workflow motivates a command
-  embedding but has not selected one.
+- **Document contexts:** decide whether later fragments can name and reuse
+  contexts across documents.
 - **Definition groups:** choose their scopes if a later increment needs
   mutually visible definitions or a command-local context.
 
@@ -222,7 +200,7 @@ follows the [identifier conventions](#identifier-conventions) and uses
 [Unicode logical notation](#logical-notation). The right column gives the
 corresponding fragment of a real language.
 
-## F0 and Q1
+## Facts and conjunctive queries
 
 Declare and populate two relations and define a view of people working at a
 New Zealand organization. Query the same view twice. The second query evaluates

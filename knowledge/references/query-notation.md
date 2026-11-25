@@ -3,7 +3,7 @@ type: Research Reference
 title: "Query Notation in Textbooks and Implemented Languages"
 description: "Compares textbook and implemented query forms, separating projection, conjunction, binding, and result semantics."
 tags: ["queries", "syntax", "pedagogy", "relational-calculus", "datalog"]
-timestamp: 2026-11-20T07:07:29Z
+timestamp: 2026-11-25T13:31:35Z
 ---
 
 # Scope and reading method
@@ -64,9 +64,8 @@ reads comma as conjunction and uses head/body rules plus `?` queries. These appe
 within the same teaching account rather than marking a divide between formal
 pedagogy and practical syntax.
 
-The domain-variable calculus is closer to our string-valued variables; the tuple
-calculus instead ranges variables over tuples and accesses attributes. Neither
-presentation is the exact project-local `query (person) => formula` wrapper.
+Domain calculus ranges variables over individual values. Tuple calculus
+ranges variables over tuples and accesses their attributes.
 
 Source: [online chapter 27](https://www.db-book.com/online-chapters-dir/27.pdf),
 printed chapter pp. 1–9 and 11–16. The historical chapter's comments about Datalog's
@@ -150,7 +149,7 @@ Assume the two input relations are declared. The result head fixes the output;
 commas conjoin conditions. Soufflé's basic tutorial obtains answers by computing
 and outputting a relation rather than by a separate comprehension expression.
 The complete language includes other connectives: a semicolon in a rule body
-expresses disjunction, so our proposed semicolons are not borrowed Soufflé syntax.
+expresses disjunction. It serves a different role from the DSL's item separator.
 
 Sources: [basic example](https://souffle-lang.github.io/simple) and
 [rule grammar](https://souffle-lang.github.io/rules).
@@ -240,9 +239,9 @@ relations; predicate `run` commands instead seek structures satisfying constrain
 within the supplied scope. These services must be distinguished when comparing
 them with answers over our fixed database.
 
-Alloy's current semicolon operator has a temporal meaning. Its implicit conjunction
-uses adjacent formulas, not C-style semicolon termination. The proposed project
-block therefore has a semantic precedent without being exact Alloy syntax.
+Alloy's semicolon operator has a temporal meaning. Its implicit conjunction
+uses adjacent formulas. The comparison concerns the meaning of conjunction
+in a block.
 
 ## GraphQL
 
@@ -254,7 +253,7 @@ same query contract.
 
 Source: [GraphQL September 2025, §2.5–7 and §2.11](https://spec.graphql.org/September2025/).
 
-# Findings for the pending design
+# Implications for the query notation
 
 The source evidence separates four decisions:
 
@@ -269,13 +268,6 @@ The source evidence separates four decisions:
 These choices are partly independent. An explicit existential binder can coexist
 with either explicit connective symbols or implicit block conjunction. The Q1
 design uses ordered output variables and explicit witness binders.
-
-An arrow wrapper `query (person) => formula` and a statement block
-`query (person) { ∃ organization; … }` are both custom spellings. The surveyed
-sources do not establish either as a standard. Alloy is a demonstrated precedent
-for explicit binders and implicit conjunction, with quantifier scope attached to
-a block or expression. A standalone binder statement would still need its own
-defined extent.
 
 The shared Q1 design defines a formula view with `def` and evaluates it with
 `#query Name;`. Soufflé's `.output` directive illustrates supplying a relation

@@ -15,8 +15,8 @@ embedded in Lean.
 
 {includeLiterate "." LogicDsl.Logics.Relational.F0.Grammar "A written form for facts" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.F0.Elaboration "From surface syntax to an F0 abstract syntax tree" (level := 2)}
+{includeLiterate "." LogicDsl.Logics.Relational.F0.Elaboration "From surface syntax to an abstract syntax tree" (level := 2)}
 
 {includeLiterate "." LogicDsl.Logics.Relational.F0.Facts "When does an atom hold?" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.F0.Document "Writing a complete F0 program" (level := 2)}
+{includeLiterate "." LogicDsl.Logics.Relational.F0.Document "Writing a complete program" (level := 2)}

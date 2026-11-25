@@ -3,7 +3,7 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-25T13:10:15Z
+timestamp: 2026-11-25T13:31:35Z
 ---
 
 # Logic DSL Project
@@ -25,23 +25,23 @@ see what each one contributes.
 
 ## Language lineage
 
-The starting point is a language for recording finite relational facts (F0).
+The starting point is a language for recording finite relational facts.
 Adding variables and conjunction gives us a language for asking questions
 about those facts (Q1). From there, different questions lead to different
 branches. To derive consequences recursively, we add rules. To find structures
 satisfying constraints, we must also say which relations a solver is free to
 choose. The lineage shows where each such decision enters the development.
 
-Each node below is a planned teaching fragment. Solid arrows add constructs
+Each node below is a teaching fragment. Solid arrows add constructs
 within a branch. Dotted arrows mark a change of semantics or a comparison.
 The common notation and the forms available in each fragment are defined in
 the [Logic DSL Surface Language Specification](./surface-language-specification.md).
 
 ```mermaid
 flowchart TD
-    F0["F0 · Finite relational facts<br/>signatures, constants, ground atoms"]
+    Facts["Finite relational facts<br/>signatures, constants, ground atoms"]
     Q1["Q1 · Conjunctive queries<br/>variables, conjunction, projection"]
-    F0 -->|"add query patterns"| Q1
+    Facts -->|"add query patterns"| Q1
     Q1S["Q1S · Many-sorted facts and queries<br/>argument sorts and well-sorted joins"]
     Q1 -.->|"add a sort discipline"| Q1S
 
@@ -66,7 +66,7 @@ flowchart TD
         O2["O2 · ALC knowledge bases<br/>individuals, concept and role assertions"]
         O1 -->|"add ABox assertions"| O2
     end
-    F0 -.->|"reuse unary/binary vocabulary; interpret across models"| O1
+    Facts -.->|"reuse unary/binary vocabulary; interpret across models"| O1
 
     subgraph Graphs["Graph knowledge and its uses"]
         G1["G1 · RDF-style graphs<br/>symbolic names, triples, existential blank nodes"]
@@ -77,7 +77,7 @@ flowchart TD
         G1 -->|"add graph queries"| Q2
         G1 -->|"add graph validation"| V1
     end
-    F0 -.->|"change data model and name semantics"| G1
+    Facts -.->|"change data model and name semantics"| G1
     Q1 -.->|"adapt query core; change answer multiplicities"| Q2
     D1 -.->|"compare selected materialization rules"| G2
     O2 -.->|"compare inference with validation"| V1
@@ -110,12 +110,12 @@ to the context built by the preceding items, and a request reports a result
 from the context at its position. The surface specification defines the
 declarations, binders, and notation that each fragment admits.
 [Shared surface core](./surface-language-specification.md#shared-surface-core) ·
-[Choices for implementation rounds](./surface-language-specification.md#choices-for-implementation-rounds)
+[Open language choices](./surface-language-specification.md#open-language-choices)
 
 ### Semantic contracts
 
 What a request asks of that context depends on the meaning of the fragment.
-For instance, checking a ground atom in F0 asks whether its tuple belongs to
+For instance, checking a ground atom asks whether its tuple belongs to
 the relation determined by the supplied facts. Checking an ontology consequence asks whether the
 sentence holds in every *model*, a structure satisfying the ontology's axioms.
 These questions require different reasoning procedures even when both requests
@@ -123,7 +123,7 @@ are written with `#check`.
 
 | Fragment | Question | Meaning of the result |
 |---|---|---|
-| Finite facts and queries (F0, Q1, Q1S) | Which assignments match these facts? | Answers form a set over the finite active domain. Repeated variables require the same value, and existential witnesses can be omitted from the output. In Q1S, argument sorts constrain assignments. |
+| Conjunctive queries (Q1, Q1S) | Which assignments match these facts? | Answers form a set over the finite active domain. Repeated variables require the same value, and existential witnesses can be omitted from the output. In Q1S, argument sorts constrain assignments. |
 | Datalog (D1, D2) | Which facts follow from these inputs and rules? | Function-free, range-restricted positive rules yield a least fixed point over a finite ground universe. D2 admits safe negation evaluated by strata. |
 | Horn programming (P1) | Which substitutions solve this goal? | Search uses fresh clause variables and unification of finite terms with an occurs-check. Search order affects which answers are found. Reaching a resource limit leaves the goal unresolved. |
 | Relational algebra and finite modeling (R1, M1) | What relation does an expression denote? Which structures satisfy these constraints? | R1 evaluates expressions over supplied relations. M1 searches a stated finite scope for a model or a counterexample. |
@@ -163,20 +163,9 @@ write them.
 A small executable checkpoint exercises those definitions before the next
 construct extends them. The completed document tests the resulting language.
 
-Keep examples easy to trace for readers with little functional programming
-experience. Simplify forwarding lambdas such as `xs.map fun x => f x`
-to `xs.map f`. The name already tells
-the reader what happens to each element. When a transformation has several
-steps, name the argument and intermediate values that help the reader follow
-it. Use plain `#eval` for demonstrations of computed values and
-give the expected output in an adjacent comment so readers can compare it
-with what Lean displays. Use Lean’s derived `Repr` for AST examples.
-
-Build the AST bottom-up as each construct earns its place. Prefer
-`structure` for a node with one constructor, including parameterized nodes,
-and `inductive` for a category with multiple constructors. Treat this as
-an ordinary Lean implementation choice. Introduce a type parameter when
-the language increment has a use for it.
+The [tutorial writing guide](../references/writing-lean-tutorials.md) gives
+source conventions for constructing ASTs, presenting examples, and showing
+their results.
 
 That expected behavior guides the Lean implementation. Declaring relations
 requires a way to recognize their names when reading facts. Adding query
@@ -200,35 +189,6 @@ the claims proved. [Working within a phase](./roadmap.md#working-within-a-phase)
 
 ## Lean implementation
 
-The Lean tutorial opens with the modeling vocabulary for finite relational
-facts and builds their abstract syntax in ordinary Lean. Its first worked
-example checks an employment atom against its signature and shows how an
-omitted argument fails the check. Readers then build a declaration context
-to find that signature by name. They give the same declaration and atom a surface
-grammar and try it on complete items. [Abstract syntax](../../LogicDsl/Logics/Relational/F0/AbstractSyntax.lean) ·
-[Surface grammar](../../LogicDsl/Logics/Relational/F0/Grammar.lean)
-
-Looking up the relation and checking its arity turns a parsed atom into a
-claim we can check against the recorded facts. A standard-library hash map
-indexes signatures by relation name, and a hash set stores whole ground
-atoms. The interpretation of a declared relation consists of the ordered tuples
-of the asserted atoms bearing its name. F0 develops this account using facts,
-relations, and tuples. SQL comparisons belong with later query languages.
-[Elaboration](../../LogicDsl/Logics/Relational/F0/Elaboration.lean) ·
-[Membership and insertion](../../LogicDsl/Logics/Relational/F0/Facts.lean) ·
-[Finite relational instances](../theory/finite-relational-instances.md)
-
-DSL programs resolve names locally and keep their declarations inside the block.
-Their requests report answers through Lean’s message log. A complete F0
-document starts with an empty vocabulary and an empty fact set. A standalone
-ground atom asserts a fact. The same atom under a check asks whether the fact
-holds at that position. A named query reports all recorded tuples for its relation, pairing
-the arguments with their declared labels.
-[Requests in an executable document](../../LogicDsl/Logics/Relational/F0/Document.lean)
-
-The [S1 progress record](./s1-progress.md) tracks the chapter section by
-section within the [phase roadmap](./roadmap.md).
-
 ### Source organization
 
 Modules are grouped by language family. The parser and elaborator translate
@@ -240,8 +200,8 @@ logic’s definitions without importing syntax extensions.
 |---|---|
 | `LogicDsl/Logics/<Family>/<Language>/` | The fragment's AST, semantics, parser, elaborator, and any execution or example modules |
 | Sibling `<Language>.lean` | Public entry point for the fragment |
-| `LogicDsl/Core/` | Semantic interfaces needed by multiple implementations |
-| `LogicDsl/Frontend/` | Shared parsing and elaboration utilities independent of particular logics |
+| `LogicDsl/Core/` | Place for semantic interfaces once multiple implementations need them |
+| `LogicDsl/Frontend/` | Place for shared parsing and elaboration utilities once multiple implementations need them |
 
 <a id="query-result-metadata"></a>
 
@@ -262,25 +222,21 @@ hook. [Development guidance](../../AGENTS.md)
 
 ### HTML tutorial
 
-The [book](../../Book.lean) uses Verso's Manual genre and includes the F0 Lean
-modules in reading order under one chapter. The
-[F0 library entry point](../../LogicDsl/Logics/Relational/F0.lean) links to
-the same modules for readers working in the checkout.
+The [book](../../Book.lean) uses Verso's Manual genre to render the teaching
+modules in chapter order. The [roadmap](./roadmap.md) tracks the chapters.
 
 #### Preparing a teaching module
 
 1. After the imports, set `doc.verso` to `true` before the first doc comment.
    This uses native Verso markup and preserves spacing across wrapped prose
-   lines. F0 also sets `doc.verso.suggestions` to `false` because its inline
-   code often quotes DSL text and other literal fragments.
+   lines. Set `doc.verso.suggestions` to `false` in modules that frequently
+   quote DSL text or other literal fragments in inline code.
 2. Put the narrative in `/-! ... -/` comments between the Lean commands it
    explains. Use `/-- ... -/` for declaration-specific documentation. Keep
    executable examples as Lean commands in the module. An unlabeled fenced
    block in a doc comment can show a surface-language sketch before the
    parser exists. Put expected results in short source comments next to the
    executable example so they are visible on the page.
-   [Surface grammar](../../LogicDsl/Logics/Relational/F0/Grammar.lean) ·
-   [Complete program](../../LogicDsl/Logics/Relational/F0/Document.lean)
 3. Define the chapter title and each included module's section title in
    `Book.lean`. Add `{includeLiterate "." Module.Name "Section title" (level := 2)}`
    under the chapter, in reading order. A `#` heading inside a module doc
@@ -291,5 +247,5 @@ the same modules for readers working in the checkout.
    the section order, prose spacing, code, and expected results are readable
    in the rendered chapter.
 
-[Build and preview instructions](../../README.md#read-f0-in-a-browser) ·
+[Build and preview instructions](../../README.md#read-the-book-in-a-browser) ·
 [Renderer comparison](../references/lean.md#literate-tutorial-renderers)
