@@ -60,9 +60,13 @@ We can try these predictions in Lean. The toolchain's `Lean.Parser.Extension`
 module, imported above, provides `runParserCategory`. It takes the current
 Lean environment (where our grammar rules are registered), the category's
 name, and the text. It succeeds if the rule consumes the entire input.
-The little experiment below runs in `Lean.CoreM` so it can ask for that
-environment with `Lean.getEnv`. A backtick before the category name passes
-it as a Lean name, and `isOk` tells us whether parsing succeeded.
+
+`Lean.CoreM` is Lean's monad for computations that use services from Lean
+itself. Here `Lean.getEnv` gives us the environment
+in which we just registered our grammar. Read `Lean.CoreM Bool` as “a
+computation that Lean can run to produce a Boolean.” A backtick before the
+category name passes it as a Lean name, and `isOk` tells us whether parsing
+succeeded.
 -/
 
 namespace Examples
@@ -123,10 +127,10 @@ end Examples
 
 /-!
 Why does the last input parse? A single string is a valid comma-separated
-list. We know from the employment signature that one argument is missing,
-but the parser read this item on its own. To diagnose the missing argument
-we will have to connect the parsed name to a declaration and compare the
-arguments with its positions.
+list. The parser recognizes how each item was written. We can already
+work with signatures and ground atoms in Lean. How can we build those
+values from the trees our grammar recognizes? Continue with
+[translating surface syntax into the F0 AST](./Elaboration.lean).
 -/
 
 end LogicDsl.F0

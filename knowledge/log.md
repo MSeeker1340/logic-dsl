@@ -1,5 +1,10 @@
 # Update Log
 
+## 2026-11-24
+
+- Connected the [F0 elaboration and semantics tutorial](./project/s1-progress.md)
+  and its Lean insertion proof with the [finite-instance account](./theory/finite-relational-instances.md).
+
 ## 2026-11-20
 
 - **S1 history.** Removed the old S1 implementation from active design and

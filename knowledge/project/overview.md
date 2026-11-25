@@ -3,7 +3,7 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-24T07:22:12Z
+timestamp: 2026-11-25T02:35:38Z
 ---
 
 # Logic DSL Project
@@ -164,17 +164,19 @@ A small executable checkpoint exercises those definitions before the next
 construct extends them. The completed document tests the resulting language.
 
 Keep examples easy to trace for readers with little functional programming
-experience. Heavy use of point-free style leaves readers to reconstruct which
-arguments each function receives. Name those arguments and use intermediate
-values when they make the steps easier to follow, even if the example takes
-a few more lines. Use plain `#eval` for demonstrations of computed values and
+experience. Simplify forwarding lambdas such as `xs.map fun x => f x`
+to `xs.map f`. The name already tells
+the reader what happens to each element. When a transformation has several
+steps, name the argument and intermediate values that help the reader follow
+it. Use plain `#eval` for demonstrations of computed values and
 give the expected output in an adjacent comment so readers can compare it
 with what Lean displays.
 
 That expected behavior guides the Lean implementation. Declaring relations
 requires a way to recognize their names when reading facts. Adding query
 variables requires a way to resolve each occurrence to its binder. Readers
-are assumed to know ordinary Lean and basic tactics. Short sidenotes introduce
+are assumed to know ordinary Lean and basic tactics, including how to follow
+a monadic `do` block in which an action can fail. Short sidenotes introduce
 syntax extensions, elaboration, and macros where the development first uses
 them. Once a fragment has a Lean representation, ordinary Lean functions can
 evaluate queries, compute rule consequences, or search for solutions.
@@ -192,10 +194,20 @@ the claims proved. [Working within a phase](./roadmap.md#working-within-a-phase)
 
 The Lean tutorial opens with the modeling vocabulary for finite relational
 facts and builds their abstract syntax in ordinary Lean. Its first worked
-example constructs an employment relation's signature and applies its name
-to two constants. Readers then give the same declaration and atom a surface
+example constructs an employment relation's signature, looks it up in the
+declaration context, and checks an atom with two constants. Readers then give the same declaration and atom a surface
 grammar and try it on complete items. [Abstract syntax](../../LogicDsl/Logics/Relational/F0/AbstractSyntax.lean) ·
 [Surface grammar](../../LogicDsl/Logics/Relational/F0/Grammar.lean)
+
+Looking up the relation and checking its arity turns a parsed atom into a
+claim we can check against the recorded facts. The insertion theorem explains
+which claims hold in the resulting database. A standard-library hash map
+indexes signatures by relation name, and a hash set stores whole ground
+atoms. Argument labels and values retain their list order within each row.
+[Elaboration](../../LogicDsl/Logics/Relational/F0/Elaboration.lean) ·
+[Membership and insertion](../../LogicDsl/Logics/Relational/F0/Database.lean) ·
+[Finite relational instances](../theory/finite-relational-instances.md)
+
 The [S1 progress record](./s1-progress.md) tracks the chapter section by
 section within the [phase roadmap](./roadmap.md).
 

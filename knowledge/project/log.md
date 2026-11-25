@@ -1,6 +1,51 @@
 # Update Log
 
+## 2026-11-25
+
+- Approved step 4. Step 5 will use the insertion law in the proof that a
+  successful ground check finds an earlier assertion in the document.
+
+- Simplified the F0 tutorial to use `Context` and `Database` as type
+  abbreviations. The examples and insertion proof now use the map and set
+  operations directly. `Context.declare` still checks that a name is fresh.
+
+- Compared list storage with the pinned toolchain's hash collections.
+  The [context](../../LogicDsl/Logics/Relational/F0/AbstractSyntax.lean)
+  now looks up signatures by name in a hash map. The
+  [database](../../LogicDsl/Logics/Relational/F0/Database.lean) stores atoms
+  in a hash set. Lean checked the insertion theorem and examples covering
+  duplicate declarations, repeated facts, reversed arguments, and the same
+  tuple in distinct relations.
+
+- Added a [closing comparison of the two F0 elaborators](../../LogicDsl/Logics/Relational/F0/Elaboration.lean).
+  It relates their shared inputs and quotation patterns to the different
+  results a document elaborator needs from a declaration and an atom.
+
+- Introduced `CoreM` at its first use in the [grammar](../../LogicDsl/Logics/Relational/F0/Grammar.lean)
+  and connected it to source diagnostics in the [elaborator](../../LogicDsl/Logics/Relational/F0/Elaboration.lean).
+  Simplified two `map` calls and clarified the [readability guidance](./overview.md#developing-a-fragment).
+
 ## 2026-11-24
+
+- Reframed the [elaboration opening](../../LogicDsl/Logics/Relational/F0/Elaboration.lean)
+  around constructing the same F0 AST from parsed syntax that the reader
+  previously built by hand. The arity example now follows that translation.
+
+- Shortened the opening of the [F0 elaboration tutorial](../../LogicDsl/Logics/Relational/F0/Elaboration.lean)
+  and placed the explanations of quotation patterns, string literals, and
+  source diagnostics beside their uses in the implementation.
+
+- Moved the explicit declaration context and its lookup example next to the
+  [AST arity check](../../LogicDsl/Logics/Relational/F0/AbstractSyntax.lean).
+  The grammar's final one-argument example now leads directly into
+  [elaboration](../../LogicDsl/Logics/Relational/F0/Elaboration.lean).
+
+- Built step 4 of the [F0 tutorial](../../LogicDsl/Logics/Relational/F0.lean).
+  The elaborator recovers the declaration and the ordered constants from
+  written syntax and reports name and arity errors at their source. The
+  database examples checked absence, presence, repeated insertion, and
+  reversed arguments. Lean proved the insertion law for arbitrary ground
+  atoms and databases. Step 4 is awaiting review.
 
 - Approved the [F0 surface grammar](../../LogicDsl/Logics/Relational/F0/Grammar.lean)
   and selected the elaboration and database semantics in [step 4](./s1-progress.md).

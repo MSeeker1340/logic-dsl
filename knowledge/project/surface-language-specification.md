@@ -3,7 +3,7 @@ type: Language Design
 title: "Logic DSL Surface Language Specification"
 description: "Informally specifies the shared surface language, fragment-specific forms, and open grammar decisions across the lineage."
 tags: ["surface-syntax", "language-lineage", "examples"]
-timestamp: 2026-11-24T07:29:12Z
+timestamp: 2026-11-24T08:14:49Z
 ---
 
 # Surface language specification
@@ -88,6 +88,9 @@ subsequent items. This supports writing a query, adding facts, and asking again
 in the same document. Requests include `#query` and `#check`. Processing can
 carry the document context as data, with formula binders scoped inside the items
 that introduce them.
+
+In F0, declaring an existing relation name again gives a diagnostic. Each
+name keeps the signature against which its ground atoms were checked.
 
 The [F0/Q1 comparison](#f0-and-q1) interleaves declarations, facts, and queries
 in a complete document.

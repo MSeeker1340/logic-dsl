@@ -1,3 +1,5 @@
+import Std.Data.HashMap.Basic
+
 /-!
 # A language for recording facts
 
@@ -101,6 +103,43 @@ def GroundAtom.fitsSignature (atom : GroundAtom) (signature : Signature) : Bool 
   let actualCount := atom.arguments.length
   atom.relation == signature.name && actualCount == expectedCount
 
+/-!
+## Finding the signature for an atom
+
+Our check takes two inputs, but the atom itself gives us only the relation's
+name and its arguments. Where do we get the signature to check it against?
+As we read declarations, we can keep their signatures and look one up by the
+name in the atom. The declarations available at a given point form the
+*declaration context*. Before the first declaration the context is empty.
+
+A list would let us search the signatures one by one. Since the atom gives
+us the name directly, let's use that name as a key in a hash map from Lean's
+standard library. A hash map uses the key to narrow down where to look.
+Its lookup operation, written `map[key]?`, returns `some` value when the key
+is present and `none` when it is absent. The position labels within each
+signature still form an ordered list. Lean's `abbrev` gives the map a name
+in our language and lets us use its operations directly. With this type,
+`{}` denotes the empty map.
+-/
+
+/-- The signatures declared so far, available for lookup by relation name. -/
+abbrev Context := Std.HashMap String Signature
+
+/-!
+What if two declarations give the same name different arities? Later uses
+of that name should keep the meaning we gave it. Let's accept a declaration
+only when its name is fresh. Passing the current context to `declare` then
+gives us either the context to use from that point on or an explanation of
+why the declaration failed. Lean's `Except String Context` expresses these
+two outcomes.
+-/
+
+def Context.declare (context : Context) (signature : Signature) : Except String Context :=
+  if context.contains signature.name then
+    .error s!"relation '{signature.name}' is already declared"
+  else
+    .ok (context.insert signature.name signature)
+
 namespace Examples
 
 /-!
@@ -117,6 +156,15 @@ def worksSignature : Signature where
 def employment : GroundAtom where
   relation := worksSignature.name
   arguments := [⟨"alice"⟩, ⟨"lab"⟩]
+
+-- Can we find the relation named by the atom before and after the declaration?
+#eval show Except String (Bool × Bool) from do
+  let before : Context := {}
+  let after ← before.declare worksSignature
+  let knownBefore := before.contains employment.relation
+  let knownAfter := after.contains employment.relation
+  return (knownBefore, knownAfter)
+-- Expected output: Except.ok (false, true)
 
 /-!
 The declaration calls for two arguments. Our atom supplies both. Suppose

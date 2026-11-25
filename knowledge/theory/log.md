@@ -1,5 +1,10 @@
 # Update Log
 
+## 2026-11-24
+
+- Added [finite relational instances](./finite-relational-instances.md),
+  including the set-membership argument behind the effect of inserting a fact.
+
 ## 2026-11-05
 
 - **Planning navigation**: Updated the theory index to point to coarse phase

@@ -3,19 +3,19 @@ type: Module Plan
 title: "S1 Progress: A Language for Recording Facts"
 description: "Tracks the approved F0 tutorial outline, the current Lean section, and its review status."
 tags: ["f0", "relational-facts", "tutorial"]
-timestamp: 2026-11-24T08:11:21Z
+timestamp: 2026-11-25T02:58:41Z
 ---
 
 # S1 progress
 
-**Current review.** Steps 1 through 3 are approved. Start with the
-[modeling vocabulary and abstract syntax](../../LogicDsl/Logics/Relational/F0/AbstractSyntax.lean),
-then read [step 3 on surface grammar](../../LogicDsl/Logics/Relational/F0/Grammar.lean).
-A document sketch motivates its two item forms.
-Lean reads each item on its own, with the surrounding block responsible for
-the terminating semicolon. Dropping the comma between labels or the quotes around constants
-produces a parse error. A one-argument employment atom parses, motivating
-the use of the declaration context in step 4.
+**Current review.** Steps 1 through 4 are approved. The [abstract syntax section](../../LogicDsl/Logics/Relational/F0/AbstractSyntax.lean)
+introduces the declaration context beside the arity check. Step 4 develops the
+[translation from parsed syntax to F0 signatures and ground atoms](../../LogicDsl/Logics/Relational/F0/Elaboration.lean). The elaborator reports
+an unknown name before declaration and an arity error afterward for the
+incomplete employment atom. The [database section](../../LogicDsl/Logics/Relational/F0/Database.lean)
+proves the insertion law. The [cumulative example](../../LogicDsl/Logics/Relational/F0.lean)
+checks the complete written atom against the empty database and after insertion,
+with results `false` and `true`. Step 5 is active. Its proof will use the insertion law to characterize a check after a document prefix.
 
 ## Approved reading order
 
@@ -34,7 +34,8 @@ the use of the declaration context in step 4.
    catch an omitted argument on first use and label the positions for a reader.
    Explain constants naming objects and ground atoms
    applying relations to constants. Implement their representations in ordinary
-   Lean. Only then construct the first worked example, the `Works` signature
+   Lean. Build the declaration context to look up the signature an atom needs
+   for its arity check. Then construct the first worked example, the `Works` signature
    and an atom about Alice and the lab.
    Use the declared signature to catch a missing argument and print the atom
    with labeled positions. Exchange its arguments and explain why the claim changes.
@@ -51,8 +52,8 @@ the use of the declaration context in step 4.
 
 4. **How does a written statement acquire meaning in context?** Introduce an
    elaborator as a translation from parsed syntax into the internal
-   representation using the declarations in scope. Build the declaration
-   context. Explain quotation patterns when extracting the pieces of a parsed
+   representation using the declaration context from step 2.
+   Explain quotation patterns when extracting the pieces of a parsed
    form. Look up the relation and check its argument count. Then give an
    admissible atom its database meaning through row membership and implement
    insertion and checking. Explain the diagnostic for `Works("alice")` and

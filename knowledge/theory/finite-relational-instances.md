@@ -1,0 +1,33 @@
+---
+type: Theory Article
+title: "Finite Relational Instances"
+description: "Explains truth in a finite instance as tuple membership and derives the effect of inserting a ground fact."
+tags: ["relational-model", "ground-atoms", "insertion"]
+timestamp: 2026-11-24T08:14:49Z
+---
+
+# Finite relational instances
+
+A relation signature fixes a name and a number of argument positions.
+A database instance assigns each declared relation a finite set of tuples
+of that length. Equivalently, collect the tuples across all relations and
+keep each tuple with its relation name. This gives a set of ground facts.
+The name matters because two relations with the same arity may contain
+different tuples. [Abiteboul, Hull, and Vianu, *Foundations of Databases*, §§3.2–3.3](https://webdam.di.ens.fr/Alice/pdfs/Chapter-3.pdf)
+
+Given a declared binary employment relation, a claim supplying just one
+argument falls outside its signature. A claim supplying two arguments
+has a truth value in the instance. It is true exactly when the employment
+relation contains the ordered pair. Thus in an empty employment relation
+every admissible ground employment claim is false.
+
+## What does inserting a fact establish?
+
+Fix the signatures and insert one admissible fact into the instance.
+The resulting set of facts is the union of the old set with the singleton
+containing the inserted fact. A ground claim holds afterward exactly when
+it is that fact or already belonged to the old set. In one direction, every
+member of the union comes from one of its two sets. In the other, either
+membership suffices to put the claim in the union. Repeating the insertion
+preserves every answer, since the singleton is already contained in the
+updated set.
