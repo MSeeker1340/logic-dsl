@@ -3,7 +3,7 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-26T02:16:20Z
+timestamp: 2026-11-26T03:58:24Z
 ---
 
 # Logic DSL Project
@@ -136,12 +136,22 @@ The source catalog identifies the parts of Datalog, Prolog, Alloy, description
 logics, and the RDF family that motivate these contracts.
 [Language sources](../references/logic-languages.md)
 
+## Reader background
+
+The tutorial assumes ordinary Lean programming and basic tactics, including
+the ability to read a monadic `do` block that can fail. Readers are familiar
+with informal logical reasoning, including conjunction and quantification.
+The chapters introduce formal notation and concepts such as variable
+assignments, binding scope, and satisfaction as the implementations need them.
+They also introduce Lean syntax extensions, elaboration, and macros at their
+first use.
+
 ## Developing a fragment
 
 Use the agreed lineage to decide which features belong in each chapter.
 Write the tutorial from the point of view of the author and reader designing
-the language together. Give the reader a reason to choose a feature before
-implementing it. Where another design would also work, explain what each
+the language together. Explain the design choice the implementation makes.
+Where another design would also work, explain what each
 choice would let the modeler express, check, or discover. For instance,
 inferring a relation's arity from its first use saves a declaration. Wanting
 to catch a missing argument even on that first use gives us a reason to
@@ -169,11 +179,8 @@ their results.
 
 That expected behavior guides the Lean implementation. Declaring relations
 requires a way to recognize their names when reading facts. Adding query
-variables requires a way to resolve each occurrence to its binder. Readers
-are assumed to know ordinary Lean and basic tactics, including how to follow
-a monadic `do` block in which an action can fail. Short sidenotes introduce
-syntax extensions, elaboration, and macros where the development first uses
-them. Once a fragment has a Lean representation, ordinary Lean functions can
+variables requires a way to resolve each occurrence to its binder.
+Once a fragment has a Lean representation, ordinary Lean functions can
 evaluate queries, compute rule consequences, or search for solutions.
 [Embedding and scope](../theory/index.md) · [Lean language resources](../references/lean.md)
 

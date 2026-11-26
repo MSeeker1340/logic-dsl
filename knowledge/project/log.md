@@ -2,6 +2,11 @@
 
 ## 2026-11-26
 
+- Updated the [reader background](./overview.md#reader-background) to
+  assume informal reasoning with logical connectives and quantifiers,
+  ordinary Lean, and basic tactics. The chapters develop formal notation,
+  semantics, and metaprogramming as they use them.
+
 - Stored object names directly in [F0 ground atoms](./s1-progress.md).
   Fact storage and query reporting use the resulting tuples of names.
 
