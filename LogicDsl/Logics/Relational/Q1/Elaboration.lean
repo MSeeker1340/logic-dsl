@@ -79,7 +79,7 @@ partial def elabFormula (relations : F0.Context) (scope : List String)
   | `(q1Formula| $_:q1Exists $binders:ident*, $body:q1Formula) =>
     let names := binders.toList.map identifierName
     let formula ← elabFormula relations (names ++ scope) body
-    return names.foldr Formula.exists_ formula
+    return names.foldr Formula.exists formula
   | _ => throwErrorAt source "expected a conjunctive formula"
 
 /-!

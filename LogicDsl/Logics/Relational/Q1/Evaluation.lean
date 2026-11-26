@@ -84,13 +84,13 @@ recursion so we can compute it once for all tests at a request.
 
 /-- Evaluate a formula against recorded facts using the supplied domain and assignment. -/
 def Formula.eval (facts : FactSet) (domain : List String) : Formula → Assignment → Bool
-  | .atom application, assignment =>
-    match application.arguments.mapM (Term.value assignment) with
-    | some values => facts.contains ⟨application.relation, values⟩
+  | .atom a, assignment =>
+    match a.arguments.mapM (Term.value assignment) with
+    | some values => facts.contains ⟨a.relation, values⟩
     | none => false
   | .conj left right, assignment =>
     left.eval facts domain assignment && right.eval facts domain assignment
-  | .exists_ name body, assignment =>
+  | .exists name body, assignment =>
     domain.any fun value => body.eval facts domain (assignment.bind name value)
 
 /-- Check a closed formula over the active domain of the recorded facts. -/
@@ -171,15 +171,15 @@ theorem Formula.eval_mono (formula : Formula) {before after : FactSet}
     (assignment : Assignment) (holds : formula.eval before oldDomain assignment = true) :
     formula.eval after newDomain assignment = true := by
   induction formula generalizing assignment with
-  | exists_ name body ih =>
+  | «exists» name body ih =>
     simp only [Formula.eval, List.any_eq_true] at holds ⊢
     obtain ⟨value, present, bodyHolds⟩ := holds
     exact ⟨value, domainIncluded present, ih _ bodyHolds⟩
   | conj left right leftIH rightIH =>
     simp only [Formula.eval, Bool.and_eq_true] at holds ⊢
     exact ⟨leftIH _ holds.1, rightIH _ holds.2⟩
-  | atom application =>
-    cases values : application.arguments.mapM (Term.value assignment) with
+  | atom a =>
+    cases values : a.arguments.mapM (Term.value assignment) with
     | none => simp [Formula.eval, values] at holds
     | some arguments =>
       simp only [Formula.eval, values, Std.HashSet.contains_iff_mem] at holds ⊢

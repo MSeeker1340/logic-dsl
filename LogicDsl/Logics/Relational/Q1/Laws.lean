@@ -46,7 +46,7 @@ theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (domain :
     (agree : ∀ name ∈ formula.freeVariables, first name = second name) :
     formula.eval facts domain first = formula.eval facts domain second := by
   induction formula generalizing first second with
-  | exists_ name body ih =>
+  | «exists» name body ih =>
     simp only [Formula.eval]
     apply List.any_congr rfl
     intro value
@@ -61,11 +61,11 @@ theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (domain :
     simp only [Formula.eval]
     rw [leftIH first second (fun name present => agree name (List.mem_append_left _ present))]
     rw [rightIH first second (fun name present => agree name (List.mem_append_right _ present))]
-  | atom application =>
+  | atom a =>
     simp only [Formula.eval]
     congr 1
     simp only [Formula.freeVariables] at agree
-    generalize application.arguments = arguments at agree ⊢
+    generalize a.arguments = arguments at agree ⊢
     induction arguments with
     | nil => rfl
     | cons term rest ih =>
@@ -90,8 +90,8 @@ no free occurrence in the other conjunct. -/
 theorem Formula.eval_move_exists (left right : Formula) (name : String)
     (fresh : name ∉ right.freeVariables) (facts : FactSet) (domain : List String)
     (assignment : Assignment) :
-    (Formula.conj (.exists_ name left) right).eval facts domain assignment =
-      (Formula.exists_ name (.conj left right)).eval facts domain assignment := by
+    (Formula.conj (.exists name left) right).eval facts domain assignment =
+      (Formula.exists name (.conj left right)).eval facts domain assignment := by
   have independent (value : String) :
       right.eval facts domain (assignment.bind name value) = right.eval facts domain assignment := by
     apply right.eval_eq_of_agree
@@ -129,8 +129,8 @@ namespace Examples
   let assignment := Assignment.empty.bind "org" "clinic"
   let employment : Formula := .atom ⟨"Works", [.constant "alice", .variable "org"]⟩
   let location : Formula := .atom ⟨"Located", [.variable "org", .constant "nz"]⟩
-  let narrow : Formula := .conj (.exists_ "org" employment) location
-  let wide : Formula := .exists_ "org" (.conj employment location)
+  let narrow : Formula := .conj (.exists "org" employment) location
+  let wide : Formula := .exists "org" (.conj employment location)
   (narrow.eval facts domain assignment, wide.eval facts domain assignment)
 -- Expect (true, false)
 

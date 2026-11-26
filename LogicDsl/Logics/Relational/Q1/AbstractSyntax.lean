@@ -45,7 +45,7 @@ inductive Term where
   | variable (name : String)
   deriving Repr
 
-/-- An application of a relation to terms in signature order. -/
+/-- A relation name and its arguments in signature order. -/
 structure Atom where
   relation : String
   arguments : List Term
@@ -58,9 +58,7 @@ structure Atom where
 
 Read the staffing formula from the inside out. Each atom can stand on
 its own as a formula. To use `Located(org, "nz")` as a formula, pass
-the whole `Atom` value to `Formula.atom`. The parameter is called
-`application` because it holds the relation applied to its terms,
-including the relation name and the ordered list of arguments.
+its `Atom` value to `Formula.atom`.
 
 The conjunction `∧` takes two formulas and forms a new one
 that requires both to hold under the same assignment. The existential
@@ -70,11 +68,11 @@ so the Lean constructors for conjunction and quantification take
 `Formula` arguments.
 -/
 
-/-- Conditions built from relation applications. -/
+/-- Conditions built from atoms, conjunction, and existential quantification. -/
 inductive Formula where
-  | atom (application : Atom)
+  | atom (atom : Atom)
   | conj (left right : Formula)
-  | exists_ (name : String) (body : Formula)
+  | exists (name : String) (body : Formula)
   deriving Repr
 
 /-!
@@ -96,7 +94,7 @@ end Examples
 Which variables still need values from outside the formula? An occurrence
 is *free* if it lies outside every binder for that name. In the
 conjunction above, `person` occurs free once and `org` occurs free
-twice. Wrapping the conjunction in `.exists_ "org"` binds both
+twice. Wrapping the conjunction in `.exists "org"` binds both
 occurrences of `org`. Only `person` still needs an outside value.
 
 We can read the free variable occurrences straight from the tree. At
@@ -108,15 +106,15 @@ from the body's list. For our conjunction we should get `["person",
 
 /-- The free variable occurrences, with one entry per occurrence. -/
 def Formula.freeVariables : Formula → List String
-  | .atom application => application.arguments.filterMap fun
+  | .atom a => a.arguments.filterMap fun
       | .constant _ => none
       | .variable name => some name
   | .conj left right => left.freeVariables ++ right.freeVariables
-  | .exists_ name body => body.freeVariables.filter (· != name)
+  | .exists name body => body.freeVariables.filter (· != name)
 
 namespace Examples
 
-def staffBody : Formula := .exists_ "org" staffConditions
+def staffBody : Formula := .exists "org" staffConditions
 
 #eval staffBody
 -- The result has an existential for org over a conjunction of Works and Located atoms.
