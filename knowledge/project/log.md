@@ -2,6 +2,10 @@
 
 ## 2026-11-26
 
+- Rewrote [section 2.1](../../LogicDsl/Logics/Relational/Q1/AbstractSyntax.lean)
+  to carry the lab question from Chapter 1 through the New Zealand staffing
+  example, tracing Alice and Ben before building the formula and view.
+
 - Updated the [reader background](./overview.md#reader-background) to
   assume informal reasoning with logical connectives and quantifiers,
   ordinary Lean, and basic tactics. The chapters develop formal notation,
