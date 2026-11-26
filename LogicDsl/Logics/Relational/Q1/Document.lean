@@ -123,12 +123,11 @@ elab_rules : command
   | `(dsl { $[$items:q1Item;]* }) => liftCoreM (elabDocument items)
 
 /-!
-Read down the program and predict each request. At the first query,
-`"lab"` is a witness for Alice. Ben's only workplace is the clinic,
-whose location is unrecorded. The closed check has no output
-variables. It asks whether some person works at the lab, and Alice
-witnesses it. Once Bob's employment is recorded, the same view includes
-him because the lab also witnesses his two conditions.
+The program below queries the same view twice. To predict the second
+answer from the first, inspect the one fact inserted between the
+requests. Which person gains a witness, and which earlier witness
+still works? At the intervening `#check`, all variables are bound.
+A single witness there suffices for a Boolean answer.
 -/
 
 dsl {

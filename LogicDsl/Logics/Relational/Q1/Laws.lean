@@ -107,12 +107,17 @@ theorem Formula.eval_move_exists (left right : Formula) (name : String)
     exact ⟨⟨value, present, leftHolds⟩, rightHolds⟩
 
 /-!
-What happens if the right conjunct does read the outer `org`? Say Alice
-works at the lab and the clinic is the only organization recorded in
-New Zealand. With the outer `org` set to the clinic, the formula on
-the left can use the lab for the employment witness and the clinic
-for the location. After moving the binder, a single value must
-satisfy both atoms. Try the two readings on those facts.
+To see why the law needs its side condition, let the right conjunct
+use `org` freely. Fix the facts and the outer assignment, and change
+only the scope of the binder. Suppose Alice works at the lab, the
+clinic is the only recorded New Zealand workplace, and the outer
+assignment gives `org` the value `"clinic"`.
+
+With the narrow scope, `Works("alice", org)` can use the lab as its
+witness, while `Located(org, "nz")` uses the clinic from the outer
+assignment. With the wide scope, both atoms use the witness. Neither
+workplace passes both tests, so we expect the result to change from
+true to false.
 -/
 
 namespace Examples

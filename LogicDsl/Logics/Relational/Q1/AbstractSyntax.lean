@@ -26,12 +26,15 @@ the clinic in New Zealand. The formula therefore picks out Alice.
 
 # Terms and atoms
 
-To represent a formula, start with the arguments of its atoms. In
-`Located(org, "nz")` the formula fixes the country. The organization takes
-its value from the choice we are testing. We call each argument a *term*. A constant
-names an object directly, and a variable gets its value from an
-*assignment*, which tells us which object we are trying for that variable.
-The atom keeps the relation name and its terms in argument order.
+Each argument of an atom now needs to say where its value comes from.
+A *term* represents that choice. A constant gives an object name
+directly. A variable takes its value from an *assignment*, which
+specifies the object we are trying for that variable.
+
+In `Located(org, "nz")`, assigning `"lab"` to `org` gives
+`Located("lab", "nz")`. A different assignment can change the first
+argument while the second stays fixed. To represent the atom, keep
+its relation name and store its terms in argument order.
 -/
 
 namespace LogicDsl.Q1
@@ -85,10 +88,11 @@ def staffConditions : Formula :=
 end Examples
 
 /-!
-Wrapping this tree in `.exists_ "org"` binds both occurrences of
-`org`, since both atoms lie inside its body. The occurrence of `person`
-is still *free*, meaning that no binder for `person` encloses it.
-This is the place where we can still try Alice or Ben.
+Which variables still need values from outside the formula? An occurrence
+is *free* if it lies outside every binder for that name. In the
+conjunction above, `person` occurs free once and `org` occurs free
+twice. Wrapping the conjunction in `.exists_ "org"` binds both
+occurrences of `org`. Only `person` still needs an outside value.
 
 We can read the free variable occurrences straight from the tree. At
 an atom, read the variable names in argument order. At a conjunction,

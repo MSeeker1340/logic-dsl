@@ -2,21 +2,69 @@
 
 ## 2026-11-26
 
+- Checked the [chapter transitions](./s2-progress.md) against the tutorial guide.
+  Revised the introductions to terms, free occurrences, grouping, and the
+  active domain. Tightened the document prediction and scope counterexample.
+
 - Revised the transitions in all six [conjunctive query sections](./s2-progress.md).
   The introduction now describes F0's ground-atom check in terms of assertion.
   Each section connects the preceding result to the next language question.
 
+- Opened [section 2.1](../../LogicDsl/Logics/Relational/Q1/AbstractSyntax.lean)
+  with the need to express conditions across facts before illustrating
+  conjunction and existential quantification with the staffing query.
+
 - Rewrote [section 2.1](../../LogicDsl/Logics/Relational/Q1/AbstractSyntax.lean)
   to carry the lab question from Chapter 1 through the New Zealand staffing
   example, tracing Alice and Ben before building the formula and view.
+
+- Shortened the [Q1 introduction](./s2-progress.md#1-from-ground-atoms-to-formulas--abstractsyntaxlean)
+  to the motivation for formulas and the staffing condition that illustrates it.
+
+- Used the same staffing facts to compare one shared witness with two
+  independent witnesses in [Q1 section 2.1](./s2-progress.md#1-from-ground-atoms-to-formulas--abstractsyntaxlean).
+
+- Began [Q1 section 2.1](./s2-progress.md#1-from-ground-atoms-to-formulas--abstractsyntaxlean)
+  with the general problem of specifying a condition on an output tuple.
+  The staffing query illustrates the representation after that argument.
+
+- Started [Q1 section 2.1](./s2-progress.md#1-from-ground-atoms-to-formulas--abstractsyntaxlean)
+  with the staffing query. Its location atom introduces terms, and the
+  shared workplace leads to conjunction and binding.
+
+- Stated the design motivations directly in
+  [Q1 section 2.1](./s2-progress.md#1-from-ground-atoms-to-formulas--abstractsyntaxlean).
+  Terms distinguish fixed values from values to find, formulas connect
+  matches across relations, and the view header fixes output order.
 
 - Updated the [reader background](./overview.md#reader-background) to
   assume informal reasoning with logical connectives and quantifiers,
   ordinary Lean, and basic tactics. The chapters develop formal notation,
   semantics, and metaprogramming as they use them.
 
+- Consolidated the conjunction and quantifier walkthrough in
+  [Q1 section 2.1](./s2-progress.md#1-from-ground-atoms-to-formulas--abstractsyntaxlean).
+  Its introduction and headings describe how the constructs are represented.
+
+- Put the complete formula type before the constructor walkthrough in
+  [Q1 section 2.1](./s2-progress.md#1-from-ground-atoms-to-formulas--abstractsyntaxlean).
+  The reader builds the conjunction in its own subsection and wraps it
+  with a binder in the next. The examples focus on shared assignments
+  and binding scope.
+
+- Used object names directly for Q1 evaluation and answers. Literals and
+  variable assignments both supply names for ground-atom lookup.
+
 - Stored object names directly in [F0 ground atoms](./s1-progress.md).
   Fact storage and query reporting use the resulting tuples of names.
+
+- Gave both kinds of [Q1 term](./s2-progress.md#1-from-ground-atoms-to-formulas--abstractsyntaxlean)
+  a direct name. Evaluation turns literal names into F0 constants when it
+  constructs a ground atom for lookup.
+
+- Revised [Q1 section 2.1](./s2-progress.md#1-from-ground-atoms-to-formulas--abstractsyntaxlean)
+  so readers build a one-atom example and trace a conjunction before
+  using a binder to keep the workplace local.
 
 - Moved Q1 formation and evaluation rules into the
   [Q1 contract](./s2-progress.md#query-contract). The global surface
@@ -34,6 +82,12 @@
   [Teaching module guidance](./overview.md#preparing-a-teaching-module)
 
 ## 2026-11-25
+
+- Completed the approved [Q1 chapter](./s2-progress.md). The view produces
+  Alice before Bob's assertion and both people afterward. The chapter
+  proves monotonicity of a closed check and the scope condition for moving a
+  binder. The [verification record](./s2-progress.md#verification) covers the
+  document checks, proof assumptions, build, and book preview.
 
 - Specified [Q1 formation and evaluation](./s2-progress.md#query-contract)
   and shared identifier reading, arity checking, and answer formatting

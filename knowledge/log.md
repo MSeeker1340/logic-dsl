@@ -6,11 +6,18 @@
   to the explanations connecting syntax, evaluation, and the scope law in
   [Chapter 2](./project/s2-progress.md).
 
+- Applied the [guidance for teaching recursive types](./references/writing-lean-tutorials.md#making-examples-recognizable-in-the-source)
+  in the [Q1 formula walkthrough](./project/s2-progress.md#1-from-ground-atoms-to-formulas--abstractsyntaxlean).
+
 - Consolidated the [Q1 contract](./project/s2-progress.md#query-contract)
   in the chapter record. The [global surface spec](./project/surface-language-specification.md)
   covers shared conventions across the lineage.
 
 ## 2026-11-25
+
+- Linked the implemented [Q1 chapter](./project/s2-progress.md) and
+  [surface contract](./project/s2-progress.md#query-contract)
+  with the theory of satisfaction, monotonicity, and binding.
 
 - Connected the [S2 proof section](./project/s2-progress.md#6-when-can-a-binder-move--lawslean)
   to the [existential scope law](./theory/conjunctive-queries.md#when-can-an-existential-binder-move).

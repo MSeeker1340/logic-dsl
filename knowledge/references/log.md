@@ -2,9 +2,15 @@
 
 ## 2026-11-26
 
+- Replaced the chapter-specific recap with [instructions for introducing a concept](./writing-lean-tutorials.md#introducing-a-concept), including how to review a motivation independently of its example.
+
 - Updated the [tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
   to introduce each construct through the need it serves, then use an example
   to show how it meets that need.
+
+- Added guidance on introducing a recursive type before walking through
+  its constructors and using familiar logic to teach formal notation.
+  [Tutorial writing guide](./writing-lean-tutorials.md)
 
 ## 2026-11-25
 

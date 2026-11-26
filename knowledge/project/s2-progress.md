@@ -1,7 +1,7 @@
 ---
 type: Module Plan
 title: "Conjunctive Queries"
-description: "Records the second chapter's reading order, query contract, and verification plan."
+description: "Records the second chapter's reading order, query contract, and verified examples and proofs."
 tags: ["q1", "conjunctive-queries", "tutorial"]
 timestamp: 2026-11-26T07:02:06Z
 ---
@@ -12,6 +12,8 @@ S1 checks whether a ground atom has been asserted. S2 introduces
 formulas for conditions that combine several atoms and bind a variable
 across them. The running example is the
 [named view in the surface specification](./surface-language-specification.md#facts-and-conjunctive-queries).
+The [Q1 library entry point](../../LogicDsl/Logics/Relational/Q1.lean)
+lists the six executable teaching modules in book order.
 The [theory of conjunctive queries](../theory/conjunctive-queries.md)
 gives the satisfaction clauses, the argument for monotonicity, and the
 condition for moving an existential binder.
@@ -38,6 +40,9 @@ Alice's employment and location facts agree on `"lab"`. Ben works at the
 clinic, which has no recorded New Zealand location. Bob qualifies once his
 employment fact is visible. The view reports their names in the `person`
 field and keeps the matching organization local to its formula.
+
+The [executable document](../../LogicDsl/Logics/Relational/Q1/Document.lean)
+reports the answers shown above.
 
 ## Approved book structure
 
@@ -83,8 +88,9 @@ elaborated formula can now be checked against a particular set of facts.
 Try Alice and Ben by hand using the same facts as the final program.
 Build an assignment from variables to values and take candidate values
 from the constants in the visible facts. For an atom, substitute the
-values and use S1's membership test. For a conjunction, pass the same
-assignment to both sides. For an existential, try extending the
+object names directly into an F0 ground atom and use S1's membership
+test. For a conjunction, pass the same assignment to both sides.
+For an existential, try extending the
 assignment with each candidate. Use that evaluator to keep the output
 tuples that satisfy the body. Give Alice two qualifying workplaces in
 an executable example and predict one output row. Prove by induction
@@ -154,9 +160,19 @@ formation checks.
 
 ## Verification
 
-Run the chapter examples and compare their answers with the hand calculations.
-Check both operator spellings, nested scopes, repeated variables, output order,
-empty results, zero-output views, independent blocks, and diagnostics for
-scope, arity, and conflicting declarations. Check the assumptions of the
-monotonicity and scope theorems, run the repository hook, and preview all six
-sections in the generated book.
+The chapter examples agree with the hand calculations. Focused document
+checks exercised the two spellings, grouping, nested scopes, repeated
+variables, output order, empty results, zero-output views, independent
+blocks, and diagnostics for scope, arity, and conflicting declarations.
+
+The [evaluation module](../../LogicDsl/Logics/Relational/Q1/Evaluation.lean)
+computes one answer for Alice with two witnesses and proves that enlarging
+the facts preserves a successful closed check. The
+[laws module](../../LogicDsl/Logics/Relational/Q1/Laws.lean) proves agreement
+on free variables and truth preservation for the binder movement, and
+evaluates the scope counterexample to `(true, false)`. Lean reported only
+`propext`, `Classical.choice`, and `Quot.sound` as axioms for the checked
+results.
+
+The library build and repository hook pass. The generated Verso chapter
+was previewed in Chromium with all six sections in order.

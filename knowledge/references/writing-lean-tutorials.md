@@ -3,7 +3,7 @@ type: Reading Guide
 title: "Writing a Lean Tutorial That Builds a Language"
 description: "Uses worked passages from two official Lean books to guide the progression of ideas, proofs, and examples in the teaching library."
 tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-26T07:02:06Z
+timestamp: 2026-11-26T07:08:38Z
 ---
 
 # Writing a Lean Tutorial That Builds a Language
@@ -14,6 +14,30 @@ the reader will learn to make. What must this language express? What information
 must its representation preserve? Answering those questions gives the reader a
 reason to inspect the first Lean definition.
 
+## Introducing a concept
+
+1. **State the motivation in general terms.** Start from something the reader
+   already knows how to do. Identify the further capability they need or the
+   question they still cannot answer. Check any claim about earlier material
+   against what the reader actually built. As a drafting test, remove the
+   story, sample names, and data. The reader should still have a reason
+   to learn the concept.
+2. **Introduce the idea before illustrating it.** Name the concept and say
+   in ordinary language how it addresses that need. Give the reader enough
+   to recognize the idea at work. Its internal parts can wait until the
+   reader understands what the whole is for.
+3. **Choose an example for the distinction it reveals.** Decide what the
+   reader should notice, then choose the smallest case in which it matters.
+   Work through the decisive step. If two interpretations seem plausible,
+   vary one detail that makes their results differ. Use what the reader
+   observed to explain a design choice or justify the next step.
+4. **Connect sections through what remains to be explained.** Identify
+   the result the reader can now rely on and the question it leaves open.
+   Open the next section by addressing that question. Within a section,
+   apply the same test before introducing a definition or lemma. Which
+   part of the argument now calls for it? When the connection is already
+   clear, go straight to the definition or proof.
+
 ## How the Lean books carry an idea forward
 
 In *Functional Programming in Lean*, an arithmetic evaluator needs a result
@@ -21,9 +45,8 @@ type. The authors have already shown how to build an expression whose divisor
 works out to zero. The reader can therefore see why returning an integer poses
 a problem. An evaluator returning `Option Int` handles that expression, and
 running it gives `none`. Someone seeing that result would like to know what
-went wrong, which gives the reader a reason to consider `Except`. The same expression
-does work twice. First it motivates a design decision, then its observed
-result motivates the next one. [Arithmetic in Monads](https://lean-lang.org/functional_programming_in_lean/Monads/Example___-Arithmetic-in-Monads/)
+went wrong, which gives the reader a reason to consider `Except`. Following one expression through both evaluators lets
+the reader see exactly what information each result type preserves. [Arithmetic in Monads](https://lean-lang.org/functional_programming_in_lean/Monads/Example___-Arithmetic-in-Monads/)
 
 The chapter on tail recursion shows how much explanation can come *after*
 a definition. It traces the sum of `[1, 2, 3]` until the reader can see the
@@ -59,27 +82,6 @@ the second requirement concrete. Exchanging the person and organization changes
 the claim. The reader has a reason to look for an ordered list of arguments in the AST and can
 predict where each argument of a written fact will go. Finish F0 by showing
 what checking one fully supplied atom establishes.
-
-When a section introduces a construct, name it and explain what need it
-serves before asking the reader to follow a particular example. In Q1 a
-formula expresses a condition on the facts. Chapter 1 can check whether
-a ground atom has been asserted. We now want to express conditions that
-require several atoms to hold for the same choice of a value. That is a
-reason to introduce formulas regardless of which relations a reader cares
-about.
-
-Then put the idea to work. In the staffing formula, try a workplace in
-the employment atom and carry that very value into the location atom.
-This illustrates what conjunction and binding contribute to the condition.
-Once the reader can explain the whole formula, take it apart to see what
-its Lean representation must preserve.
-
-Apply the same reasoning between sections and between code blocks.
-For instance, once a grammar fixes the scope of a binder, the reader can
-see which occurrences it encloses. A variable outside that scope still
-needs a source for its value. That gives a reason to consult the view
-header during elaboration. A transition can be this short when the reader
-already has the example in mind.
 
 Give a Lean technique as much space as its role in that argument warrants.
 Explain a quotation pattern where the reader first needs to recover parts

@@ -39,11 +39,13 @@ next token also looks like an identifier. In these categories `&"and"`
 and `&"exists"` match the words without reserving new Lean identifiers.
 That lets an existing signature still use a label such as `and`.
 
-To read `A() ∧ B() ∧ C()`, we choose the grouping
-`A() ∧ (B() ∧ C())`. Lean's numbers after the category names express
-how tightly a piece must bind. The conjunction rule has precedence 35.
-Its left input requires 36, so another unparenthesized conjunction
-cannot occupy that position. Its right input accepts 35.
+The operator spelling tells us which constructor to use. When several
+operators appear together, the parser must also decide which operands
+belong to each one. For a chain of conjunctions we choose to group from
+the right, so `A() ∧ B() ∧ C()` means `A() ∧ (B() ∧ C())`. Lean's
+precedence levels encode that choice. The conjunction rule has level
+35. Its left operand requires at least 36, while its right accepts
+35, so only the right can itself be an unparenthesized conjunction.
 
 After a binder's comma, `q1Formula:0` accepts a whole formula. In the
 employment example the binder reaches both atoms. Writing

@@ -11,18 +11,18 @@ Evaluation asks whether the formula holds for particular values of its
 free variables and a particular set of facts. For an existential we
 must find a value that makes its body hold.
 
-Try this with the staffing formula. Give `person` the value `"alice"`
-and try `"lab"` for `org`. The
-employment atom becomes `Works("alice", "lab")` and the location atom
-becomes `Located("lab", "nz")`. With these two facts, the formula holds
-for Alice. Ben works at the clinic. Trying `"clinic"` supplies the
-employment fact for Ben, but that choice also requires a location fact
-for the clinic. Trying `"lab"` would give the required location and
-fail the employment test.
+A successful existential test can stop as soon as it finds a witness.
+To return false, the evaluator needs to know when it has exhausted the
+possibilities. Q1 takes its candidates from the *active domain*, the
+object names occurring in the recorded facts.
 
-To turn this hand calculation into a finite search, Q1 takes the
-values to try from the *active domain*, the objects that
-occur in the recorded tuples. A literal still denotes its own value.
+For the staffing example those names are `"alice"`, `"lab"`, `"ben"`,
+`"clinic"`, and `"nz"`. With `person` set to `"ben"`, just one choice
+for `org` passes the employment test, namely `"clinic"`. That choice
+fails the location test. We have accounted for every candidate, so
+the existential is false for Ben.
+
+A literal still denotes its own value.
 If a document mentions an object only in a formula, that mention
 supplies no new candidate for a variable. Zero-argument facts can hold
 even with an empty active domain. A binder over that domain has no
