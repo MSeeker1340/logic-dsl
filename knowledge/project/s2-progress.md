@@ -1,0 +1,162 @@
+---
+type: Module Plan
+title: "Conjunctive Queries"
+description: "Records the second chapter's reading order, query contract, and verification plan."
+tags: ["q1", "conjunctive-queries", "tutorial"]
+timestamp: 2026-11-26T02:21:15Z
+---
+
+# Conjunctive queries
+
+S1 ends by finding Alice in the results of `#query Works`. The next
+chapter lets an author ask the language to do the selection. It continues
+with the people and organizations from S1 and the
+[named view in the surface specification](./surface-language-specification.md#facts-and-conjunctive-queries).
+The [theory of conjunctive queries](../theory/conjunctive-queries.md)
+gives the satisfaction clauses, the argument for monotonicity, and the
+condition for moving an existential binder.
+
+## The chapter's final program
+
+```lean
+dsl {
+  def Works(person, org);
+  def Located(org, country);
+  Works("alice", "lab");
+  Works("ben", "clinic");
+  Located("lab", "nz");
+  def StaffInNewZealand(person) :=
+    ∃ org, Works(person, org) ∧ Located(org, "nz");
+  #query StaffInNewZealand; -- [{person: "alice"}]
+  #check ∃ person, Works(person, "lab"); -- true
+  Works("bob", "lab");
+  #query StaffInNewZealand; -- [{person: "alice"}, {person: "bob"}]
+}
+```
+
+Alice's employment and location facts agree on `"lab"`. Ben works at the
+clinic, which has no recorded New Zealand location. Bob qualifies once his
+employment fact is visible. The view reports their names in the `person`
+field and keeps the matching organization local to its formula.
+
+## Approved book structure
+
+As in S1, each section is the prose and executable examples from one Lean
+file. The chapter lives in `LogicDsl/Logics/Relational/Q1/` and follows
+S1's sequence of representation, grammar, elaboration, meaning, and
+document execution. A sixth section uses the completed evaluator to
+prove a law about formulas.
+
+### 1. From ground atoms to formulas — `AbstractSyntax.lean`
+
+Open with the question S1 left to the reader. How can we ask who works at
+the lab without supplying a person? Build a term with two cases, constant
+and variable, then use terms as ordered atom arguments. Ask how to require
+that someone's workplace is also in New Zealand. Introduce conjunction to
+combine the two atoms and existential binding to hide the workplace from
+the result. Build the formula tree for the running example by hand. The
+constructor applications give the reader a reason to look for a written form.
+
+### 2. Writing terms and formulas — `Grammar.lean`
+
+Give terms, atom applications, conjunction, grouping, and existential
+binding their syntax rules. Start from the tree in section 1 and predict
+how the parser groups `∃ org, Works(person, org) ∧ Located(org, "nz")`.
+Compare it with a parenthesized variant where the binder reaches only the
+first atom. Use both operator spellings in executable parser examples.
+The parser reveals the tree's shape. How can we tell whether an occurrence
+of `org` in that tree has a binder?
+
+### 3. Reading formulas in context — `Elaboration.lean`
+
+Carry S1's relation lookup and arity check into formula atoms. Carry a
+second context of variable names as the elaborator descends through
+the tree. A view header supplies its output names to this context.
+Entering an existential adds names for its body, and a closed check starts
+with an empty variable context. Elaborate the running formula with
+`person` in scope, then show where the shorter binder scope from section
+2 leaves `org` unbound. Demonstrate an arity error separately. An
+elaborated formula can now be checked against a particular set of facts.
+
+### 4. Finding witnesses and answers — `Evaluation.lean`
+
+Try Alice and Ben by hand using the same facts as the final program.
+Build an assignment from variables to values and take candidate values
+from the constants in the visible facts. For an atom, substitute the
+values and use S1's membership test. For a conjunction, pass the same
+assignment to both sides. For an existential, try extending the
+assignment with each candidate. Use that evaluator to keep the output
+tuples that satisfy the body. Give Alice two qualifying workplaces in
+an executable example and predict one output row. Prove by induction
+on formulas that adding facts preserves truth under a fixed assignment,
+including the empty assignment used by a closed check. The proof reuses
+the old witness in the existential case. The runner still needs to
+decide which fact set to pass to the evaluator.
+
+### 5. Querying a view as facts change — `Document.lean`
+
+Extend S1's document loop with view definitions, formula checks, and
+named view requests. Store the output header and elaborated body at the
+definition. Evaluate that body with the facts visible at each request.
+Run the complete program above and account for the two answer sets and
+the closed check. Return to the parentheses from section 2 and ask when
+moving them changes what a formula says.
+
+### 6. When can a binder move? — `Laws.lean`
+
+Compare `(∃ org, Works(person, org)) ∧ Located("lab", "nz")` with
+`∃ org, Works(person, org) ∧ Located("lab", "nz")`. The location test
+has the same truth value for every choice of `org`. Prove the general
+law in Lean. Moving the binder across the conjunction preserves truth
+in every instance and under every assignment when its variable has no
+free occurrence in the other conjunct. First prove that evaluating a
+formula depends only on the values of its free variables. Then use that
+result to carry the same witness in both directions of the equivalence.
+
+Show why the condition matters by replacing the location test with
+`Located(org, "nz")`. With Alice at the lab, the clinic in New Zealand,
+and the outer `org` set to the clinic, the formula with the smaller
+scope holds. After moving the binder, the two atoms require the same
+workplace, and the formula fails. Run both evaluations on those facts.
+The law is one step toward putting conjunctive queries into a form with
+the existential binders up front, which connects to later rule bodies.
+Close with the S3 question of whether a variable in both the person
+position of `Works` and the country position of `Located` should pass
+formation checks.
+
+## Query contract
+
+- Q1 keeps F0 declarations, ground assertions, and relation queries.
+  In a formula atom, quoted strings are constants and identifiers are
+  variables. The atom applies a previously declared base relation to
+  one term per signature position. Only ground atoms can be asserted.
+- Views and base relations share the namespace for `#query`. A view's
+  body is resolved at its definition using the base relations declared
+  there. Each request evaluates the view over the facts visible at
+  that request.
+- Give `∧` and `and` the same right-associative grammar. A binder
+  written `∃` or `exists` takes one or more names and scopes over the
+  formula after the comma. Multiple names abbreviate nested binders in
+  written order, with the first name outermost. Parentheses can delimit
+  a shorter scope. An inner binding takes precedence for occurrences of
+  the same name.
+- A view body uses its header names and locally bound names. Require
+  distinct header names, each occurring free in the body. An empty
+  header gives a Boolean query with zero output positions. A check
+  evaluates a formula with no free variables.
+- The active domain contains the constants that occur in the facts
+  visible at the request. Variables range over that domain and literal
+  terms denote themselves. A literal in a formula leaves the domain
+  unchanged. An existential formula is false over an empty active
+  domain. Report each satisfying output tuple once, in lexicographic
+  order and with labels in header order. Each document starts with
+  empty declarations and facts.
+
+## Verification
+
+Run the chapter examples and compare their answers with the hand calculations.
+Check both operator spellings, nested scopes, repeated variables, output order,
+empty results, zero-output views, independent blocks, and diagnostics for
+scope, arity, and conflicting declarations. Check the assumptions of the
+monotonicity and scope theorems, run the repository hook, and preview all six
+sections in the generated book.

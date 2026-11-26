@@ -2,6 +2,12 @@
 
 ## 2026-11-25
 
+- Extended the [account of conjunctive queries](./conjunctive-queries.md#when-can-an-existential-binder-move)
+  with a scope law and a counterexample involving a captured variable.
+
+- Added the [account of conjunctive queries](./conjunctive-queries.md) with
+  examples of shared variables, projected answers, and truth under fact insertion.
+
 - Made explicit how the asserted atoms determine the interpretation of each
   relation name in [finite relational instances](./finite-relational-instances.md).
 

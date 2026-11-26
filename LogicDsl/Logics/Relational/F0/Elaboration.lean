@@ -1,3 +1,4 @@
+import LogicDsl.Utilities.Names
 import LogicDsl.Logics.Relational.F0.AbstractSyntax
 import LogicDsl.Logics.Relational.F0.Grammar
 
@@ -17,11 +18,16 @@ namespace LogicDsl.F0
 
 open Lean
 
-/-- Read an F0 name from a parsed Lean identifier. Lean can attach scope marks
-to a name to distinguish it from other Lean names. Our F0 context looks up the
-author's spelling, so we remove those marks before converting the name to text. -/
-private def identifierName (identifier : Ident) : String :=
-  identifier.getId.eraseMacroScopes.toString
+/-!
+`Utilities.identifierName` reads the author's spelling from a Lean
+identifier, discarding the scope marks that Lean uses for its own names.
+`Utilities.distinctNames` reads labels in the order they were written and
+reports a duplicate at its second occurrence. These are shared utilities.
+For this chapter, you can skip their definitions and follow the names and
+labels they return.
+-/
+
+open LogicDsl.Utilities (identifierName distinctNames)
 
 /-- Read a declaration and extend the context. The backtick in the input type
 names the grammar category. Here `TSyntax` carries a tree tagged as an `f0Decl`.
@@ -37,13 +43,9 @@ def elabDeclaration (context : Context) (source : TSyntax `f0Decl) : CoreM Conte
     let name := identifierName relation
     -- Each label names one position. Keep the names in order and point to
     -- the second occurrence if two positions would receive the same label.
-    let mut positionLabels := #[]
-    for label in labels.getElems do
-      let position := identifierName label
-      if positionLabels.contains position then
-        throwErrorAt label "duplicate position label '{position}' in relation '{name}'"
-      positionLabels := positionLabels.push position
-    let signature : Signature := { name := name, labels := positionLabels.toList }
+    let positionLabels ← distinctNames labels.getElems fun position =>
+      m!"duplicate position label '{position}' in relation '{name}'"
+    let signature : Signature := { name := name, labels := positionLabels }
     match context.declare signature with
     | .ok extended => return extended
     -- Attach a duplicate-name error to the identifier the author can change.
@@ -78,6 +80,11 @@ def lookupRelation (context : Context) (relation : Ident) : CoreM Signature := d
     | throwErrorAt relation "unknown relation '{name}'"
   return signature
 
+/-- Check the argument count of an application of the given signature. -/
+def checkArity (signature : Signature) (source : Syntax) (argumentCount : Nat) : CoreM Unit := do
+  unless argumentCount == signature.labels.length do
+    throwErrorAt source "relation '{signature.name}' expects {signature.labels.length} arguments, got {argumentCount}"
+
 /-!
 In `Works("alice", "lab")` the arguments are string literals. Each one
 contributes a constant to the atom, in the order it was written. The same
@@ -92,11 +99,8 @@ def elabAtom (context : Context) (source : TSyntax `f0Atom) : CoreM GroundAtom :
     -- getString decodes each quoted literal. Constant.mk wraps that string as an F0 name.
     let constants := arguments.getElems.toList.map fun argument =>
       Constant.mk argument.getString
-    let atom : GroundAtom := { relation := signature.name, arguments := constants }
-    -- A count mismatch concerns the whole application. Use its source span for the diagnostic.
-    unless atom.fitsSignature signature do
-      throwErrorAt source "relation '{signature.name}' expects {signature.labels.length} arguments, got {constants.length}"
-    return atom
+    checkArity signature source constants.length
+    return { relation := signature.name, arguments := constants }
   | _ => throwErrorAt source "expected a ground atom"
 
 /-!

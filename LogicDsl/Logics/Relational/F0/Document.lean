@@ -1,3 +1,4 @@
+import LogicDsl.Utilities.Answers
 import LogicDsl.Logics.Relational.F0.Elaboration
 import LogicDsl.Logics.Relational.F0.Facts
 import Lean.Elab.Command
@@ -45,6 +46,12 @@ names in its own context. For example, `def Works(person, org)` introduces
 are the answers its requests report. That gives `elabDocument` its result type
 `CoreM Unit`. Lean provides source locations and diagnostics through `CoreM`.
 `Unit` suffices because the caller needs no F0 value back.
+
+When a query runs, we pass the signature's labels and the tuples'
+constant names to `Utilities.formatAssignments`. It puts the labels
+in signature order, quotes the values as in a fact, and sorts the
+rows for display. You can skip the formatter's definition and follow
+the query by looking at the tuples it receives.
 -/
 
 private def elabDocument (items : Array (TSyntax `f0Item)) : CoreM Unit := do
@@ -64,13 +71,7 @@ private def elabDocument (items : Array (TSyntax `f0Item)) : CoreM Unit := do
       let signature ← lookupRelation context relation
       let tuples := facts.tuples signature.name
       let names := tuples.map fun tuple => tuple.map Constant.name
-      -- Keep the declaration's field order and quote constants as in a fact.
-      -- Sorting the tuples gives the set a repeatable order for display.
-      let assignments := names.mergeSort.map fun tuple =>
-        let fields := (signature.labels.zip tuple).map fun (label, value) =>
-          label ++ ": " ++ reprStr value
-        "{" ++ String.intercalate ", " fields ++ "}"
-      logInfoAt item ("[" ++ String.intercalate ", " assignments ++ "]")
+      logInfoAt item (Utilities.formatAssignments signature.labels names)
     | _ => throwErrorAt item "unrecognized F0 item"
 
 /-!

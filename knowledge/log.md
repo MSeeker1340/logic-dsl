@@ -1,6 +1,18 @@
 # Update Log
 
+## 2026-11-26
+
+- Consolidated the [Q1 contract](./project/s2-progress.md#query-contract)
+  in the chapter record. The [global surface spec](./project/surface-language-specification.md)
+  covers shared conventions across the lineage.
+
 ## 2026-11-25
+
+- Connected the [S2 proof section](./project/s2-progress.md#6-when-can-a-binder-move--lawslean)
+  to the [existential scope law](./theory/conjunctive-queries.md#when-can-an-existential-binder-move).
+
+- Connected the [S2 outline](./project/s2-progress.md) to the
+  [theory of conjunctive queries](./theory/conjunctive-queries.md).
 
 - Reviewed the bundle's scope boundaries and links. The project documents
   distinguish language contracts, chapter plans, and executable evidence.

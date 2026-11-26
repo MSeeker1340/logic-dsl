@@ -3,7 +3,7 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-25T13:31:35Z
+timestamp: 2026-11-26T02:16:20Z
 ---
 
 # Logic DSL Project
@@ -201,7 +201,7 @@ logic’s definitions without importing syntax extensions.
 | `LogicDsl/Logics/<Family>/<Language>/` | The fragment's AST, semantics, parser, elaborator, and any execution or example modules |
 | Sibling `<Language>.lean` | Public entry point for the fragment |
 | `LogicDsl/Core/` | Place for semantic interfaces once multiple implementations need them |
-| `LogicDsl/Frontend/` | Place for shared parsing and elaboration utilities once multiple implementations need them |
+| `LogicDsl/Utilities/` | Logic-independent helpers shared across implementations, including name reading and answer formatting |
 
 <a id="query-result-metadata"></a>
 
@@ -243,6 +243,11 @@ modules in chapter order. The [roadmap](./roadmap.md) tracks the chapters.
    comment starts a subsection beneath that module's section title. Use prose
    for transitions between modules so relative checkout paths do not become
    broken links in the rendered book.
+   When you introduce a shared utility, explain what it does for the caller
+   and tell readers they can skip its definition while following the chapter.
+   The unnumbered Utilities appendix includes the original helper modules
+   with the same `includeLiterate` command. A tagged reference in the book
+   introduction takes readers to the definitions.
 4. Run `lake exe generate-book` and preview the output over HTTP. Check that
    the section order, prose spacing, code, and expected results are readable
    in the rendered chapter.

@@ -1,6 +1,38 @@
 # Update Log
 
+## 2026-11-26
+
+- Moved Q1 formation and evaluation rules into the
+  [Q1 contract](./s2-progress.md#query-contract). The global surface
+  spec records shared conventions and cross-language examples. Moved
+  fragment-specific open questions to the
+  [roadmap](./roadmap.md#open-questions-for-later-chapters).
+
+- Renamed the shared modules and the appendix to Utilities. Introduced each
+  utility by its behavior and made its definition optional reading.
+  [Teaching module guidance](./overview.md#preparing-a-teaching-module)
+
+- Included the frontend utility modules in a linked appendix in the
+  [Verso book](../../Book.lean). Introduced answer formatting before its
+  first use in F0 and connected the Q1 call to that earlier explanation.
+  [Teaching module guidance](./overview.md#preparing-a-teaching-module)
+
 ## 2026-11-25
+
+- Specified [Q1 formation and evaluation](./s2-progress.md#query-contract)
+  and shared identifier reading, arity checking, and answer formatting
+  between the two implementations.
+
+- Added a [sixth S2 section](./s2-progress.md#6-when-can-a-binder-move--lawslean)
+  on moving an existential binder across a conjunction. The plan includes
+  a proof of the scope condition and a counterexample when it fails.
+
+- Expanded the [S2 outline](./s2-progress.md#approved-book-structure) into
+  five book sections with Lean file names, worked checkpoints, and the
+  complete program that the reader will build.
+
+- Proposed the [S2 reading order and query contract](./s2-progress.md) for
+  the chapter outline review.
 
 - Restored the S1 phase identifier in the roadmap table.
 

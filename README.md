@@ -36,7 +36,7 @@ Run `lake build` from the repository root. Save this example as `Example.lean`
 in the checkout, then open it in a Lean editor or run `lake env lean Example.lean`.
 
 ```lean
-import LogicDsl
+import LogicDsl.Logics.Relational.F0
 
 dsl {
   def Works(person, org);

@@ -1,19 +1,18 @@
 ---
 type: Language Design
 title: "Logic DSL Surface Language Specification"
-description: "Informally specifies the shared surface language, fragment-specific forms, and open grammar decisions across the lineage."
+description: "Specifies conventions shared across the language family and illustrates them with examples from individual fragments."
 tags: ["surface-syntax", "language-lineage", "examples"]
-timestamp: 2026-11-25T13:31:35Z
+timestamp: 2026-11-26T02:21:15Z
 ---
 
 # Surface language specification
 
-This informal specification defines how to write programs across the
+This specification records the conventions shared across the
 [DSL lineage](./overview.md#language-lineage). It covers document structure,
 declarations and binders, naming, logical notation, and requests. The
-[side-by-side examples](#surface-examples) show how each fragment uses these
-forms. The [open language choices](#open-language-choices)
-identify contracts that remain to be specified.
+[side-by-side examples](#surface-examples) show how individual fragments use
+these conventions. Each fragment's chapter owns its detailed language contract.
 
 ## Shared surface core
 
@@ -168,24 +167,10 @@ diagnostic about the form or names of the sentence.
 - **Definition completion:** decide whether a later item can complete a
   signature-only `def` with a body. If supported, specify signature compatibility
   and the context available before and after completion.
-- **Formula grouping and scope:** specify precedence, grouping, and shadowing.
-  Decide whether to admit implicitly conjunctive formula blocks. Output binders,
-  quantified variables, and vocabulary declarations have separate scopes.
-- **Query definitions and scope:** specify how formula views handle empty and
-  repeated output positions and what an M1 scope bounds. If an inline query
-  shorthand is added, choose its spelling and request-local scope.
-- **Closed-sentence checks:** choose the admitted sentences and reported
-  outcomes in each fragment offering `#check`.
-- **Sort declarations and annotations:** for Q1S, specify how sorts are declared,
-  how constants acquire sorts, and whether binders need annotations.
-- **Horn vocabulary:** specify how P1 distinguishes declared predicate
-  symbols from declared term constructors.
-- **Graph syntax and semantics:** specify the scope of blank-node declarations,
-  how G2 assigns schema meanings to property values, and the domain of V1
-  validation. The [Q2 example](#q2) binds graph-pattern
-  variables in a `def` header and uses projection notation for bag-valued
-  answers. The [V1 example](#v1) uses `#validate Name;`
-  to report assignments that make a named predicate false on the supplied graph.
+- **Formula blocks.** Decide whether to admit implicitly conjunctive blocks
+  as a shared form.
+- **Inline requests.** If an inline query shorthand is adopted, choose its
+  spelling and request-local scope.
 - **Document contexts:** decide whether later fragments can name and reuse
   contexts across documents.
 - **Definition groups:** choose their scopes if a later increment needs
