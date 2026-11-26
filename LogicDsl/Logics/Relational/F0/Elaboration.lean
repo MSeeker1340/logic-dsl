@@ -10,8 +10,8 @@ We can build an F0 atom by hand, and our parser can read
 `Works("alice", "lab")`. How do we get the same `GroundAtom` from the
 syntax tree the parser gives us? We call this translation *elaboration*.
 For a declaration, we recover the relation name and ordered labels to build
-a `Signature`. For an atom, we turn the string literals into `Constant`
-values and use the declared signature to check the resulting `GroundAtom`.
+a `Signature`. For an atom, we read the object names from its string
+literals and use the declared signature to check the argument count.
 -/
 
 namespace LogicDsl.F0
@@ -96,11 +96,9 @@ def elabAtom (context : Context) (source : TSyntax `f0Atom) : CoreM GroundAtom :
   match source with
   | `(f0Atom| $relation:ident ($arguments:str,*)) =>
     let signature ← lookupRelation context relation
-    -- getString decodes each quoted literal. Constant.mk wraps that string as an F0 name.
-    let constants := arguments.getElems.toList.map fun argument =>
-      Constant.mk argument.getString
-    checkArity signature source constants.length
-    return { relation := signature.name, arguments := constants }
+    let names := arguments.getElems.toList.map TSyntax.getString
+    checkArity signature source names.length
+    return { relation := signature.name, arguments := names }
   | _ => throwErrorAt source "expected a ground atom"
 
 /-!
@@ -132,7 +130,7 @@ private def tryIncompleteAtom (context : Context) : CoreM String := do
   let context ← employmentContext
   let source ← `(f0Atom| Works("alice", "lab"))
   elabAtom context source
--- Expected output: { relation := "Works", arguments := [{ name := "alice" }, { name := "lab" }] }
+-- Expect { relation := "Works", arguments := ["alice", "lab"] }.
 
 end Examples
 

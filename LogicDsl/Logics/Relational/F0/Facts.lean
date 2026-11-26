@@ -32,8 +32,8 @@ equality distinguishes the atoms in that bucket.
 namespace LogicDsl.F0
 
 -- Lean can compute a hash from a structure's fields. For a ground atom those
--- fields are the relation name and the ordered arguments, including each constant's name.
-deriving instance Hashable for Constant, GroundAtom
+-- fields are the relation name and the ordered object names.
+deriving instance Hashable for GroundAtom
 
 /-- A ground atom holds here exactly when the set contains it. -/
 abbrev FactSet := Std.HashSet GroundAtom
@@ -69,7 +69,7 @@ entire relation, we can use just its name. Keep the atoms with that name
 and take their argument lists.
 -/
 
-def FactSet.tuples (facts : FactSet) (relation : String) : List (List Constant) :=
+def FactSet.tuples (facts : FactSet) (relation : String) : List (List String) :=
   let matchingAtoms := facts.toList.filter fun atom => atom.relation == relation
   matchingAtoms.map GroundAtom.arguments
 
@@ -86,12 +86,11 @@ tuples may be enumerated in either order.
 namespace Examples
 
 #eval
-  let benWorks : GroundAtom := ⟨worksSignature.name, [⟨"ben"⟩, ⟨"clinic"⟩]⟩
-  let zoeVisits : GroundAtom := ⟨"Visits", [⟨"zoe"⟩, ⟨"lab"⟩]⟩
+  let benWorks : GroundAtom := ⟨worksSignature.name, ["ben", "clinic"]⟩
+  let zoeVisits : GroundAtom := ⟨"Visits", ["zoe", "lab"]⟩
   let facts : FactSet := (withEmployment.insert benWorks).insert zoeVisits
   facts.tuples worksSignature.name
--- Expected tuples (in either order):
--- [[{ name := "ben" }, { name := "clinic" }], [{ name := "alice" }, { name := "lab" }]]
+-- Expect [["ben", "clinic"], ["alice", "lab"]] in either row order.
 
 end Examples
 

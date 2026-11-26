@@ -67,18 +67,10 @@ structure Signature where
 
 /-!
 To say which objects occupy those positions, we need a way to refer to an
-individual object. An object name used this way is called a *constant*.
-To refer to an object by name, we can store the spelling in a string.
-Giving constants a Lean type of their own lets us say exactly what may
-occupy an argument position.
--/
+individual object. An object name used in an argument position is
+called a *constant*. In F0 the name itself identifies the object, so
+we store it directly as a string in that position.
 
-/-- An F0 name for an individual object. -/
-structure Constant where
-  name : String
-  deriving DecidableEq, Repr
-
-/-!
 Applying a relation name to constants gives us a statement about one
 particular tuple. We call it an *atom* because it makes a single claim,
 and *ground* because every argument names a specific object. Its tree is
@@ -90,7 +82,7 @@ We can build this expression whether we intend to assert it or ask if it holds.
 /-- A relation applied to an ordered list of object names. -/
 structure GroundAtom where
   relation : String
-  arguments : List Constant
+  arguments : List String
   deriving DecidableEq, Repr
 
 /-!
@@ -120,13 +112,13 @@ def worksSignature : Signature where
 
 def employment : GroundAtom where
   relation := worksSignature.name
-  arguments := [⟨"alice"⟩, ⟨"lab"⟩]
+  arguments := ["alice", "lab"]
 
 #eval worksSignature
 -- Expected output: { name := "Works", labels := ["person", "org"] }
 
 #eval employment
--- Expected output: { relation := "Works", arguments := [{ name := "alice" }, { name := "lab" }] }
+-- Expect { relation := "Works", arguments := ["alice", "lab"] }.
 
 /-!
 The declaration calls for two arguments. Our atom supplies both. Suppose
@@ -138,7 +130,7 @@ us that the employment claim is missing an argument.
 example : employment.fitsSignature worksSignature = true := rfl
 
 example :
-    let missingEmployer : GroundAtom := { employment with arguments := [⟨"alice"⟩] }
+    let missingEmployer : GroundAtom := { employment with arguments := ["alice"] }
     missingEmployer.fitsSignature worksSignature = false := rfl
 
 end Examples
@@ -198,7 +190,7 @@ constant at that position. What does the first pair tell us about Alice?
 -/
 
 #eval worksSignature.labels.zip employment.arguments
--- Expected output: [("person", { name := "alice" }), ("org", { name := "lab" })]
+-- Expect [("person", "alice"), ("org", "lab")].
 
 /-!
 Exchanging the arguments puts the lab in the worker's position and Alice
@@ -208,7 +200,7 @@ in order, using the equality decisions derived above.
 -/
 
 def reversedEmployment : GroundAtom :=
-  { employment with arguments := [⟨"lab"⟩, ⟨"alice"⟩] }
+  { employment with arguments := ["lab", "alice"] }
 
 example : employment ≠ reversedEmployment := by
   decide
@@ -229,9 +221,9 @@ end Examples
 
 /-!
 We can now write an F0 atom entirely in Lean. Even this short claim asks
-the reader to look through a record, a list, and two constant constructors
-to see who works where. How could we give authors a more readable way to
-write the same tree? Continue with a written form for facts.
+the reader to look through a record and a list to see who works where.
+How could we write the same atom as a relation applied directly to its
+arguments? Continue with a written form for facts.
 -/
 
 end LogicDsl.F0

@@ -2,6 +2,9 @@
 
 ## 2026-11-26
 
+- Stored object names directly in [F0 ground atoms](./s1-progress.md).
+  Fact storage and query reporting use the resulting tuples of names.
+
 - Moved Q1 formation and evaluation rules into the
   [Q1 contract](./s2-progress.md#query-contract). The global surface
   spec records shared conventions and cross-language examples. Moved

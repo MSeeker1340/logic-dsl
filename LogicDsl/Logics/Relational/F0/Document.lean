@@ -70,8 +70,7 @@ private def elabDocument (items : Array (TSyntax `f0Item)) : CoreM Unit := do
     | `(f0Item| #query $relation:ident) =>
       let signature ← lookupRelation context relation
       let tuples := facts.tuples signature.name
-      let names := tuples.map fun tuple => tuple.map Constant.name
-      logInfoAt item (Utilities.formatAssignments signature.labels names)
+      logInfoAt item (Utilities.formatAssignments signature.labels tuples)
     | _ => throwErrorAt item "unrecognized F0 item"
 
 /-!

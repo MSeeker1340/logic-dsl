@@ -3,7 +3,7 @@ type: Module Plan
 title: "A Language for Recording Facts"
 description: "Records the first chapter's reading order and verified example."
 tags: ["f0", "relational-facts", "tutorial"]
-timestamp: 2026-11-25T13:41:58Z
+timestamp: 2026-11-26T03:05:11Z
 ---
 
 # A language for recording facts
@@ -33,9 +33,9 @@ document as a Lean command and reports its requests through Lean's message log.
    tree (AST) as a representation of a particular construct. Consider inferring
    arity from the first fact. Motivate explicit signatures by asking how to
    catch an omitted argument on first use and label the positions for a reader.
-   Explain constants naming objects and ground atoms
-   applying relations to constants. Implement their representations in ordinary
-   Lean. Construct the `Works` signature and Alice's employment atom.
+   Explain constants as object names used in argument positions. Represent
+   a ground atom in Lean by its relation name and its ordered list of object
+   names. Construct the `Works` signature and Alice's employment atom.
    Check the atom against the signature and try omitting its second argument.
    Build the declaration context to find the signature by name. Pair its labels
    with constants in order, then exchange the arguments and examine the result.
