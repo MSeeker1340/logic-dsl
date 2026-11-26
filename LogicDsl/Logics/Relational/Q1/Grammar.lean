@@ -41,11 +41,21 @@ syntax "(" q1Formula ")" : q1Formula
 
 /-!
 We used `∧` for conjunction on paper, so we use it in the grammar as
-well. We want `A() ∧ B() ∧ C()` to group as `A() ∧ (B() ∧ C())`.
-Lean's precedence levels encode that choice. The conjunction rule
-has precedence `35`. Its left operand requires at least `36`, while
-its right accepts `35`, so only the right can itself be an
-unparenthesized conjunction.
+well. Without parentheses, `A() ∧ B() ∧ C()` could group as either
+`(A() ∧ B()) ∧ C()` or `A() ∧ (B() ∧ C())`. We want a single default
+grouping, with the second conjunction inside the first one's right operand.
+
+Lean gives each syntax rule a precedence. The `35` in `syntax:35`
+is the precedence of a conjunction as a whole. A number after an
+operand's category is a minimum precedence for that operand. Our rule
+uses `q1Formula:36` on the left and `q1Formula:35` on the right.
+
+In the left grouping, the outer conjunction would need `A() ∧ B()`
+as its left operand. That inner conjunction has precedence `35`, which
+falls short of `36`. The right grouping puts `B() ∧ C()` in the right
+operand, where `35` suffices. That leaves `A() ∧ (B() ∧ C())` as the
+grouping of the unparenthesized chain.
+[Precedence in *Metaprogramming in Lean 4*](https://leanprover-community.github.io/lean4-metaprogramming-book/main/05_syntax.html#declaration-helpers)
 -/
 
 syntax:35 q1Formula:36 " ∧ " q1Formula:35 : q1Formula
