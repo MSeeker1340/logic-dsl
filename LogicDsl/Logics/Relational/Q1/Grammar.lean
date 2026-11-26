@@ -124,9 +124,10 @@ private def readsAsFormula (text : String) : Lean.CoreM Bool := do
 end Examples
 
 /-!
-The second formula parses even though the `org` in `Located` is outside
-the quantifier. Does that occurrence have a binding in the surrounding
-context? We need that context when translating the parsed formula.
+We now have a grammar for formulas. The staffing condition is meant
+to define a relation whose parameter is `person`. To make that
+definition work, we still need to connect its formula to the relation
+declarations and to the parameter in its header.
 -/
 
 end LogicDsl.Q1

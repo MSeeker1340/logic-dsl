@@ -6,13 +6,18 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-A parsed formula records where each name occurs. To use it as a query,
-we must establish what introduces each name. Chapter 1 checked that an
-atom names a declared relation and has the right number of arguments.
-A formula also has variables. For instance, in the staffing formula the
-definition header introduces `person` and the existential introduces `org`.
-Even though the signature of `Works` labels its first position `person`,
-that label alone supplies no binding for a variable in a formula.
+A formula can describe a condition on a free variable. In the staffing
+definition, the header supplies `person` as a parameter, and the
+existential binds `org` within its body. When we use a formula in
+`#check`, there is no header supplying parameters, so every variable
+occurrence needs a binder in the formula. These two uses give the
+elaborator different sets of names in scope at the root.
+
+Each atom also needs a declared relation with the right number of
+arguments, as in Chapter 1. This is a separate lookup. The label
+`person` on the first position of `Works` describes the relation's
+signature. The staffing definition's header is what binds the free
+variable `person` in its formula.
 
 A term elaborator therefore needs the names currently in scope.
 It can turn a string literal into a constant directly. An identifier
