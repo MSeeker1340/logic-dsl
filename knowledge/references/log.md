@@ -1,5 +1,11 @@
 # Update Log
 
+## 2026-11-26
+
+- Updated the [tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
+  to introduce each construct through the need it serves, then use an example
+  to show how it meets that need.
+
 ## 2026-11-25
 
 - Put teaching prerequisites and the import convention in the

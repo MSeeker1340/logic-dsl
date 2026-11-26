@@ -3,7 +3,7 @@ type: Reading Guide
 title: "Writing a Lean Tutorial That Builds a Language"
 description: "Uses worked passages from two official Lean books to guide the progression of ideas, proofs, and examples in the teaching library."
 tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-25T13:41:58Z
+timestamp: 2026-11-26T07:02:06Z
 ---
 
 # Writing a Lean Tutorial That Builds a Language
@@ -60,14 +60,26 @@ the claim. The reader has a reason to look for an ordered list of arguments in t
 predict where each argument of a written fact will go. Finish F0 by showing
 what checking one fully supplied atom establishes.
 
-Open Q1 at that boundary. With F0 we can check a given person's employment
-at a given organization. What would it take to ask *which* people work there?
-One position must now be able to stand for a value we want to find.
-That need motivates a variable in the Q1 AST. Once its role is clear, show
-how to write it in the surface language. When two conditions use the same
-variable, trace one candidate through both so the reader sees why its value
-must agree. Each extension answers a question the preceding language made
-possible to ask.
+When a section introduces a construct, name it and explain what need it
+serves before asking the reader to follow a particular example. In Q1 a
+formula expresses a condition on the facts. Chapter 1 can check whether
+a ground atom has been asserted. We now want to express conditions that
+require several atoms to hold for the same choice of a value. That is a
+reason to introduce formulas regardless of which relations a reader cares
+about.
+
+Then put the idea to work. In the staffing formula, try a workplace in
+the employment atom and carry that very value into the location atom.
+This illustrates what conjunction and binding contribute to the condition.
+Once the reader can explain the whole formula, take it apart to see what
+its Lean representation must preserve.
+
+Apply the same reasoning between sections and between code blocks.
+For instance, once a grammar fixes the scope of a binder, the reader can
+see which occurrences it encloses. A variable outside that scope still
+needs a source for its value. That gives a reason to consult the view
+header during elaboration. A transition can be this short when the reader
+already has the example in mind.
 
 Give a Lean technique as much space as its role in that argument warrants.
 Explain a quotation pattern where the reader first needs to recover parts
