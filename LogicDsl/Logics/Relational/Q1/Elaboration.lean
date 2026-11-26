@@ -10,7 +10,7 @@ A parsed formula records where each name occurs. To use it as a query,
 we must establish what introduces each name. Chapter 1 checked that an
 atom names a declared relation and has the right number of arguments.
 A formula also has variables. For instance, in the staffing formula the
-view header introduces `person` and the existential introduces `org`.
+definition header introduces `person` and the existential introduces `org`.
 Even though the signature of `Works` labels its first position `person`,
 that label alone supplies no binding for a variable in a formula.
 

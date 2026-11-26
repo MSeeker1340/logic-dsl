@@ -2,6 +2,9 @@
 
 ## 2026-11-26
 
+- Updated the [query notation comparison](./query-notation.md) to call the Q1
+  construct a relation definition.
+
 - Reserved database terminology for a dedicated engineering comparison once
   a language family covers most of SQL's query expressiveness. [Tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
 

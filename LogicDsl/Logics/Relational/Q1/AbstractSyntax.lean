@@ -148,41 +148,55 @@ def staffBody : Formula := .exists "org" staffConditions
 end Examples
 
 /-!
-A formula tells us which assignments satisfy a condition. To report
-the values in each satisfying assignment, we need to specify the
-order of the free variables. A named *view* pairs a header giving that
-order with the formula. In `StaffInNewZealand(person)`, the header
-lists just `person`. On our three facts, the only answer assigns
-`"alice"` to `person`.
+To test the staffing condition for Alice, substitute `"alice"` for
+each free occurrence of `person`. The result is the closed formula
+`∃ org, (Works("alice", org) ∧ Located(org, "nz"))`. Replacing a free
+variable with a particular constant is called *instantiation*.
+
+To try a value for a quantifier, instantiate its body. Take the body
+`Works("alice", org) ∧ (∃ org, Located(org, "nz"))` from the shadowing
+example. Substituting `"clinic"` for `org` in that body changes the
+argument of `Works`. The inner `∃ org` still binds the argument of
+`Located`, so we stop the substitution at that quantifier. At a
+quantifier for any other name, continue into its body.
+
+A constant introduces no variable that a quantifier could bind. If we
+substituted the variable `org` for `person` in the staffing condition,
+the enclosing `∃ org` would bind the inserted `org`. This is called
+*variable capture*. Here we only substitute constants.
 -/
 
-/-- The output variables in header order and the condition on their values. -/
-structure View where
-  outputs : List String
-  body : Formula
-  deriving Repr
+/-- Replace occurrences of the given variable in a term with a constant. -/
+def Term.substituteConstant (name value : String) : Term → Term
+  | .constant original => .constant original
+  | .variable original => if original = name then .constant value else .variable original
+
+/-- Replace free occurrences of the given variable with a constant. -/
+def Formula.substituteConstant (name value : String) : Formula → Formula
+  | .atom a =>
+    .atom { a with arguments := a.arguments.map (Term.substituteConstant name value) }
+  | .conj left right =>
+    .conj (left.substituteConstant name value) (right.substituteConstant name value)
+  | .exists binder body =>
+    .exists binder (if binder = name then body else body.substituteConstant name value)
+
+namespace Examples
+
+#eval staffBody.substituteConstant "person" "alice"
+-- LogicDsl.Q1.Formula.exists
+--   "org"
+--   (LogicDsl.Q1.Formula.conj
+--     (LogicDsl.Q1.Formula.atom
+--       { relation := "Works", arguments := [LogicDsl.Q1.Term.constant "alice", LogicDsl.Q1.Term.variable "org"] })
+--     (LogicDsl.Q1.Formula.atom
+--       { relation := "Located", arguments := [LogicDsl.Q1.Term.variable "org", LogicDsl.Q1.Term.constant "nz"] }))
+
+end Examples
 
 /-!
-The Lean value for the staffing view pairs the header `["person"]`
-with the body we just built.
--/
-
-#eval ({ outputs := ["person"], body := Examples.staffBody } : View)
--- { outputs := ["person"],
---   body := LogicDsl.Q1.Formula.exists
---             "org"
---             (LogicDsl.Q1.Formula.conj
---               (LogicDsl.Q1.Formula.atom
---                 { relation := "Works",
---                   arguments := [LogicDsl.Q1.Term.variable "person", LogicDsl.Q1.Term.variable "org"] })
---               (LogicDsl.Q1.Formula.atom
---                 { relation := "Located",
---                   arguments := [LogicDsl.Q1.Term.variable "org", LogicDsl.Q1.Term.constant "nz"] })) }
-
-/-!
-We built the body by putting the conjunction inside the binder. Next
-we give the formula a grammar so that Lean can recover that tree when
-a document author writes `∃ org, Works(person, org) ∧ Located(org, "nz")`.
+We have been writing formulas on paper and building them by hand in
+Lean. Next we give the written notation a grammar so Lean can recover
+the same tree from `∃ org, Works(person, org) ∧ Located(org, "nz")`.
 -/
 
 end LogicDsl.Q1

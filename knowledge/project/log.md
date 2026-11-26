@@ -2,6 +2,12 @@
 
 ## 2026-11-26
 
+- Followed free occurrences with constant substitution in [Q1 abstract syntax](../../LogicDsl/Logics/Relational/Q1/AbstractSyntax.lean)
+  and proved its agreement with assignment extension in [Q1 evaluation](../../LogicDsl/Logics/Relational/Q1/Evaluation.lean).
+
+- Reused F0 signatures for Q1 relation definitions and stored formula bodies
+  by signature name. [Q1 query contract](./s2-progress.md#query-contract)
+
 - Added Verso HTML generation to the [pre-commit hook](../../.githooks/pre-commit)
   and updated the [tutorial workflow](./overview.md#html-tutorial).
 

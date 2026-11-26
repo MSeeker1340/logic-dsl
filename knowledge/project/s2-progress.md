@@ -3,7 +3,7 @@ type: Module Plan
 title: "Conjunctive Queries"
 description: "Records the second chapter's reading order, query contract, and verified examples and proofs."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-26T07:02:06Z
+timestamp: 2026-11-26T08:48:20Z
 ---
 
 # Conjunctive queries
@@ -11,7 +11,7 @@ timestamp: 2026-11-26T07:02:06Z
 S1 checks whether a ground atom has been asserted. S2 introduces
 formulas for conditions that combine several atoms and bind a variable
 across them. The running example is the
-[named view in the surface specification](./surface-language-specification.md#facts-and-conjunctive-queries).
+[relation definition in the surface specification](./surface-language-specification.md#facts-and-conjunctive-queries).
 The [Q1 library entry point](../../LogicDsl/Logics/Relational/Q1.lean)
 lists the six executable teaching modules in book order.
 The [theory of conjunctive queries](../theory/conjunctive-queries.md)
@@ -38,7 +38,7 @@ dsl {
 
 Alice's employment and location facts agree on `"lab"`. Ben works at the
 clinic, which has no recorded New Zealand location. Bob qualifies once his
-employment fact is visible. The view reports their names in the `person`
+employment fact is visible. The query reports their names in the `person`
 field and keeps the matching organization local to its formula.
 
 The [executable document](../../LogicDsl/Logics/Relational/Q1/Document.lean)
@@ -59,8 +59,10 @@ variables. The staffing query illustrates both requirements through its
 two atoms and their shared workplace. Use the same query to illustrate
 how terms mix fixed and assigned arguments and how the formula tree
 captures the shared witness.
-Inspect the free names before and after binding, then use the remaining
-name in the view header. The next section gives these trees a grammar.
+Inspect the free names before and after binding. Substitute a constant
+for a free variable to instantiate the staffing condition, and use a
+shadowed name to show where substitution stops. The next section gives
+these trees a grammar.
 
 ### 2. Writing terms and formulas — `Grammar.lean`
 
@@ -76,7 +78,7 @@ of `org` in that tree has a binder?
 
 Carry S1's relation lookup and arity check into formula atoms. Carry a
 second context of variable names as the elaborator descends through
-the tree. A view header supplies its output names to this context.
+the tree. A definition's header supplies its output names to this context.
 Entering an existential adds names for its body, and a closed check starts
 with an empty variable context. Elaborate the running formula with
 `person` in scope, then show where the shorter binder scope from section
@@ -91,19 +93,20 @@ from the constants in the visible facts. For an atom, substitute the
 object names directly into an F0 ground atom and use S1's membership
 test. For a conjunction, pass the same assignment to both sides.
 For an existential, try extending the
-assignment with each candidate. Use that evaluator to keep the output
+assignment with each candidate. Prove that extending the assignment
+agrees with substituting the candidate into the body. Use that evaluator to keep the output
 tuples that satisfy the body. Give Alice two qualifying workplaces in
-an executable example and predict one output row. Prove by induction
+an executable example and predict one answer. Prove by induction
 on formulas that adding facts preserves truth under a fixed assignment,
 including the empty assignment used by a closed check. The proof reuses
 the old witness in the existential case. The runner still needs to
 decide which fact set to pass to the evaluator.
 
-### 5. Querying a view as facts change — `Document.lean`
+### 5. Querying a defined relation as facts change — `Document.lean`
 
-Extend S1's document loop with view definitions, formula checks, and
-named view requests. Store the output header and elaborated body at the
-definition. Evaluate that body with the facts visible at each request.
+Extend S1's document loop with relation definitions and formula checks.
+Register every signature and store each elaborated formula body under its
+signature name. Evaluate that body with the facts visible at each request.
 Run the complete program above and account for the two answer sets and
 the closed check. Return to the parentheses from section 2 and ask when
 moving them changes what a formula says.
@@ -136,9 +139,10 @@ formation checks.
   In a formula atom, quoted strings are constants and identifiers are
   variables. The atom applies a previously declared base relation to
   one term per signature position. Only ground atoms can be asserted.
-- Views and base relations share the namespace for `#query`. A view's
-  body is resolved at its definition using the base relations declared
-  there. Each request evaluates the view over the facts visible at
+- All relation signatures share one namespace. The context stores each
+  optional formula body under its signature name. A body's atoms resolve
+  against the base relations declared at that point. Each request evaluates
+  the body over the facts visible at
   that request.
 - Give `∧` and `and` the same right-associative grammar. A binder
   written `∃` or `exists` takes one or more names and scopes over the
@@ -146,7 +150,7 @@ formation checks.
   written order, with the first name outermost. Parentheses can delimit
   a shorter scope. An inner binding takes precedence for occurrences of
   the same name.
-- A view body uses its header names and locally bound names. Require
+- A definition's body uses its header names and locally bound names. Require
   distinct header names, each occurring free in the body. An empty
   header gives a Boolean query with zero output positions. A check
   evaluates a formula with no free variables.
@@ -162,7 +166,7 @@ formation checks.
 
 The chapter examples agree with the hand calculations. Focused document
 checks exercised the two spellings, grouping, nested scopes, repeated
-variables, output order, empty results, zero-output views, independent
+variables, output order, empty results, zero-output definitions, independent
 blocks, and diagnostics for scope, arity, and conflicting declarations.
 
 The [evaluation module](../../LogicDsl/Logics/Relational/Q1/Evaluation.lean)

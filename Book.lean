@@ -38,7 +38,7 @@ For the implementation of the shared helpers, see the
 
 {includeLiterate "." LogicDsl.Logics.Relational.Q1.Evaluation "Finding witnesses and answers" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.Q1.Document "Querying a view as facts change" (level := 2)}
+{includeLiterate "." LogicDsl.Logics.Relational.Q1.Document "Querying a defined relation as facts change" (level := 2)}
 
 {includeLiterate "." LogicDsl.Logics.Relational.Q1.Laws "When can a binder move?" (level := 2)}
 

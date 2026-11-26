@@ -3,7 +3,7 @@ type: Language Design
 title: "Logic DSL Surface Language Specification"
 description: "Specifies conventions shared across the language family and illustrates them with examples from individual fragments."
 tags: ["surface-syntax", "language-lineage", "examples"]
-timestamp: 2026-11-26T02:21:15Z
+timestamp: 2026-11-26T08:41:30Z
 ---
 
 # Surface language specification
@@ -55,7 +55,7 @@ in `snake_case` names.
 |---|---|---|
 | Atomic names, graph property values, blank-node handles, and term constructors | `snake_case` | `alice`, `"works_at"`, `workplace`, `cons` |
 | Bound variables and argument labels | `snake_case` | `person`, `source_node` |
-| Predicates, views, concepts, roles, and types | `UpperCamelCase` | `Works`, `StaffInNewZealand`, `Organization` |
+| Predicates, concepts, roles, and types | `UpperCamelCase` | `Works`, `StaffInNewZealand`, `Organization` |
 
 ## Logical notation
 
@@ -97,11 +97,11 @@ reports the assignments that satisfy it. For a declared relation, the signature
 labels name the output positions and each asserted tuple supplies their
 values. For a formula query, the output names identify the free variables
 whose bindings the author asks to see.
-Q1 adds views such as
+Q1 adds relation definitions such as
 `def StaffInNewZealand(p) := ∃ o, Works(p, o) ∧ Located(o, "nz");`.
-In a formula view, the `def` header binds the ordered output variables and
-the formula's own quantifiers bind hidden variables. The example evaluates
-the view using the facts visible at each request.
+The signature binds the ordered output variables, and the formula's own
+quantifiers bind local variables. The definition's body is evaluated using
+the facts visible at each request.
 
 M1 uses `#query model for 3;` to request one model satisfying the declarations
 and constraints in the current context. The `model` argument selects model
@@ -135,7 +135,7 @@ For example, given `def Works(person, org);` and two employment facts,
 
 Each mapping has distinct keys. Relation signatures require distinct position
 labels within each declaration. A formula query reports only the bindings named
-in its output header. For the view above, Alice's answer is `{p: "alice"}`.
+in its output header. For the defined relation above, Alice's answer is `{p: "alice"}`.
 The existential witness for `o` stays local to the formula.
 
 An empty result is `[]`. One solution with no output bindings is `[{}]`.
@@ -187,9 +187,9 @@ corresponding fragment of a real language.
 
 ## Facts and conjunctive queries
 
-Declare and populate two relations and define a view of people working at a
-New Zealand organization. Query the same view twice. The second query evaluates
-it with Bob's new fact in scope. `DISTINCT` gives the SQL view set-valued
+Declare and populate two relations and define the relation of people working at a
+New Zealand organization. Query the defined relation twice. The second query
+evaluates it with Bob's new fact in scope. `DISTINCT` gives the SQL view set-valued
 answers. [PostgreSQL views](https://www.postgresql.org/docs/18/sql-createview.html)
 
 | Logic DSL | SQL |
@@ -211,7 +211,7 @@ answers. [PostgreSQL views](https://www.postgresql.org/docs/18/sql-createview.ht
 ## Q1S
 
 With the sorts declared, the signatures can spell out which values occupy each
-position. The Q1 view above can use the same body and output header. The
+position. The Q1 definition above can use the same body and output header. The
 annotation syntax is schematic. With these signatures, `Works(x, o) ∧ Located(o, x)`
 would require `x` to have both `Person` and `Country` sorts. [Soufflé types](https://souffle-lang.github.io/types)
 

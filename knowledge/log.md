@@ -2,6 +2,10 @@
 
 ## 2026-11-26
 
+- Aligned the [Q1 chapter](./project/s2-progress.md) and
+  [query notation comparison](./references/query-notation.md) with the
+  shared signature and relation-body representation.
+
 - Applied the [tutorial writing guide](./references/writing-lean-tutorials.md#writing-an-increment-in-this-project)
   to the explanations connecting syntax, evaluation, and the scope law in
   [Chapter 2](./project/s2-progress.md).

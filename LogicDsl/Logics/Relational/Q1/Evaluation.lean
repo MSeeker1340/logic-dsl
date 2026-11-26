@@ -93,17 +93,61 @@ def Formula.eval (facts : FactSet) (domain : List String) : Formula → Assignme
   | .exists name body, assignment =>
     domain.any fun value => body.eval facts domain (assignment.bind name value)
 
+/-!
+Section 2.1 instantiated a formula by putting a constant wherever a
+variable occurs free. We can get the same result by carrying the value
+in an assignment until an atom needs it. At a quantifier with the same name, its
+witness takes precedence. At a quantifier with a different name, the
+two bindings affect different lookups.
+-/
+
+/-- Substituting a constant has the same effect as assigning its value. -/
+theorem Formula.eval_substituteConstant (formula : Formula) (name value : String)
+    (facts : FactSet) (domain : List String) (assignment : Assignment) :
+    (formula.substituteConstant name value).eval facts domain assignment =
+      formula.eval facts domain (assignment.bind name value) := by
+  induction formula generalizing assignment with
+  | «exists» binder body ih =>
+    simp only [Formula.substituteConstant, Formula.eval]
+    apply List.any_congr rfl
+    intro witness
+    by_cases same : binder = name
+    · simp only [same, ite_true]
+      congr 1
+      funext candidate
+      by_cases bound : candidate = name <;> simp [Assignment.bind, bound]
+    · rw [ite_eq_right same, ih]
+      congr 1
+      funext candidate
+      by_cases bound : candidate = name
+      · simp [Assignment.bind, bound, Ne.symm same]
+      · simp [Assignment.bind, bound]
+  | atom a =>
+    simp only [Formula.substituteConstant, Formula.eval, List.mapM_map]
+    congr 2
+    funext term
+    cases term with
+    | constant => rfl
+    | «variable» original =>
+      by_cases bound : original = name <;>
+        simp [Term.substituteConstant, Term.value, Assignment.bind, bound]
+  | conj left right leftIH rightIH =>
+    simp only [Formula.substituteConstant, Formula.eval, leftIH, rightIH]
+
 /-- Check a closed formula over the active domain of the recorded facts. -/
 def Formula.holds (formula : Formula) (facts : FactSet) : Bool :=
   formula.eval facts (activeDomain facts) Assignment.empty
 
 /-!
-A view also needs to choose values for the names in its output header.
+A relation definition supplies a formula as its body. To find the
+answers, use the labels from the relation's signature as the ordered
+names of the free variables and evaluate the body for their possible
+values.
 For each choice of the first value, choose the remaining values with
 that binding in scope. When there are no more names to fill, evaluate
 the body. A successful test contributes the empty suffix, which lets
 the caller prepend the values it chose. A failed test contributes no
-answer. This also explains why a view with an empty header can have one
+answer. This also explains why a definition with an empty header can have one
 answer.
 
 Every complete output tuple is tried once because the domain has
@@ -112,22 +156,23 @@ Two witnesses for an existential can both justify the same answer.
 -/
 
 /-- The satisfying output tuples in header order, before sorting for display. -/
-def View.answers (view : View) (facts : FactSet) : List (List String) :=
+def Formula.answers (body : Formula) (outputs : List String) (facts : FactSet) :
+    List (List String) :=
   let domain := activeDomain facts
   let rec collect (outputs : List String) (assignment : Assignment) : List (List String) :=
     match outputs with
-    | [] => if view.body.eval facts domain assignment then [[]] else []
+    | [] => if body.eval facts domain assignment then [[]] else []
     | name :: remaining =>
       domain.flatMap fun value =>
         (collect remaining (assignment.bind name value)).map (value :: ·)
-  collect view.outputs Assignment.empty
+  collect outputs Assignment.empty
 
 namespace Examples
 
 /-!
 Suppose Alice now works at both the lab and the clinic, and both places
 are recorded in New Zealand. Under each witness the conjunction is
-true. Predict how many answers the view reports when its only output is `person`.
+true. Predict how many answers the definition gives when its only output is `person`.
 -/
 
 #eval
@@ -136,8 +181,7 @@ true. Predict how many answers the view reports when its only output is `person`
   let facts := facts.insert ⟨"Works", ["alice", "clinic"]⟩
   let facts := facts.insert ⟨"Located", ["lab", "nz"]⟩
   let facts := facts.insert ⟨"Located", ["clinic", "nz"]⟩
-  let view : View := ⟨["person"], staffBody⟩
-  view.answers facts
+  staffBody.answers ["person"] facts
 -- [["alice"]]
 
 end Examples
@@ -204,8 +248,8 @@ theorem Formula.holds_mono (formula : Formula) {before after : FactSet}
 
 /-!
 A successful check stays true as the document acquires facts. An
-insertion can also supply a witness that was missing earlier. A view
-defined once may therefore acquire answers later. Which facts should
+insertion can also supply a witness that was missing earlier. A relation
+may therefore acquire answers after its definition. Which facts should
 the document runner pass to the evaluator at each request?
 -/
 

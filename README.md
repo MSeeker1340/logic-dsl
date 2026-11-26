@@ -14,7 +14,7 @@ Lean programming and tactics and introduces metaprogramming along the way.
 
 The first chapter starts with relations and ground facts and builds a
 working language for recording and checking them. The second adds variables,
-conjunction, and existential binding so a named view can find values that
+conjunction, and existential binding so a defined relation can find values that
 make a formula hold. Both chapters pair the explanations with Lean code
 you can run.
 [A language for recording facts](LogicDsl/Logics/Relational/F0.lean)
@@ -57,9 +57,9 @@ the second check returns `true`. The query lists the recorded tuples with
 their argument labels. [Why a ground fact holds](knowledge/theory/finite-relational-instances.md)
 
 Import `LogicDsl.Logics.Relational.Q1` or `LogicDsl` to use formula checks
-and named views. The second chapter runs the same view before and after a
+and relation definitions. The second chapter runs the same defined relation before and after a
 new employment fact, then proves when moving an existential binder preserves
-truth. [The view program](LogicDsl/Logics/Relational/Q1/Document.lean)
+truth. [The Q1 program](LogicDsl/Logics/Relational/Q1/Document.lean)
 · [The scope proof](LogicDsl/Logics/Relational/Q1/Laws.lean)
 
 ## Planned chapters

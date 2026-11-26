@@ -3,7 +3,7 @@ type: Research Reference
 title: "Query Notation in Textbooks and Implemented Languages"
 description: "Compares textbook and implemented query forms, separating projection, conjunction, binding, and result semantics."
 tags: ["queries", "syntax", "pedagogy", "relational-calculus", "datalog"]
-timestamp: 2026-11-25T13:31:35Z
+timestamp: 2026-11-26T08:41:30Z
 ---
 
 # Scope and reading method
@@ -269,7 +269,7 @@ These choices are partly independent. An explicit existential binder can coexist
 with either explicit connective symbols or implicit block conjunction. The Q1
 design uses ordered output variables and explicit witness binders.
 
-The shared Q1 design defines a formula view with `def` and evaluates it with
+The shared Q1 design gives a relation a formula body with `def` and evaluates it with
 `#query Name;`. Soufflé's `.output` directive illustrates supplying a relation
 name with its projection already specified. A SQL view illustrates keeping the
 formula and output columns in a reusable definition. The DSL request uses the

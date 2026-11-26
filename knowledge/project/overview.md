@@ -3,7 +3,7 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-26T07:45:42Z
+timestamp: 2026-11-26T08:41:30Z
 ---
 
 # Logic DSL Project
@@ -214,7 +214,7 @@ logic’s definitions without importing syntax extensions.
 
 One piece of source information crosses the boundary between elaboration and
 reporting. For a named query, the elaborator retains the ordered argument
-labels of the relation or view. An evaluator can compute tuples by position,
+labels of the relation. An evaluator can compute tuples by position,
 and the reporter uses those labels to identify the role of each value.
 [Query answer notation](./surface-language-specification.md#query-answer-notation)
 
