@@ -6,26 +6,17 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-A formula can describe a condition on a free variable. In the staffing
-definition, the header supplies `person` as a parameter, and the
-existential binds `org` within its body. When we use a formula in
-`#check`, there is no header supplying parameters, so every variable
-occurrence needs a binder in the formula. These two uses give the
-elaborator different sets of names in scope at the root.
+Where will a variable get its value when we evaluate the formula?
+Q1 has two sources. In the staffing definition, `def` introduces
+`person` as a parameter of the new relation, and the enclosing `∃`
+binds `org` to a candidate witness. The formula itself has `person` free.
+A `#check` has no parameters, so each variable occurrence there needs
+an enclosing quantifier.
 
-Each atom also needs a declared relation with the right number of
-arguments, as in Chapter 1. This is a separate lookup. The label
-`person` on the first position of `Works` describes the relation's
-signature. The staffing definition's header is what binds the free
-variable `person` in its formula.
-
-A term elaborator therefore needs the names currently in scope.
-It can turn a string literal into a constant directly. An identifier
-becomes a variable if its name is in scope. Otherwise, the identifier
-itself gives us the location for the diagnostic.
-
-The shared utility `identifierName` gives us the written name for a
-variable or binder, just as it did for names in F0.
+When `elabTerm` reaches an identifier, its scope contains the definition's
+parameters, if any, and the names bound by enclosing quantifiers. A name
+outside that scope would have no source for its value, so elaboration
+reports an error there. A string literal supplies its value directly.
 -/
 
 namespace LogicDsl.Q1
