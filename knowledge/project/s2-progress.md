@@ -3,7 +3,7 @@ type: Module Plan
 title: "Conjunctive Queries"
 description: "Records the second chapter's reading order, query contract, and verified examples and proofs."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-26T08:59:14Z
+timestamp: 2026-11-26T09:27:22Z
 ---
 
 # Conjunctive queries
@@ -70,9 +70,9 @@ Give terms, atom applications, conjunction, grouping, and existential
 binding their syntax rules. Start from the tree in section 1 and predict
 how the parser groups `∃ org, Works(person, org) ∧ Located(org, "nz")`.
 Compare it with a parenthesized variant where the binder reaches only the
-first atom. Use both operator spellings in executable parser examples.
-The parser reveals the tree's shape. How can we tell whether an occurrence
-of `org` in that tree has a binder?
+first atom. Check that both formulas parse, and show how a missing comma
+or operand breaks the syntax. How can we tell whether an occurrence of
+`org` in a parsed formula has a binder?
 
 ### 3. Reading formulas in context — `Elaboration.lean`
 

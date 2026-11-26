@@ -52,6 +52,8 @@ the added names, while the other branches keep the scope they inherited.
 Writing `∃ org country, ...` abbreviates nested binders, with `org`
 on the outside. A right fold wraps the last name around the body
 first. Parentheses determine the parsed tree and can then be discarded.
+The quantifier rule uses `ident+` for one or more names. In a quotation
+pattern, `$binders:ident*` captures that sequence.
 
 Lean sees each quotation capture as a typed syntax wrapper and cannot
 infer from these patterns that the recursive calls descend into smaller

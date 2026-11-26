@@ -73,46 +73,39 @@ Lean's `ident+` allows that sequence and requires at least one name.
 syntax "∃ " ident+ ", " q1Formula:0 : q1Formula
 
 /-!
-We can check the grouping before giving either operator a meaning.
-The staffing formula should have a binder at its
-root and a conjunction for its body. Closing the parentheses after
-the employment atom should put the conjunction at the root instead.
-As in Chapter 1, a quotation constructs the parsed tree and a quotation
-pattern inspects its shape. The pattern for a binder below captures
-its whole body. The inner pattern asks whether that body is a conjunction.
-When a rule uses `ident+` for one or more names, the matching splice
-`$names:ident*` captures the sequence Lean found.
+Which strings does the grammar accept as formulas? As in Chapter 1,
+we can ask `runParserCategory` to parse the entire input, this time
+in the `q1Formula` category. Both versions of the staffing formula
+should parse, including the one with a shorter binder scope. Removing
+the comma after the bound name breaks the quantifier rule, and a final
+`∧` leaves the conjunction without a right operand.
 -/
-
-open Lean
 
 namespace Examples
 
-private def binderOverConjunction (source : TSyntax `q1Formula) : Bool :=
-  match source with
-  | `(q1Formula| ∃ $_:ident*, $body:q1Formula) =>
-    match body with
-    | `(q1Formula| $_:q1Formula ∧ $_:q1Formula) => true
-    | _ => false
-  | _ => false
+private def readsAsFormula (text : String) : Lean.CoreM Bool := do
+  let environment ← Lean.getEnv
+  let result := Lean.Parser.runParserCategory environment `q1Formula text
+  return result.isOk
 
-#eval show CoreM Bool from do
-  let source ← `(q1Formula| ∃ org, Works(person, org) ∧ Located(org, "nz"))
-  return binderOverConjunction source
+#eval readsAsFormula r#"∃ org, Works(person, org) ∧ Located(org, "nz")"#
 -- true
 
-#eval show CoreM Bool from do
-  let source ← `(q1Formula| (∃ org, Works(person, org)) ∧ Located(org, "nz"))
-  return binderOverConjunction source
+#eval readsAsFormula r#"(∃ org, Works(person, org)) ∧ Located(org, "nz")"#
+-- true
+
+#eval readsAsFormula "∃ org Works(person, org)"
+-- false
+
+#eval readsAsFormula "Works(person, org) ∧"
 -- false
 
 end Examples
 
 /-!
-The last example is a valid syntax tree. In its right atom the occurrence
-of `org` lies outside the binder, so its meaning depends on what names
-the author has supplied around the formula. We need to check that context
-when translating the tree.
+The second formula parses even though the `org` in `Located` is outside
+the quantifier. Does that occurrence have a binding in the surrounding
+context? We need that context when translating the parsed formula.
 -/
 
 end LogicDsl.Q1

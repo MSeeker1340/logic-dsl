@@ -2,6 +2,9 @@
 
 ## 2026-11-26
 
+- Aligned the [Q1 grammar examples](./s2-progress.md#2-writing-terms-and-formulas--grammarlean)
+  with F0 by checking which strings the grammar accepts.
+
 - Simplified Q1's grammar to use `∧` and `∃` directly and updated the
   [logical notation convention](./surface-language-specification.md#logical-notation).
 
