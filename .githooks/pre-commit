@@ -18,3 +18,4 @@ fi
 
 okflint validate --manifest knowledge/okf-base.yaml knowledge/
 lake build
+lake exe generate-book

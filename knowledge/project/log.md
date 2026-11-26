@@ -2,6 +2,9 @@
 
 ## 2026-11-26
 
+- Added Verso HTML generation to the [pre-commit hook](../../.githooks/pre-commit)
+  and updated the [tutorial workflow](./overview.md#html-tutorial).
+
 - Checked the [chapter transitions](./s2-progress.md) against the tutorial guide.
   Revised the introductions to terms, free occurrences, grouping, and the
   active domain. Tightened the document prediction and scope counterexample.

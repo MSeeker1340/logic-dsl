@@ -3,7 +3,7 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-26T03:58:24Z
+timestamp: 2026-11-26T07:45:42Z
 ---
 
 # Logic DSL Project
@@ -223,9 +223,9 @@ and the reporter uses those labels to identify the role of each value.
 The project pins `leanprover/lean4:v4.35.0` and uses Verso 4.35.0 in its
 root Lake workspace. A proposed DSL library or solver is assessed against a concrete
 fragment's needs, toolchain compatibility, maintenance cost, and any results
-that must be trusted. The repository hook `bash .githooks/pre-commit`
-validates the knowledge bundle and builds the Lean project. CI runs the same
-hook. [Development guidance](../../AGENTS.md)
+that must be trusted. The repository's pre-commit hook validates the knowledge
+bundle, builds the Lean project, and regenerates the Verso HTML book. CI runs
+the same hook. [Development guidance](../../AGENTS.md)
 
 ### HTML tutorial
 
@@ -255,9 +255,6 @@ modules in chapter order. The [roadmap](./roadmap.md) tracks the chapters.
    The unnumbered Utilities appendix includes the original helper modules
    with the same `includeLiterate` command. A tagged reference in the book
    introduction takes readers to the definitions.
-4. Run `lake exe generate-book` and preview the output over HTTP. Check that
-   the section order, prose spacing, code, and expected results are readable
-   in the rendered chapter.
 
-[Build and preview instructions](../../README.md#read-the-book-in-a-browser) ·
+[Browser preview](../../README.md#read-the-book-in-a-browser) ·
 [Renderer comparison](../references/lean.md#literate-tutorial-renderers)

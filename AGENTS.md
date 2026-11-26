@@ -36,6 +36,7 @@
 
 - Run focused Lean checks during implementation and `lake build` for module
   layout or dependency changes. Run OKF validation after bundle changes.
-- Run `bash .githooks/pre-commit` before handing off a completed round.
+- The [pre-commit hook](.githooks/pre-commit) validates the bundle, builds the
+  Lean project, and regenerates the Verso book on commit.
 - Keep commits focused. Commit bodies may link to scoped logs and include an
   `Assisted-by:` trailer.
