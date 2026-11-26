@@ -51,9 +51,7 @@ existential, pass the added names to the recursive call on the body.
 The unchanged scope is still available to other branches of the tree.
 Writing `∃ org country, ...` abbreviates nested binders, with `org`
 on the outside. A right fold wraps the last name around the body
-first. The two operator categories let the same patterns read both
-spellings. Parentheses determine the parsed tree and can then be
-discarded.
+first. Parentheses determine the parsed tree and can then be discarded.
 
 Lean sees each quotation capture as a typed syntax wrapper and cannot
 infer from these patterns that the recursive calls descend into smaller
@@ -74,9 +72,9 @@ partial def elabFormula (relations : F0.Context) (scope : List String)
     return .atom ⟨signature.name, terms⟩
   | `(q1Formula| ($body:q1Formula)) =>
     elabFormula relations scope body
-  | `(q1Formula| $left:q1Formula $_:q1And $right:q1Formula) =>
+  | `(q1Formula| $left:q1Formula ∧ $right:q1Formula) =>
     return .conj (← elabFormula relations scope left) (← elabFormula relations scope right)
-  | `(q1Formula| $_:q1Exists $binders:ident*, $body:q1Formula) =>
+  | `(q1Formula| ∃ $binders:ident*, $body:q1Formula) =>
     let names := binders.toList.map identifierName
     let formula ← elabFormula relations (names ++ scope) body
     return names.foldr Formula.exists formula

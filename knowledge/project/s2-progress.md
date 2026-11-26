@@ -3,7 +3,7 @@ type: Module Plan
 title: "Conjunctive Queries"
 description: "Records the second chapter's reading order, query contract, and verified examples and proofs."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-26T08:48:20Z
+timestamp: 2026-11-26T08:59:14Z
 ---
 
 # Conjunctive queries
@@ -144,8 +144,8 @@ formation checks.
   against the base relations declared at that point. Each request evaluates
   the body over the facts visible at
   that request.
-- Give `∧` and `and` the same right-associative grammar. A binder
-  written `∃` or `exists` takes one or more names and scopes over the
+- Conjunction `∧` groups to the right. A binder written `∃` takes one or
+  more names and scopes over the
   formula after the comma. Multiple names abbreviate nested binders in
   written order, with the first name outermost. Parentheses can delimit
   a shorter scope. An inner binding takes precedence for occurrences of
@@ -165,7 +165,7 @@ formation checks.
 ## Verification
 
 The chapter examples agree with the hand calculations. Focused document
-checks exercised the two spellings, grouping, nested scopes, repeated
+checks exercised grouping, nested scopes, repeated
 variables, output order, empty results, zero-output definitions, independent
 blocks, and diagnostics for scope, arity, and conflicting declarations.
 

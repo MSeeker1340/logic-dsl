@@ -30,13 +30,7 @@ syntax "(" q1Formula ")" : q1Formula
 
 /-!
 Choose `∧` for conjunction and `∃` for existential binding so the
-written formulas follow the notation we used on paper. For typing
-without those symbols, also accept `and` and `exists`. Give each
-operator one syntax category with a rule for each spelling. The
-`(behavior := both)` setting lets Lean try keyword rules even when the
-next token also looks like an identifier. In these categories `&"and"`
-and `&"exists"` match the words without reserving new Lean identifiers.
-That lets an existing signature still use a label such as `and`.
+written formulas follow the notation we used on paper.
 
 The operator spelling tells us which constructor to use. When several
 operators appear together, the parser must also decide which operands
@@ -53,20 +47,12 @@ shorter scope, group the binder and its body explicitly, as in
 `(∃ org, Works(person, org)) ∧ Located(org, "nz")`.
 -/
 
-declare_syntax_cat q1And (behavior := both)
-syntax " ∧ " : q1And
-syntax &"and" : q1And
-
-declare_syntax_cat q1Exists (behavior := both)
-syntax "∃ " : q1Exists
-syntax &"exists" : q1Exists
-
-syntax:35 q1Formula:36 q1And q1Formula:35 : q1Formula
-syntax q1Exists ident+ ", " q1Formula:0 : q1Formula
+syntax:35 q1Formula:36 " ∧ " q1Formula:35 : q1Formula
+syntax "∃ " ident+ ", " q1Formula:0 : q1Formula
 
 /-!
 We can check the grouping before giving either operator a meaning.
-With either spelling, the staffing formula should have a binder at its
+The staffing formula should have a binder at its
 root and a conjunction for its body. Closing the parentheses after
 the employment atom should put the conjunction at the root instead.
 As in Chapter 1, a quotation constructs the parsed tree and a quotation
@@ -82,19 +68,14 @@ namespace Examples
 
 private def binderOverConjunction (source : TSyntax `q1Formula) : Bool :=
   match source with
-  | `(q1Formula| $_:q1Exists $_:ident*, $body:q1Formula) =>
+  | `(q1Formula| ∃ $_:ident*, $body:q1Formula) =>
     match body with
-    | `(q1Formula| $_:q1Formula $_:q1And $_:q1Formula) => true
+    | `(q1Formula| $_:q1Formula ∧ $_:q1Formula) => true
     | _ => false
   | _ => false
 
 #eval show CoreM Bool from do
   let source ← `(q1Formula| ∃ org, Works(person, org) ∧ Located(org, "nz"))
-  return binderOverConjunction source
--- true
-
-#eval show CoreM Bool from do
-  let source ← `(q1Formula| exists org, Works(person, org) and Located(org, "nz"))
   return binderOverConjunction source
 -- true
 

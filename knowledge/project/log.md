@@ -2,6 +2,9 @@
 
 ## 2026-11-26
 
+- Simplified Q1's grammar to use `∧` and `∃` directly and updated the
+  [logical notation convention](./surface-language-specification.md#logical-notation).
+
 - Followed free occurrences with constant substitution in [Q1 abstract syntax](../../LogicDsl/Logics/Relational/Q1/AbstractSyntax.lean)
   and proved its agreement with assignment extension in [Q1 evaluation](../../LogicDsl/Logics/Relational/Q1/Evaluation.lean).
 

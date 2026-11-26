@@ -3,7 +3,7 @@ type: Language Design
 title: "Logic DSL Surface Language Specification"
 description: "Specifies conventions shared across the language family and illustrates them with examples from individual fragments."
 tags: ["surface-syntax", "language-lineage", "examples"]
-timestamp: 2026-11-26T08:41:30Z
+timestamp: 2026-11-26T08:59:14Z
 ---
 
 # Surface language specification
@@ -59,18 +59,10 @@ in `snake_case` names.
 
 ## Logical notation
 
-Use Unicode in the maintained examples. Each admitted first-order connective
-or quantifier also has an English spelling. Both forms use the same
-precedence, binding scope, and semantic representation.
-
-| Unicode | English |
-|---|---|
-| `∧` | `and` |
-| `∨` | `or` |
-| `¬` | `not` |
-| `→` | `implies` |
-| `∃` | `exists` |
-| `∀` | `forall` |
+Use the standard logical symbols for connectives and quantifiers. Q1
+uses `∧` for conjunction and `∃` for existential binding. Where later
+languages admit disjunction, negation, implication, or universal
+binding, use `∨`, `¬`, `→`, and `∀`, respectively.
 
 ## Shared document and sequential context
 
