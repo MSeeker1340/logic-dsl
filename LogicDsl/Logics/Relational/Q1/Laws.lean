@@ -4,14 +4,10 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Rewriting a formula is justified when the new formula gives the same
-truth value on every input. Consider extending the scope of an
-existential from one side of a conjunction to both sides. The change
-makes its witness available to the other side. If that side has no free
-occurrence of the bound variable, its truth is independent of the
-choice of witness.
-
-For example, compare these two formulas.
+Moving a binder changes which parts of a formula can see its witness.
+When can that change leave the truth value alone? In the two formulas
+below, the binder for `org` first covers the employment atom and then
+both atoms.
 
 ```
 (∃ org, Works(person, org)) ∧ Located("lab", "nz")
@@ -32,12 +28,13 @@ open LogicDsl.F0 (FactSet)
 The free variables we computed in the first section give us the
 independence claim we need. If two assignments agree on every free
 variable of a formula, evaluating the formula under either one should
-give the same result. We can prove this by induction. An atom uses agreement to read its
-arguments. Each part of a conjunction inherits agreement on its own
-free variables. Inside an existential, give both assignments the
-same witness. The bound name then has the same value even if the
-outer assignments disagreed on it. Every other free name of the
-body was already free in the enclosing formula.
+give the same result. This follows by induction. An atom uses
+agreement to read its arguments. Each part of a conjunction inherits
+agreement on its own free variables. For an existential, we compare
+the two evaluations one witness at a time. Using the same witness on
+both sides makes the bound name agree even if the outer assignments
+disagreed. Every other free name of the body was already free in the
+enclosing formula.
 -/
 
 /-- Agreement on the free variables suffices for equal evaluation. -/
@@ -72,17 +69,16 @@ theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (domain :
       cases term <;> simp_all [Term.value, List.mapM_cons]
 
 /-!
-Now move a binder from the left conjunct to cover both sides. Assume
-its name has no free occurrence in the right conjunct. It might
-occur there under another binder, where the inner binding supplies
-the value. Under the assumption, extending the outer assignment
-with our witness leaves evaluation of the right conjunct unchanged.
+The agreement theorem tells us when the right conjunct can share
+the scope of the binder. If the bound name has no free occurrence
+there, the new binding leaves all values the right conjunct needs
+unchanged. The name can still occur there under another binder.
 
-In the forward direction, take a witness from the left conjunct and
-use it for the whole body. In the reverse direction, take a witness
-from the whole body and reuse it for the left conjunct. In either
-direction apply agreement to the right conjunct. If the domain is
-empty, neither existential can succeed, so both sides are false.
+A witness for the left conjunct then works for the combined body,
+and a witness for the combined body still works for the left
+conjunct. Agreement preserves the right conjunct in both directions.
+If the domain is empty, both formulas are false because neither
+existential has a witness.
 -/
 
 /-- An existential can extend across a conjunction when it binds
@@ -107,11 +103,11 @@ theorem Formula.eval_move_exists (left right : Formula) (name : String)
     exact ⟨⟨value, present, leftHolds⟩, rightHolds⟩
 
 /-!
-To see why the law needs its side condition, let the right conjunct
-use `org` freely. Fix the facts and the outer assignment, and change
-only the scope of the binder. Suppose Alice works at the lab, the
-clinic is the only recorded New Zealand workplace, and the outer
-assignment gives `org` the value `"clinic"`.
+What changes if `org` occurs free in the right conjunct? We can
+isolate the effect of scope by using the same facts and assignment
+for both formulas. Alice works at the lab, the clinic is the only
+recorded New Zealand workplace, and the outer assignment gives
+`org` the value `"clinic"`.
 
 With the narrow scope, `Works("alice", org)` can use the lab as its
 witness, while `Located(org, "nz")` uses the clinic from the outer
@@ -138,13 +134,12 @@ end Examples
 
 /-!
 The law gives us a step toward writing queries with their existential
-binders up front. Before moving a binder, inspect the free variables
-of the conjunct it would enclose. In the counterexample, moving the
-binder captures the free `org` in the location atom. That changes
-which workplace the atom tests.
+binders up front. Its free-variable condition guards against the
+capture we saw in the counterexample. Moving the binder captures
+the free `org` in the location atom and changes which workplace it tests.
 
-Q1 lets every variable take any object in the active domain. Consider
-`Works(value, org) ∧ Located(org, value)`. Using one variable here asks
+Q1 lets every variable take any object in the active domain. In
+`Works(value, org) ∧ Located(org, value)`, using one variable asks
 for a person and a country with the same value. Can a relation
 signature tell us that these positions require different kinds of
 objects? That question leads to many-sorted signatures.

@@ -7,15 +7,16 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-A relation definition puts a formula after its signature. The
-signature supplies the name and the order of its parameters. The
-formula says which values satisfy the definition. A request evaluates
-the formula against the facts visible at that point, so two requests
-for `StaffInNewZealand` can give different answers as facts are added.
+We can now find the people who satisfy the staffing formula. How can
+we ask the same question again after recording another fact? In
+Chapter 1, `#query` already let us ask about a relation by name, and
+its signature fixed the order of the reported values. We can give a
+formula the same role by letting it define a relation.
 
-The definition reuses the signature syntax from Chapter 1. A formula
-after `:=` gives the relation a body. The request still uses
-`#query` followed by the relation name.
+A signature already gives us the name and parameters. We give it a
+body by putting `:=` and the formula after the signature. Each
+request evaluates that body against the facts it can see, so two
+requests for `StaffInNewZealand` may give different answers.
 
 An assertion still records one fully supplied tuple. A check reads a
 formula and asks whether it holds. Both languages use the same block
@@ -45,11 +46,11 @@ occurrence in the body. For example, a body that immediately rebinds
 the reported `person`. We can detect that after elaborating the
 formula by inspecting its free occurrences.
 
-Reuse the F0 declaration elaborator to register every signature.
-Store a formula body under the same name when the declaration has
-one. In Q1 only relations declared without a body can occur in
-atoms. The absence of a body tells us which signatures to supply
-when elaborating atoms and formulas.
+Every relation needs the same signature checks, so the F0 declaration
+elaborator can register all of them. The formula bodies need separate
+storage keyed by the same names. If an atom keeps its Chapter 1 meaning,
+it tests a recorded fact. We therefore put only signatures without a
+formula body in scope for atoms and assertions.
 -/
 
 private def baseRelations (relations : F0.Context) (bodies : Std.HashMap String Formula) :
@@ -75,10 +76,11 @@ With a place to store each definition, we can now run the items in
 document order. Each block starts with an empty vocabulary and fact
 set. Each assertion extends the facts visible to subsequent requests. A check starts with
 no variable names in scope, so any variable it uses must have a binder
-within the formula. A named query reads the signature first. If the
-relation has a body, evaluate the formula. Otherwise, use its recorded
-tuples. Pass the signature labels and answers to `formatAssignments`,
-which pairs labels with values and sorts the results for display.
+within the formula. Either kind of relation supplies its output labels
+through the signature. Its answers come from the formula when there is
+a body, or from the recorded tuples when there is none. Both follow the
+same formatting path because `formatAssignments` only needs the labels
+and values.
 -/
 
 private def elabDocument (items : Array (TSyntax `q1Item)) : CoreM Unit := do
@@ -110,11 +112,11 @@ elab_rules : command
   | `(dsl { $[$items:q1Item;]* }) => liftCoreM (elabDocument items)
 
 /-!
-The program below queries the same defined relation twice. To predict the second
-answer from the first, inspect the one fact inserted between the
-requests. Which person gains a witness, and which earlier witness
-still works? At the intervening `#check`, all variables are bound.
-A single witness there suffices for a Boolean answer.
+The program asks about the same defined relation twice. The two requests
+see different facts because Bob's employment is asserted between them.
+Which person gains a witness, and which earlier witness still works?
+The intervening `#check` binds `person` as well, so it can answer yes
+as soon as it finds one person who works at the lab.
 -/
 
 dsl {

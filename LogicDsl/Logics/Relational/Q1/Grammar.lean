@@ -12,10 +12,11 @@ ends. In the staffing formula, how far does the binder for `org` reach?
 ∃ org, Works(person, org) ∧ Located(org, "nz")
 ```
 
-The parser needs to distinguish a variable from a constant. Keep F0's
-quoted strings for constants and use identifiers for variables. Reuse
-F0's argument-list pattern, allowing either kind of term at each
-position. Add parentheses to let us mark a smaller formula as a unit.
+F0 already uses quoted strings for constants. We can preserve that
+spelling and use identifiers for variables, giving the parser a way
+to distinguish the two. The argument list still has the shape we
+used in F0, with either kind of term at each position. We also need
+a way to make grouping explicit, so we admit parenthesized formulas.
 -/
 
 namespace LogicDsl.Q1
@@ -29,8 +30,9 @@ syntax ident "(" q1Term,* ")" : q1Formula
 syntax "(" q1Formula ")" : q1Formula
 
 /-!
-Choose `∧` for conjunction and `∃` for existential binding so the
-written formulas follow the notation we used on paper.
+We already wrote conjunction with `∧` and existential binding with
+`∃` on paper. Using those symbols in the grammar lets us write the
+same formula in a document.
 
 The operator spelling tells us which constructor to use. When several
 operators appear together, the parser must also decide which operands
@@ -40,10 +42,10 @@ precedence levels encode that choice. The conjunction rule has level
 35. Its left operand requires at least 36, while its right accepts
 35, so only the right can itself be an unparenthesized conjunction.
 
-Choose the whole formula after the comma as the binder's body, so
-the staffing example can bind both occurrences of `org` without
-extra parentheses. Use `q1Formula:0` to encode that choice. For a
-shorter scope, group the binder and its body explicitly, as in
+The staffing formula needs the binder to reach both occurrences
+of `org`. We make its body extend through the whole formula after
+the comma by giving it the lowest precedence, `q1Formula:0`.
+Parentheses let us end the scope sooner, as in
 `(∃ org, Works(person, org)) ∧ Located(org, "nz")`.
 -/
 

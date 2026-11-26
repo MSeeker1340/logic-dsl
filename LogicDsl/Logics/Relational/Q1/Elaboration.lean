@@ -14,13 +14,13 @@ definition header introduces `person` and the existential introduces `org`.
 Even though the signature of `Works` labels its first position `person`,
 that label alone supplies no binding for a variable in a formula.
 
-Pass the names currently in scope to the term elaborator. If an
-identifier has no binding there, report the error at that identifier.
-A string literal can become a constant immediately.
+A term elaborator therefore needs the names currently in scope.
+It can turn a string literal into a constant directly. An identifier
+becomes a variable if its name is in scope. Otherwise, the identifier
+itself gives us the location for the diagnostic.
 
 The shared utility `identifierName` gives us the written name for a
-variable or binder, as it did for names in F0. You can skip its definition
-and follow how the elaborator uses that name to check scope.
+variable or binder, just as it did for names in F0.
 -/
 
 namespace LogicDsl.Q1
@@ -46,9 +46,9 @@ by following the formula tree from its root to each atom. At an atom,
 `F0.checkArity` reports a mismatch in the argument count. We can read
 this case using those two contracts from F0.
 
-For a conjunction, both sides start with the same scope. For an
-existential, pass the added names to the recursive call on the body.
-The unchanged scope is still available to other branches of the tree.
+Both sides of a conjunction inherit the same scope. An existential
+extends that scope for its body. The recursive call for the body gets
+the added names, while the other branches keep the scope they inherited.
 Writing `∃ org country, ...` abbreviates nested binders, with `org`
 on the outside. A right fold wraps the last name around the body
 first. Parentheses determine the parsed tree and can then be discarded.
@@ -81,13 +81,13 @@ partial def elabFormula (relations : F0.Context) (scope : List String)
   | _ => throwErrorAt source "expected a conjunctive formula"
 
 /-!
-We can test the scope check with the two trees from the grammar.
-Supply just `person` in the header. With both atoms inside the binder,
-both occurrences of `org` are in scope. Now close the parentheses after
-the employment atom. The parser still succeeds, but the
-second occurrence of `org` now lacks a binding. Omitting the workplace
-argument of `Works` gives a different error because its signature
-requires two arguments.
+The two trees from the grammar let us isolate the scope check.
+If the header supplies only `person`, both occurrences of `org`
+need a quantifier. The first tree puts both atoms under that
+quantifier. In the second, the parentheses end its scope at the
+employment atom, leaving the `org` in the location atom unbound.
+A third tree leaves out the workplace argument altogether. Its
+error follows from the arity of `Works`.
 -/
 
 namespace Examples

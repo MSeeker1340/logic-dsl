@@ -3,7 +3,7 @@ type: Reading Guide
 title: "Writing a Lean Tutorial That Builds a Language"
 description: "Uses worked passages from two official Lean books to guide the progression of ideas, proofs, and examples in the teaching library."
 tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-26T08:56:38Z
+timestamp: 2026-11-26T09:06:35Z
 ---
 
 # Writing a Lean Tutorial That Builds a Language
@@ -78,9 +78,14 @@ Lean and basic tactics. Introduce metaprogramming as each language construct
 needs it. Before introducing a chapter's abstract syntax tree (AST), say
 what we want the language to express. Once the reader knows which parts a
 construct must retain, show its representation. When introducing surface
-syntax, make the design choice in the text and explain what it serves.
-Encode the choice in the grammar, then follow one written form back to the
-parts just introduced.
+syntax, let the reader work through the choice with the designer. What
+problem does the existing language leave open? What do we want a written
+example to mean, and what does that require from the grammar? A command
+such as “Add parentheses” prescribes a step. Explaining that two
+groupings give the binder different scopes gives us a reason to admit
+parenthesized formulas. The same approach applies to implementation and
+proofs. A recursive call or induction hypothesis enters the narrative
+when the structure of the problem calls for it.
 [Project overview](../project/overview.md#developing-a-fragment)
 
 For example, F0 records facts about named relations. A fact must identify the

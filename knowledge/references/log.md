@@ -2,6 +2,9 @@
 
 ## 2026-11-26
 
+- Clarified how to reason through design choices with readers in the
+  [tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project).
+
 - Made the [tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
   explicit about making and motivating syntax choices before encoding them.
 

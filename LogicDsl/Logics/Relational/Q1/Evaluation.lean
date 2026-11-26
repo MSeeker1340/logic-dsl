@@ -13,8 +13,8 @@ must find a value that makes its body hold.
 
 A successful existential test can stop as soon as it finds a witness.
 To return false, the evaluator needs to know when it has exhausted the
-possibilities. Q1 takes its candidates from the *active domain*, the
-object names occurring in the recorded facts.
+possibilities. The recorded facts give us a finite collection of names
+to try. We take those names as the *active domain* of a request.
 
 For the staffing example those names are `"alice"`, `"lab"`, `"ben"`,
 `"clinic"`, and `"nz"`. With `person` set to `"ben"`, just one choice
@@ -69,17 +69,17 @@ def Term.value (assignment : Assignment) : Term → Option String
 
 /-!
 Once the terms have values, evaluating an atom reduces to the ground
-check from Chapter 1. Keep the relation name and use `mapM` to read
-the argument values in order. In `Option`, this
-gives one tuple if all the arguments have values and `none` if any
-value is missing. The document supplies every free variable's value.
+check from Chapter 1. The ground atom keeps the same relation name.
+Its arguments come from `mapM`, which reads the term values in
+order and returns `none` if any value is missing. The document supplies every free variable's value.
 Returning `false` for an incomplete assignment also gives the Lean
 function a result when called directly.
 
 Conjunction tests both formulas with the same assignment. For an
 existential, `List.any` tries each candidate with its extended
-assignment and stops at the first success. Pass the domain into this
-recursion so we can compute it once for all tests at a request.
+assignment and stops at the first success. Every recursive call uses
+the same domain, so we can compute it once per request and pass it
+through the recursion.
 -/
 
 /-- Evaluate a formula against recorded facts using the supplied domain and assignment. -/
@@ -139,16 +139,17 @@ def Formula.holds (formula : Formula) (facts : FactSet) : Bool :=
   formula.eval facts (activeDomain facts) Assignment.empty
 
 /-!
-A relation definition supplies a formula as its body. To find the
-answers, use the labels from the relation's signature as the ordered
-names of the free variables and evaluate the body for their possible
-values.
-For each choice of the first value, choose the remaining values with
-that binding in scope. When there are no more names to fill, evaluate
-the body. A successful test contributes the empty suffix, which lets
-the caller prepend the values it chose. A failed test contributes no
-answer. This also explains why a definition with an empty header can have one
-answer.
+A relation defined by a formula answers a request with the values
+that make its body hold. The signature supplies the variable names
+in the order we need to report their values. A search over those
+names can bind the first name to each candidate in turn and recurse
+on the rest.
+
+Once every name has a value, all that remains is the test of the
+body. A successful test contributes one empty suffix. Each recursive
+caller prepends its chosen value as the answer returns. A failed
+test contributes no answer. The same base case explains why a
+definition with an empty header can have one answer.
 
 Every complete output tuple is tried once because the domain has
 distinct values. For each tuple the body answers a yes-or-no question.
@@ -170,9 +171,9 @@ def Formula.answers (body : Formula) (outputs : List String) (facts : FactSet) :
 namespace Examples
 
 /-!
-Suppose Alice now works at both the lab and the clinic, and both places
-are recorded in New Zealand. Under each witness the conjunction is
-true. Predict how many answers the definition gives when its only output is `person`.
+If Alice works at both the lab and the clinic and both are in New
+Zealand, either workplace makes the conjunction hold. How many
+answers does this give when the only output is `person`?
 -/
 
 #eval
@@ -195,11 +196,12 @@ ground fact. Each side of a
 conjunction keeps its justification. An existential keeps its old
 witness as long as the domain still contains it.
 
-We can state these reasons together as an induction on the formula.
-Keep the assignment arbitrary in the induction so that the
-existential case can use the hypothesis with a binding for its old
-witness. First prove preservation when both the facts and the domain
-grow. Then explain why growing the fact set grows its active domain.
+These three reasons give us an induction on the formula. In the
+existential case the old witness extends the assignment, so the
+induction hypothesis must hold for arbitrary assignments. The first
+lemma assumes that both the facts and the domain grow. The document
+case will follow because adding facts can only add candidates to
+the active domain.
 
 In the proof, `List.any_eq_true` exposes a witness and its membership
 in the domain. Similarly, `Std.HashSet.contains_iff_mem` exposes the

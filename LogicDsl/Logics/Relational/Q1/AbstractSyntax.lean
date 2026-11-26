@@ -17,10 +17,10 @@ The condition on a person is
 ∃ org, (Works(person, org) ∧ Located(org, "nz"))
 ```
 
-Read it as “there is an organization where this person works and
-which is located in New Zealand.” Suppose the recorded facts are
-`Works("alice", "lab")`, `Works("ben", "clinic")`, and `Located("lab", "nz")`.
-For Alice, choosing the lab for `org` makes both atoms hold. For Ben,
+The formula asks whether there is a New Zealand organization where
+the person works. With `Works("alice", "lab")`, `Works("ben", "clinic")`,
+and `Located("lab", "nz")` recorded, the lab makes both atoms hold for
+Alice. For Ben,
 the employment atom requires the clinic, and we have no fact locating
 the clinic in New Zealand. The formula therefore picks out Alice.
 
@@ -33,8 +33,8 @@ specifies the object we are trying for that variable.
 
 In `Located(org, "nz")`, assigning `"lab"` to `org` gives
 `Located("lab", "nz")`. A different assignment can change the first
-argument while the second stays fixed. To represent the atom, keep
-its relation name and store its terms in argument order.
+argument while the second stays fixed. We therefore keep F0's relation
+name and ordered argument list, and let each argument be a `Term`.
 -/
 
 namespace LogicDsl.Q1
@@ -57,9 +57,9 @@ structure Atom where
 /-!
 # Combining atoms into a formula
 
-Read the staffing formula from the inside out. Each atom can stand on
-its own as a formula. To use `Located(org, "nz")` as a formula, pass
-its `Atom` value to `Formula.atom`.
+The simplest condition we can test is a single atom. That gives us
+the first constructor, `Formula.atom`, which lets an `Atom` such as
+`Located(org, "nz")` stand on its own as a formula.
 
 The conjunction `∧` takes two formulas and forms a new one
 that requires both to hold under the same assignment. The existential
@@ -77,9 +77,9 @@ inductive Formula where
   deriving Repr
 
 /-!
-To build the part of the staffing formula that tests a particular workplace,
-put the two atoms under a conjunction. Each occurrence of `org` will then
-get its value from the same assignment.
+A particular workplace qualifies only when the employment and location
+atoms both hold. Their conjunction tests them under the same assignment,
+so both occurrences of `org` get the same value.
 -/
 
 namespace Examples
@@ -92,28 +92,27 @@ def staffConditions : Formula :=
 end Examples
 
 /-!
-Which variables still need values from outside the formula? For each
-variable occurrence in an atom, walk up the tree toward the root of
-the formula under consideration. The first existential quantifier
-with the same name binds that occurrence. If there is no such
-quantifier on the path, the occurrence is *free* in that formula.
+Which variables still need values from outside the formula? A
+variable occurrence belongs to the nearest enclosing quantifier with
+the same name. If the path from the occurrence to the root contains
+no such quantifier, the occurrence is *free* in that formula.
 
 `freeVariables` lists the name of each free occurrence in order, so
-repeated occurrences produce repeated entries. At an atom, read the
-variable names in argument order. At a conjunction, append the right
-list to the left list. At a quantifier,
-remove every entry matching its name from the body's list. An
-occurrence already bound within the body is already absent from that
-list. To ask whether a name is free, check whether it occurs at least
-once in the result.
+repeated occurrences produce repeated entries. Every variable in
+an atom is free in that atom. In a conjunction, the free occurrences
+from each side are still free, so its list is the left list followed
+by the right. A quantifier binds all free occurrences of its name in
+the body, so those entries disappear from the list. An occurrence
+bound further inside the body was already absent. Membership in the
+list tells us whether a name has any free occurrence.
 
 In the staffing conjunction, `person` occurs free once and `org`
 occurs free twice, giving `["person", "org", "org"]`. Wrapping the
 conjunction in `.exists "org"` binds both occurrences of `org` and
 leaves `["person"]`.
 
-Consider `∃ org, (Works("alice", org) ∧ (∃ org, Located(org, "nz")))`.
-The outer quantifier binds the `org` in `Works`. The inner quantifier
+What happens when two quantifiers use the same name?
+In `∃ org, (Works("alice", org) ∧ (∃ org, Located(org, "nz")))`, the outer quantifier binds the `org` in `Works`. The inner quantifier
 binds the `org` in `Located` and *shadows* the outer quantifier within
 its own body. The two quantifiers can choose different organizations.
 Reading the tree bottom-up, the inner existential contributes `[]`,
@@ -148,17 +147,19 @@ def staffBody : Formula := .exists "org" staffConditions
 end Examples
 
 /-!
-To test the staffing condition for Alice, substitute `"alice"` for
-each free occurrence of `person`. The result is the closed formula
+How can we turn the staffing condition into a test specifically for
+Alice? Replacing every free occurrence of `person` with `"alice"`
+gives the closed formula
 `∃ org, (Works("alice", org) ∧ Located(org, "nz"))`. Replacing a free
 variable with a particular constant is called *instantiation*.
 
-To try a value for a quantifier, instantiate its body. Take the body
-`Works("alice", org) ∧ (∃ org, Located(org, "nz"))` from the shadowing
-example. Substituting `"clinic"` for `org` in that body changes the
-argument of `Works`. The inner `∃ org` still binds the argument of
-`Located`, so we stop the substitution at that quantifier. At a
-quantifier for any other name, continue into its body.
+Trying a witness for a quantifier also requires instantiation. In
+the shadowing example, the outer quantifier's body is
+`Works("alice", org) ∧ (∃ org, Located(org, "nz"))`. Trying
+`"clinic"` changes the argument of `Works`. The inner `∃ org`
+binds the argument of `Located`, which is why substitution stops
+there. A quantifier for any other name leaves occurrences of `org`
+free wherever they were free in its body.
 
 A constant introduces no variable that a quantifier could bind. If we
 substituted the variable `org` for `person` in the staffing condition,
