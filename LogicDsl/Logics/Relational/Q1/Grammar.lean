@@ -91,17 +91,17 @@ private def binderOverConjunction (source : TSyntax `q1Formula) : Bool :=
 #eval show CoreM Bool from do
   let source ← `(q1Formula| ∃ org, Works(person, org) ∧ Located(org, "nz"))
   return binderOverConjunction source
--- Expect true
+-- true
 
 #eval show CoreM Bool from do
   let source ← `(q1Formula| exists org, Works(person, org) and Located(org, "nz"))
   return binderOverConjunction source
--- Expect true
+-- true
 
 #eval show CoreM Bool from do
   let source ← `(q1Formula| (∃ org, Works(person, org)) ∧ Located(org, "nz"))
   return binderOverConjunction source
--- Expect false
+-- false
 
 end Examples
 

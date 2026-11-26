@@ -138,7 +138,7 @@ true. Predict the number of rows for the view that reports only people.
   let facts := facts.insert ⟨"Located", ["clinic", "nz"]⟩
   let view : View := ⟨["person"], staffBody⟩
   view.answers facts
--- Expect [["alice"]]
+-- [["alice"]]
 
 end Examples
 

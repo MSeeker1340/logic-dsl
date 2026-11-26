@@ -104,15 +104,21 @@ private def readStaffFormula (source : TSyntax `q1Formula) : CoreM (Except Strin
 
 #eval show CoreM (Except String Formula) from do
   readStaffFormula (← `(q1Formula| ∃ org, Works(person, org) ∧ Located(org, "nz")))
--- Expect the existential over the two atoms we built by hand.
+-- Except.ok (LogicDsl.Q1.Formula.exists
+--   "org"
+--   (LogicDsl.Q1.Formula.conj
+--     (LogicDsl.Q1.Formula.atom
+--       { relation := "Works", arguments := [LogicDsl.Q1.Term.variable "person", LogicDsl.Q1.Term.variable "org"] })
+--     (LogicDsl.Q1.Formula.atom
+--       { relation := "Located", arguments := [LogicDsl.Q1.Term.variable "org", LogicDsl.Q1.Term.constant "nz"] })))
 
 #eval show CoreM (Except String Formula) from do
   readStaffFormula (← `(q1Formula| (∃ org, Works(person, org)) ∧ Located(org, "nz")))
--- Expect Except.error "unbound variable 'org'"
+-- Except.error "unbound variable 'org'"
 
 #eval show CoreM (Except String Formula) from do
   readStaffFormula (← `(q1Formula| Works(person)))
--- Expect Except.error "relation 'Works' expects 2 arguments, got 1"
+-- Except.error "relation 'Works' expects 2 arguments, got 1"
 
 end Examples
 

@@ -132,7 +132,7 @@ namespace Examples
   let narrow : Formula := .conj (.exists "org" employment) location
   let wide : Formula := .exists "org" (.conj employment location)
   (narrow.eval facts domain assignment, wide.eval facts domain assignment)
--- Expect (true, false)
+-- (true, false)
 
 end Examples
 

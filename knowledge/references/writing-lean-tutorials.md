@@ -3,7 +3,7 @@ type: Reading Guide
 title: "Writing a Lean Tutorial That Builds a Language"
 description: "Uses worked passages from two official Lean books to guide the progression of ideas, proofs, and examples in the teaching library."
 tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-26T07:08:38Z
+timestamp: 2026-11-26T08:12:26Z
 ---
 
 # Writing a Lean Tutorial That Builds a Language
@@ -96,11 +96,12 @@ Build the AST bottom-up as each construct needs a representation. Use a
 `structure` for a node with one constructor and consider an `inductive` for
 a category with several. Introduce a type parameter when the language needs it.
 
-Use plain `#eval` to demonstrate computed values. An adjacent comment gives
-the expected output, and a derived `Repr` makes AST values inspectable. When
-a transformation takes several steps, name the intermediate values that
-help readers follow it. Use `xs.map f` when a forwarding lambda would add
-no information.
+Use plain `#eval` to demonstrate computed values. Immediately after each
+example, put only Lean's expected output in a comment, preserving its line
+breaks and indentation. Put any explanation in the surrounding tutorial
+prose. A derived `Repr` makes AST values inspectable. When a transformation
+takes several steps, name the intermediate values that help readers follow
+it. Use `xs.map f` when a forwarding lambda would add no information.
 
 Use an anonymous `example` for a one-off illustration, with any one-use
 sample data bound inside it. When several demonstrations share a named value

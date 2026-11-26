@@ -2,6 +2,9 @@
 
 ## 2026-11-26
 
+- Recorded the rule that `#eval` comments contain only the expected Lean
+  output. [Tutorial writing guide](./writing-lean-tutorials.md#making-examples-recognizable-in-the-source)
+
 - Replaced the chapter-specific recap with [instructions for introducing a concept](./writing-lean-tutorials.md#introducing-a-concept), including how to review a motivation independently of its example.
 
 - Updated the [tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
