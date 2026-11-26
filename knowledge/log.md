@@ -2,6 +2,10 @@
 
 ## 2026-11-26
 
+- Applied the [tutorial writing guide](./references/writing-lean-tutorials.md#writing-an-increment-in-this-project)
+  to the explanations connecting syntax, evaluation, and the scope law in
+  [Chapter 2](./project/s2-progress.md).
+
 - Consolidated the [Q1 contract](./project/s2-progress.md#query-contract)
   in the chapter record. The [global surface spec](./project/surface-language-specification.md)
   covers shared conventions across the lineage.

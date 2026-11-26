@@ -3,14 +3,14 @@ type: Module Plan
 title: "Conjunctive Queries"
 description: "Records the second chapter's reading order, query contract, and verification plan."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-26T02:21:15Z
+timestamp: 2026-11-26T07:02:06Z
 ---
 
 # Conjunctive queries
 
-S1 ends by finding Alice in the results of `#query Works`. The next
-chapter lets an author ask the language to do the selection. It continues
-with the people and organizations from S1 and the
+S1 checks whether a ground atom has been asserted. S2 introduces
+formulas for conditions that combine several atoms and bind a variable
+across them. The running example is the
 [named view in the surface specification](./surface-language-specification.md#facts-and-conjunctive-queries).
 The [theory of conjunctive queries](../theory/conjunctive-queries.md)
 gives the satisfaction clauses, the argument for monotonicity, and the
@@ -49,13 +49,13 @@ prove a law about formulas.
 
 ### 1. From ground atoms to formulas — `AbstractSyntax.lean`
 
-Open with the question S1 left to the reader. How can we ask who works at
-the lab without supplying a person? Build a term with two cases, constant
-and variable, then use terms as ordered atom arguments. Ask how to require
-that someone's workplace is also in New Zealand. Introduce conjunction to
-combine the two atoms and existential binding to hide the workplace from
-the result. Build the formula tree for the running example by hand. The
-constructor applications give the reader a reason to look for a written form.
+Motivate formulas by the need to combine atomic tests and bind local
+variables. The staffing query illustrates both requirements through its
+two atoms and their shared workplace. Use the same query to illustrate
+how terms mix fixed and assigned arguments and how the formula tree
+captures the shared witness.
+Inspect the free names before and after binding, then use the remaining
+name in the view header. The next section gives these trees a grammar.
 
 ### 2. Writing terms and formulas — `Grammar.lean`
 

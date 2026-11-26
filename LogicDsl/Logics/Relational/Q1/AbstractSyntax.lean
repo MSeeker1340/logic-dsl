@@ -2,28 +2,36 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Who works at the lab? At the end of Chapter 1 we had two facts.
+A *formula* expresses a condition that we can test against the recorded
+facts. In Chapter 1, `#check` asked whether a given ground atom had
+been asserted by that point in the document. We also want to ask whether
+several facts hold together and agree on a value, even when we do not
+know that value in advance. To express such a condition,
+we can join atoms with “and” and say “there exists a value” for a
+variable they share.
+
+For example, which people work for an organization in New Zealand?
+The condition on a person is
 
 ```
-Works("alice", "lab")
-Works("ben", "clinic")
+∃ org, (Works(person, org) ∧ Located(org, "nz"))
 ```
 
-We answered by reading the rows of `Works`. Let's write the question
-itself as `Works(person, "lab")`. The quotes around `"lab"` fix the
-workplace. The variable `person` marks the place where we can try a
-name. Trying `"alice"` gives the first fact above. Trying `"ben"`
-gives `Works("ben", "lab")`, which is absent. The answer is `"alice"`.
+Read it as “there is an organization where this person works and
+which is located in New Zealand.” Suppose the recorded facts are
+`Works("alice", "lab")`, `Works("ben", "clinic")`, and `Located("lab", "nz")`.
+For Alice, choosing the lab for `org` makes both atoms hold. For Ben,
+the employment atom requires the clinic, and we have no fact locating
+the clinic in New Zealand. The formula therefore picks out Alice.
 
 # Terms and atoms
 
-In Chapter 1 every argument of an atom was an object name. Now an
-argument can also be a variable. We call either kind of argument a
-*term*. An *assignment* gives a value to each variable we are trying.
-With `person` assigned `"alice"`, the first term of our atom gets its
-value from that assignment and the second already has its value, `"lab"`.
-We can represent the question by keeping the relation name and storing
-a term at each argument position.
+To represent a formula, start with the arguments of its atoms. In
+`Located(org, "nz")` the formula fixes the country. The organization takes
+its value from the choice we are testing. We call each argument a *term*. A constant
+names an object directly, and a variable gets its value from an
+*assignment*, which tells us which object we are trying for that variable.
+The atom keeps the relation name and its terms in argument order.
 -/
 
 namespace LogicDsl.Q1
@@ -40,29 +48,18 @@ structure Atom where
   arguments : List Term
   deriving Repr
 
-#eval (⟨"Works", [.variable "person", .constant "lab"]⟩ : Atom)
+#eval (⟨"Located", [.variable "org", .constant "nz"]⟩ : Atom)
 
 /-!
 # Combining atoms into a formula
 
-Who works in New Zealand? Suppose we add one fact, `Located("lab", "nz")`.
-Start with Alice. Her employment fact gives us `"lab"` as her workplace,
-so we look for `Located("lab", "nz")` and find it. For Ben the same steps
-lead us to look for `Located("clinic", "nz")`. We have no such fact.
-
-To write down that test, use a second variable, `org`, for the workplace.
-Write `Works(person, org) ∧ Located(org, "nz")`. The conjunction `∧`
-requires both atoms to hold. Using `org` in both atoms makes them use
-the same value. Pairing Ben's employment fact with the lab's location
-would give `org` two different values.
-
-Our question asks for a person. A workplace serves as evidence that
-the person qualifies. We can say “there exists a workplace for which
-both tests hold” by enclosing the conjunction in a binder for `org`, giving
-`∃ org, (Works(person, org) ∧ Located(org, "nz"))`.
-We call the whole condition a *formula*. To build its tree in Lean we
-need three constructors, one for an atom, one for the conjunction of
-two formulas, and one for a binder around a formula.
+Read the staffing formula from the inside out. Each atom is itself a
+formula. The conjunction `∧` takes two formulas and forms a new one
+that requires both to hold under the same assignment. The existential
+quantifier `∃ org` takes that conjunction as its body and asks whether
+some choice for `org` makes the body hold. Each step builds a formula,
+so the Lean constructors for conjunction and quantification take
+`Formula` arguments.
 -/
 
 /-- Conditions built from relation applications. -/
@@ -73,8 +70,9 @@ inductive Formula where
   deriving Repr
 
 /-!
-Build the conjunction first. Its left child says where a person works.
-Its right child tests the country of that workplace.
+To build the part of the staffing formula that tests a particular workplace,
+put the two atoms under a conjunction. Each occurrence of `org` will then
+get its value from the same assignment.
 -/
 
 namespace Examples
@@ -120,9 +118,10 @@ def staffBody : Formula := .exists_ "org" staffConditions
 end Examples
 
 /-!
-To give this query a name, we can define a *view* called
-`StaffInNewZealand`. Its header lists the variables to report, in the
-order their values should appear in each row. Here the header is
+A formula tells us which assignments satisfy a condition. To report
+answers as rows, we also need an order for the output variables. A
+named *view* pairs a header giving that order with the formula. Call
+our view `StaffInNewZealand`. Here the header is
 `(person)`, the one free variable in our formula. On our three facts
 the view has one row, with `"alice"` in its `person` field.
 -/
@@ -134,7 +133,8 @@ structure View where
   deriving Repr
 
 /-!
-For this example the header and body fit together as follows.
+The Lean value for the staffing view pairs its one-column header with
+the body we just built.
 -/
 
 #eval ({ outputs := ["person"], body := Examples.staffBody } : View)

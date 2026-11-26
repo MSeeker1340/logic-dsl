@@ -2,6 +2,10 @@
 
 ## 2026-11-26
 
+- Revised the transitions in all six [conjunctive query sections](./s2-progress.md).
+  The introduction now describes F0's ground-atom check in terms of assertion.
+  Each section connects the preceding result to the next language question.
+
 - Rewrote [section 2.1](../../LogicDsl/Logics/Relational/Q1/AbstractSyntax.lean)
   to carry the lab question from Chapter 1 through the New Zealand staffing
   example, tracing Alice and Ben before building the formula and view.
