@@ -91,20 +91,36 @@ def staffConditions : Formula :=
 end Examples
 
 /-!
-Which variables still need values from outside the formula? An occurrence
-is *free* if it lies outside every binder for that name. In the
-conjunction above, `person` occurs free once and `org` occurs free
-twice. Wrapping the conjunction in `.exists "org"` binds both
-occurrences of `org`. Only `person` still needs an outside value.
+Which variables still need values from outside the formula? For each
+variable occurrence in an atom, walk up the tree toward the root of
+the formula under consideration. The first existential quantifier
+with the same name binds that occurrence. If there is no such
+quantifier on the path, the occurrence is *free* in that formula.
 
-We can read the free variable occurrences straight from the tree. At
-an atom, read the variable names in argument order. At a conjunction,
-append the two lists. At a binder, remove every occurrence of its name
-from the body's list. For our conjunction we should get `["person",
-"org", "org"]`. After binding `org` we should get just `["person"]`.
+`freeVariables` lists the name of each free occurrence in order, so
+repeated occurrences produce repeated entries. At an atom, read the
+variable names in argument order. At a conjunction, append the right
+list to the left list. At a quantifier,
+remove every entry matching its name from the body's list. An
+occurrence already bound within the body is already absent from that
+list. To ask whether a name is free, check whether it occurs at least
+once in the result.
+
+In the staffing conjunction, `person` occurs free once and `org`
+occurs free twice, giving `["person", "org", "org"]`. Wrapping the
+conjunction in `.exists "org"` binds both occurrences of `org` and
+leaves `["person"]`.
+
+Consider `∃ org, (Works("alice", org) ∧ (∃ org, Located(org, "nz")))`.
+The outer quantifier binds the `org` in `Works`. The inner quantifier
+binds the `org` in `Located` and *shadows* the outer quantifier within
+its own body. The two quantifiers can choose different organizations.
+Reading the tree bottom-up, the inner existential contributes `[]`,
+the conjunction contributes `["org"]`, and the outer existential
+removes that last entry.
 -/
 
-/-- The free variable occurrences, with one entry per occurrence. -/
+/-- The names of free variable occurrences in left-to-right order, with repetitions. -/
 def Formula.freeVariables : Formula → List String
   | .atom a => a.arguments.filterMap fun
       | .constant _ => none
