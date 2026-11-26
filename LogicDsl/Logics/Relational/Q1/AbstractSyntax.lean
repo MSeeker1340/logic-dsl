@@ -56,8 +56,13 @@ structure Atom where
 /-!
 # Combining atoms into a formula
 
-Read the staffing formula from the inside out. Each atom is itself a
-formula. The conjunction `∧` takes two formulas and forms a new one
+Read the staffing formula from the inside out. Each atom can stand on
+its own as a formula. To use `Located(org, "nz")` as a formula, pass
+the whole `Atom` value to `Formula.atom`. The parameter is called
+`application` because it holds the relation applied to its terms,
+including the relation name and the ordered list of arguments.
+
+The conjunction `∧` takes two formulas and forms a new one
 that requires both to hold under the same assignment. The existential
 quantifier `∃ org` takes that conjunction as its body and asks whether
 some choice for `org` makes the body hold. Each step builds a formula,
