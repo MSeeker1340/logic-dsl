@@ -3,7 +3,7 @@ type: Reading Guide
 title: "Writing a Lean Tutorial That Builds a Language"
 description: "Uses worked passages from two official Lean books to guide the progression of ideas, proofs, and examples in the teaching library."
 tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-26T08:23:57Z
+timestamp: 2026-11-26T08:56:38Z
 ---
 
 # Writing a Lean Tutorial That Builds a Language
@@ -76,9 +76,11 @@ Teach each language increment in the library that implements it. Introduce
 each project dependency before a teaching module imports it. Assume ordinary
 Lean and basic tactics. Introduce metaprogramming as each language construct
 needs it. Before introducing a chapter's abstract syntax tree (AST), say
-what someone can express in that chapter. Once the reader knows
-which parts a construct must retain, show its representation. Then give it a
-surface spelling and follow one written form back to the parts just introduced.
+what we want the language to express. Once the reader knows which parts a
+construct must retain, show its representation. When introducing surface
+syntax, make the design choice in the text and explain what it serves.
+Encode the choice in the grammar, then follow one written form back to the
+parts just introduced.
 [Project overview](../project/overview.md#developing-a-fragment)
 
 For example, F0 records facts about named relations. A fact must identify the

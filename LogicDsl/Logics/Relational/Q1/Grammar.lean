@@ -12,11 +12,10 @@ ends. In the staffing formula, how far does the binder for `org` reach?
 ∃ org, Works(person, org) ∧ Located(org, "nz")
 ```
 
-Term syntax gives the parser a way to distinguish each variable from a
-constant. An identifier names a variable, and a string literal names an
-object. Reuse F0's argument-list pattern with terms where the ground atom
-rule requires strings. The formula category also admits parentheses, so
-an author can mark a smaller formula as a unit.
+The parser needs to distinguish a variable from a constant. Keep F0's
+quoted strings for constants and use identifiers for variables. Reuse
+F0's argument-list pattern, allowing either kind of term at each
+position. Add parentheses to let us mark a smaller formula as a unit.
 -/
 
 namespace LogicDsl.Q1
@@ -30,10 +29,10 @@ syntax ident "(" q1Term,* ")" : q1Formula
 syntax "(" q1Formula ")" : q1Formula
 
 /-!
-An atom and a parenthesized formula now have a spelling. To write a
-conjunction or a binder we need rules for the operator and its operands.
-A document author can write either `∧` or `and`, and either `∃` or
-`exists`. Give the spellings of each operator one syntax category. The
+Choose `∧` for conjunction and `∃` for existential binding so the
+written formulas follow the notation we used on paper. For typing
+without those symbols, also accept `and` and `exists`. Give each
+operator one syntax category with a rule for each spelling. The
 `(behavior := both)` setting lets Lean try keyword rules even when the
 next token also looks like an identifier. In these categories `&"and"`
 and `&"exists"` match the words without reserving new Lean identifiers.
@@ -47,10 +46,11 @@ precedence levels encode that choice. The conjunction rule has level
 35. Its left operand requires at least 36, while its right accepts
 35, so only the right can itself be an unparenthesized conjunction.
 
-After a binder's comma, `q1Formula:0` accepts a whole formula. In the
-employment example the binder reaches both atoms. Writing
-`(∃ org, Works(person, org)) ∧ Located(org, "nz")` closes the binder
-before the second atom. The parser accepts either shape.
+Choose the whole formula after the comma as the binder's body, so
+the staffing example can bind both occurrences of `org` without
+extra parentheses. Use `q1Formula:0` to encode that choice. For a
+shorter scope, group the binder and its body explicitly, as in
+`(∃ org, Works(person, org)) ∧ Located(org, "nz")`.
 -/
 
 declare_syntax_cat q1And (behavior := both)

@@ -2,6 +2,9 @@
 
 ## 2026-11-26
 
+- Made the [tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
+  explicit about making and motivating syntax choices before encoding them.
+
 - Updated the [query notation comparison](./query-notation.md) to call the Q1
   construct a relation definition.
 
