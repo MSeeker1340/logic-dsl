@@ -66,21 +66,13 @@ grouping of the unparenthesized chain.
 syntax:35 q1Formula:36 " ∧ " q1Formula:35 : q1Formula
 
 /-!
-The staffing formula uses `∃` to bind both occurrences of `org`.
-The body after the comma should accept any formula. `q1Formula:0`
-sets the minimum precedence for that body. A conjunction at `35`
-meets that minimum, so `∧ Located(org, "nz")` stays inside the body.
-A minimum above `35` would stop the body before `∧`.
-
-The precedence of the quantified formula as a whole is a separate
-choice. Our rule leaves it at Lean's default, `lead`, which meets
-the conjunction's operand thresholds. For example,
-`Located("lab", "nz") ∧ ∃ person, Works(person, "lab")` parses with
-the quantified formula on the right. A rule starting with
-`syntax:0` would give the whole quantified formula precedence `0`, so
-it would need parentheses to meet either operand threshold. In our
-staffing example, parentheses let us end the binder's body sooner, as
-in `(∃ org, Works(person, org)) ∧ Located(org, "nz")`.
+In the staffing formula, the employment and location atoms need the
+same `org`. We therefore want the body after `∃ org,` to include the
+whole conjunction. We use `q1Formula:0` after the comma so the parser
+can accept any formula as the body. The conjunction's precedence of
+`35` meets that minimum, so `∧ Located(org, "nz")` stays inside the
+binder's scope. When we want a shorter scope, parentheses mark where
+the body ends, as in `(∃ org, Works(person, org)) ∧ Located(org, "nz")`.
 
 Several nested binders can share the same comma, as in `∃ org country, …`.
 Lean's `ident+` allows that sequence and requires at least one name.
