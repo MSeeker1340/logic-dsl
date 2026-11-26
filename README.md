@@ -27,7 +27,7 @@ and standard C headers (`build-essential` on Ubuntu). Run these commands from
 the repository root. The first build downloads and compiles Verso.
 
 ```sh
-lake exe generate-book
+lake --quiet exe generate-book
 lake exe verso-serve --port 8001 --strict-port _out/html-multi
 ```
 

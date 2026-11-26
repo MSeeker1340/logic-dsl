@@ -17,5 +17,5 @@ if ! command -v lake >/dev/null 2>&1; then
 fi
 
 okflint validate --manifest knowledge/okf-base.yaml knowledge/
-lake build
-lake exe generate-book
+lake --quiet build
+lake --quiet exe generate-book
