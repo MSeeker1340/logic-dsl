@@ -167,12 +167,12 @@ the enclosing `∃ org` would bind the inserted `org`. This is called
 *variable capture*. Here we only substitute constants.
 -/
 
-/-- Replace occurrences of the given variable in a term with a constant. -/
+/-- The term with the given variable replaced by a constant. -/
 def Term.substituteConstant (name value : String) : Term → Term
   | .constant original => .constant original
   | .variable original => if original = name then .constant value else .variable original
 
-/-- Replace free occurrences of the given variable with a constant. -/
+/-- The formula with free occurrences of the given variable replaced by a constant. -/
 def Formula.substituteConstant (name value : String) : Formula → Formula
   | .atom a =>
     .atom { a with arguments := a.arguments.map (Term.substituteConstant name value) }

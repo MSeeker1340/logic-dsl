@@ -2,6 +2,9 @@
 
 ## 2026-11-26
 
+- Restricted simple imperatives throughout the tutorial to cases with a
+  specific reason, such as reader exercises. [Tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
+
 - Clarified how to reason through design choices with readers in the
   [tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project).
 

@@ -28,7 +28,7 @@ namespace LogicDsl.Q1
 open Lean
 open LogicDsl.Utilities (identifierName)
 
-/-- Read a term, checking a variable against the names currently in scope. -/
+/-- The term denoted by a literal or by a variable in scope. -/
 private def elabTerm (scope : List String) (source : TSyntax `q1Term) : CoreM Term := do
   match source with
   | `(q1Term| $literal:str) => return .constant literal.getString
@@ -63,7 +63,7 @@ ordinary inductive type, which will let Lean check termination of its
 evaluator by following its constructors.
 -/
 
-/-- Translate a formula using the declared relations and the variables in scope. -/
+/-- The formula denoted by the input in the given relation and variable contexts. -/
 partial def elabFormula (relations : F0.Context) (scope : List String)
     (source : TSyntax `q1Formula) : CoreM Formula := do
   match source with

@@ -52,7 +52,7 @@ abbrev Assignment := String → Option String
 
 def Assignment.empty : Assignment := fun _ => none
 
-/-- Give a name a value inside a scope, preserving the other values. -/
+/-- The assignment with a new value for one name and the previous values for all others. -/
 def Assignment.bind (assignment : Assignment) (name : String) (value : String) : Assignment :=
   fun candidate => if candidate = name then some value else assignment candidate
 
@@ -62,7 +62,7 @@ an argument in an F0 ground atom. A literal supplies that name
 directly. A variable gets it from the assignment.
 -/
 
-/-- Read a term's value under an assignment. -/
+/-- The value of a term under an assignment. -/
 def Term.value (assignment : Assignment) : Term → Option String
   | .constant name => some name
   | .variable name => assignment name
@@ -82,7 +82,7 @@ the same domain, so we can compute it once per request and pass it
 through the recursion.
 -/
 
-/-- Evaluate a formula against recorded facts using the supplied domain and assignment. -/
+/-- The truth value of a formula for the given facts, domain, and assignment. -/
 def Formula.eval (facts : FactSet) (domain : List String) : Formula → Assignment → Bool
   | .atom a, assignment =>
     match a.arguments.mapM (Term.value assignment) with
@@ -134,7 +134,7 @@ theorem Formula.eval_substituteConstant (formula : Formula) (name value : String
   | conj left right leftIH rightIH =>
     simp only [Formula.substituteConstant, Formula.eval, leftIH, rightIH]
 
-/-- Check a closed formula over the active domain of the recorded facts. -/
+/-- The truth value of a closed formula over the active domain of the recorded facts. -/
 def Formula.holds (formula : Formula) (facts : FactSet) : Bool :=
   formula.eval facts (activeDomain facts) Assignment.empty
 
