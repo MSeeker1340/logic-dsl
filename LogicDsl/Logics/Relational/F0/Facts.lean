@@ -90,7 +90,7 @@ namespace Examples
   let zoeVisits : GroundAtom := ⟨"Visits", ["zoe", "lab"]⟩
   let facts : FactSet := (withEmployment.insert benWorks).insert zoeVisits
   facts.tuples worksSignature.name
--- Expect [["ben", "clinic"], ["alice", "lab"]] in either row order.
+-- Expect [["ben", "clinic"], ["alice", "lab"]] in either order.
 
 end Examples
 

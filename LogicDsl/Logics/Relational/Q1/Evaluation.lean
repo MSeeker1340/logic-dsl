@@ -103,31 +103,31 @@ For each choice of the first value, choose the remaining values with
 that binding in scope. When there are no more names to fill, evaluate
 the body. A successful test contributes the empty suffix, which lets
 the caller prepend the values it chose. A failed test contributes no
-row. This also explains why a view with an empty header can have one
+answer. This also explains why a view with an empty header can have one
 answer.
 
 Every complete output tuple is tried once because the domain has
 distinct values. For each tuple the body answers a yes-or-no question.
-Two witnesses for an existential can both justify the same row.
+Two witnesses for an existential can both justify the same answer.
 -/
 
 /-- The satisfying output tuples in header order, before sorting for display. -/
 def View.answers (view : View) (facts : FactSet) : List (List String) :=
   let domain := activeDomain facts
-  let rec rows (outputs : List String) (assignment : Assignment) : List (List String) :=
+  let rec collect (outputs : List String) (assignment : Assignment) : List (List String) :=
     match outputs with
     | [] => if view.body.eval facts domain assignment then [[]] else []
     | name :: remaining =>
       domain.flatMap fun value =>
-        (rows remaining (assignment.bind name value)).map (value :: ·)
-  rows view.outputs Assignment.empty
+        (collect remaining (assignment.bind name value)).map (value :: ·)
+  collect view.outputs Assignment.empty
 
 namespace Examples
 
 /-!
 Suppose Alice now works at both the lab and the clinic, and both places
 are recorded in New Zealand. Under each witness the conjunction is
-true. Predict the number of rows for the view that reports only people.
+true. Predict how many answers the view reports when its only output is `person`.
 -/
 
 #eval

@@ -2,6 +2,9 @@
 
 ## 2026-11-26
 
+- Reserved database terminology for a dedicated engineering comparison once
+  a language family covers most of SQL's query expressiveness. [Tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
+
 - Recorded the rule that `#eval` comments contain only the expected Lean
   output. [Tutorial writing guide](./writing-lean-tutorials.md#making-examples-recognizable-in-the-source)
 

@@ -149,11 +149,11 @@ end Examples
 
 /-!
 A formula tells us which assignments satisfy a condition. To report
-answers as rows, we also need an order for the output variables. A
-named *view* pairs a header giving that order with the formula. Call
-our view `StaffInNewZealand`. Here the header is
-`(person)`, the one free variable in our formula. On our three facts
-the view has one row, with `"alice"` in its `person` field.
+the values in each satisfying assignment, we need to specify the
+order of the free variables. A named *view* pairs a header giving that
+order with the formula. In `StaffInNewZealand(person)`, the header
+lists just `person`. On our three facts, the only answer assigns
+`"alice"` to `person`.
 -/
 
 /-- The output variables in header order and the condition on their values. -/
@@ -163,8 +163,8 @@ structure View where
   deriving Repr
 
 /-!
-The Lean value for the staffing view pairs its one-column header with
-the body we just built.
+The Lean value for the staffing view pairs the header `["person"]`
+with the body we just built.
 -/
 
 #eval ({ outputs := ["person"], body := Examples.staffBody } : View)

@@ -50,7 +50,7 @@ are the answers its requests report. That gives `elabDocument` its result type
 When a query runs, we pass the signature's labels and the tuples'
 constant names to `Utilities.formatAssignments`. It puts the labels
 in signature order, quotes the values as in a fact, and sorts the
-rows for display. You can skip the formatter's definition and follow
+results for display. You can skip the formatter's definition and follow
 the query by looking at the tuples it receives.
 -/
 

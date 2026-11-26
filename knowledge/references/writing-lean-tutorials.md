@@ -3,7 +3,7 @@ type: Reading Guide
 title: "Writing a Lean Tutorial That Builds a Language"
 description: "Uses worked passages from two official Lean books to guide the progression of ideas, proofs, and examples in the teaching library."
 tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-26T08:12:26Z
+timestamp: 2026-11-26T08:23:57Z
 ---
 
 # Writing a Lean Tutorial That Builds a Language
@@ -66,6 +66,11 @@ whose names Lean already provides.
 [Inductive Types](https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/)
 
 ## Writing an increment in this project
+
+Use the language of the logic and the example to explain query results.
+Reserve database terminology for a dedicated section once a language family
+covers most of SQL's query expressiveness. In that section, connect the DSL's
+constructs and semantics to practical database engineering.
 
 Teach each language increment in the library that implements it. Introduce
 each project dependency before a teaching module imports it. Assume ordinary

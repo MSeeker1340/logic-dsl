@@ -9,9 +9,9 @@ set_option doc.verso.suggestions false
 /-!
 A view definition gives a condition that later requests can ask about.
 To let each request see the facts asserted so far, store the header
-and formula at the definition and compute the rows when the request
+and formula at the definition and compute the answers when the request
 runs. Thus two occurrences of `#query StaffInNewZealand` can report
-different rows even though they refer to the same definition.
+different answers even though they refer to the same definition.
 
 In Chapter 1, `#query` takes a relation name. A view also has a name
 and a header, so the request can keep the same spelling. In the
@@ -83,8 +83,8 @@ set. Each assertion extends the facts visible to subsequent requests. A check st
 no variable names in scope, so any variable it uses must have a binder
 within the formula. A named query takes either the view's answers or
 the base relation's tuples. Both provide labels and values to
-`formatAssignments`, which labels each row and sorts the rows for display.
-You can skip its definition and focus on how the request gets those rows.
+`formatAssignments`, which pairs labels with values and sorts the results for display.
+You can skip its definition and focus on how the request obtains the answers.
 -/
 
 private def elabDocument (items : Array (TSyntax `q1Item)) : CoreM Unit := do
@@ -109,14 +109,14 @@ private def elabDocument (items : Array (TSyntax `q1Item)) : CoreM Unit := do
       logInfoAt item (toString (formula.holds facts))
     | `(q1Item| #query $target:ident) =>
       let name := identifierName target
-      let (labels, rows) ←
+      let (labels, answers) ←
         if let some view := views[name]? then
           pure (view.outputs, view.answers facts)
         else if let some signature := relations[name]? then
           pure (signature.labels, facts.tuples name)
         else
           throwErrorAt target "unknown relation or view '{name}'"
-      logInfoAt item (formatAssignments labels rows)
+      logInfoAt item (formatAssignments labels answers)
     | _ => throwErrorAt item "unrecognized Q1 item"
 
 elab_rules : command
