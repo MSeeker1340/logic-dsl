@@ -45,20 +45,20 @@ syntax "(" q1Formula ")" : q1Formula
 
 /-!
 We used `∧` for conjunction on paper, so we use it in the grammar as
-well. Without parentheses, `A(t1) ∧ B(t2) ∧ C(t3)` could group as
-either `(A(t1) ∧ B(t2)) ∧ C(t3)` or `A(t1) ∧ (B(t2) ∧ C(t3))`.
-Here `t1`, `t2`, and `t3` stand for terms. We want a single default
-grouping, with the second conjunction inside the first one's right operand.
+well. In the schematic chain `t1 ∧ t2 ∧ t3`, each `t` stands for an
+operand. Without parentheses, the chain could group as `(t1 ∧ t2) ∧ t3`
+or `t1 ∧ (t2 ∧ t3)`. We want a single default grouping, with the
+second conjunction inside the first one's right operand.
 
 Lean gives each syntax rule a precedence. The `35` in `syntax:35`
 is the precedence of a conjunction as a whole. A number after an
 operand's category is a minimum precedence for that operand. Our rule
 uses `q1Formula:36` on the left and `q1Formula:35` on the right.
 
-In the left grouping, the outer conjunction would need `A(t1) ∧ B(t2)`
+In the left grouping, the outer conjunction would need `t1 ∧ t2`
 as its left operand. That inner conjunction has precedence `35`, which
-falls short of `36`. The right grouping puts `B(t2) ∧ C(t3)` in the right
-operand, where `35` suffices. That leaves `A(t1) ∧ (B(t2) ∧ C(t3))` as the
+falls short of `36`. The right grouping puts `t2 ∧ t3` in the right
+operand, where `35` suffices. That leaves `t1 ∧ (t2 ∧ t3)` as the
 grouping of the unparenthesized chain.
 [Precedence in *Metaprogramming in Lean 4*](https://leanprover-community.github.io/lean4-metaprogramming-book/main/05_syntax.html#declaration-helpers)
 -/
@@ -74,8 +74,9 @@ A minimum above `35` would stop the body before `∧`.
 
 The precedence of the quantified formula as a whole is a separate
 choice. Our rule leaves it at Lean's default, `lead`, which meets
-the conjunction's operand thresholds. For example, `A(t1) ∧ ∃ x, B(x)`
-parses with the quantified formula on the right. A rule starting with
+the conjunction's operand thresholds. For example,
+`Located("lab", "nz") ∧ ∃ person, Works(person, "lab")` parses with
+the quantified formula on the right. A rule starting with
 `syntax:0` would give the whole quantified formula precedence `0`, so
 it would need parentheses to meet either operand threshold. In our
 staffing example, parentheses let us end the binder's body sooner, as
