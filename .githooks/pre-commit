@@ -18,4 +18,6 @@ fi
 
 okflint validate --manifest knowledge/okf-base.yaml knowledge/
 lake --quiet build
+echo "✅ Lean build passed."
 lake --quiet exe generate-book
+echo "✅ Verso book rebuilt."
