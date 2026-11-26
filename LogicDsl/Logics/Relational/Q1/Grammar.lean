@@ -14,9 +14,7 @@ ends. In the staffing formula, how far does the binder for `org` reach?
 
 F0 already uses quoted strings for constants. We can preserve that
 spelling and use identifiers for variables, giving the parser a way
-to distinguish the two. The argument list still has the shape we
-used in F0, with either kind of term at each position. We also need
-a way to make grouping explicit, so we admit parenthesized formulas.
+to distinguish the two.
 -/
 
 namespace LogicDsl.Q1
@@ -25,31 +23,43 @@ declare_syntax_cat q1Term
 syntax str : q1Term
 syntax ident : q1Term
 
+/-!
+An atom still has the shape we used in F0. Since each argument can
+now be a literal or a variable, the list contains `q1Term` arguments
+where the F0 grammar expected strings.
+-/
+
 declare_syntax_cat q1Formula
 syntax ident "(" q1Term,* ")" : q1Formula
+
+/-!
+We need a way to mark a smaller formula as a unit. Parentheses let
+us make that grouping explicit.
+-/
+
 syntax "(" q1Formula ")" : q1Formula
 
 /-!
-We already wrote conjunction with `∧` and existential binding with
-`∃` on paper. Using those symbols in the grammar lets us write the
-same formula in a document.
-
-The operator spelling tells us which constructor to use. When several
-operators appear together, the parser must also decide which operands
-belong to each one. For a chain of conjunctions we choose to group from
-the right, so `A() ∧ B() ∧ C()` means `A() ∧ (B() ∧ C())`. Lean's
-precedence levels encode that choice. The conjunction rule has level
-35. Its left operand requires at least 36, while its right accepts
-35, so only the right can itself be an unparenthesized conjunction.
-
-The staffing formula needs the binder to reach both occurrences
-of `org`. We make its body extend through the whole formula after
-the comma by giving it the lowest precedence, `q1Formula:0`.
-Parentheses let us end the scope sooner, as in
-`(∃ org, Works(person, org)) ∧ Located(org, "nz")`.
+We used `∧` for conjunction on paper, so we use it in the grammar as
+well. We want `A() ∧ B() ∧ C()` to group as `A() ∧ (B() ∧ C())`.
+Lean's precedence levels encode that choice. The conjunction rule
+has precedence `35`. Its left operand requires at least `36`, while
+its right accepts `35`, so only the right can itself be an
+unparenthesized conjunction.
 -/
 
 syntax:35 q1Formula:36 " ∧ " q1Formula:35 : q1Formula
+
+/-!
+The staffing formula uses `∃` to bind both occurrences of `org`.
+We make the binder's body extend through the whole formula after the
+comma by giving it the lowest precedence, `q1Formula:0`.
+Parentheses let us end the scope sooner, as in
+`(∃ org, Works(person, org)) ∧ Located(org, "nz")`.
+Several nested binders can share the same comma, as in `∃ org country, …`.
+Lean's `ident+` allows that sequence and requires at least one name.
+-/
+
 syntax "∃ " ident+ ", " q1Formula:0 : q1Formula
 
 /-!
