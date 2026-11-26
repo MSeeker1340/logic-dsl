@@ -34,22 +34,27 @@ syntax ident "(" q1Term,* ")" : q1Formula
 
 /-!
 We need a way to mark a smaller formula as a unit. Parentheses let
-us make that grouping explicit. The bare `q1Formula` between the
-parentheses defaults to a minimum precedence of `0`, so any formula
-can go inside. The parentheses themselves give the whole group
-Lean's maximum precedence, so it can serve as either operand of
-a conjunction, regardless of the precedence inside.
+us make that grouping explicit.
 -/
 
 syntax "(" q1Formula ")" : q1Formula
 
 /-!
+The bare `q1Formula` between the parentheses defaults to a minimum
+precedence of `0`, so any formula can go inside. The parenthesized
+formula as a whole gets Lean's maximum precedence, so it can serve
+as either operand of a conjunction.
+
 We used `∧` for conjunction on paper, so we use it in the grammar as
 well. In the schematic chain `t1 ∧ t2 ∧ t3`, each `t` stands for an
 operand. Without parentheses, the chain could group as `(t1 ∧ t2) ∧ t3`
 or `t1 ∧ (t2 ∧ t3)`. We want a single default grouping, with the
 second conjunction inside the first one's right operand.
+-/
 
+syntax:35 q1Formula:36 " ∧ " q1Formula:35 : q1Formula
+
+/-!
 Lean gives each syntax rule a precedence. The `35` in `syntax:35`
 is the precedence of a conjunction as a whole. A number after an
 operand's category is a minimum precedence for that operand. Our rule
@@ -61,26 +66,34 @@ falls short of `36`. The right grouping puts `t2 ∧ t3` in the right
 operand, where `35` suffices. That leaves `t1 ∧ (t2 ∧ t3)` as the
 grouping of the unparenthesized chain.
 [Precedence in *Metaprogramming in Lean 4*](https://leanprover-community.github.io/lean4-metaprogramming-book/main/05_syntax.html#declaration-helpers)
--/
 
-syntax:35 q1Formula:36 " ∧ " q1Formula:35 : q1Formula
-
-/-!
 In the staffing formula, the employment and location atoms need the
 same `org`. We therefore want the body after `∃ org,` to include the
-whole conjunction. We use `q1Formula:0` after the comma so the parser
-can accept any formula as the body. The conjunction's precedence of
-`35` meets that minimum, so `∧ Located(org, "nz")` stays inside the
-binder's scope. When we want a shorter scope, parentheses mark where
-the body ends, as in `(∃ org, Works(person, org)) ∧ Located(org, "nz")`.
-
+whole conjunction.
 Several nested binders can share the same comma, as in `∃ org country, …`.
-Lean's `ident+` allows that sequence and requires at least one name.
 -/
 
 syntax "∃ " ident+ ", " q1Formula:0 : q1Formula
 
 /-!
+Lean's `ident+` requires at least one name. After the comma,
+`q1Formula:0` starts a formula parse at minimum precedence `0`.
+Lean first reads an atom or another form that can begin a formula.
+Then it keeps extending what it has read as long as the next token
+and the precedence rules allow a continuation.
+
+In the staffing formula, the body parse first reads `Works(person, org)`.
+That is already a formula, but the next token is `∧`. The conjunction
+rule can use the atom as its left operand, and the rule's precedence
+of `35` meets the body's minimum of `0`. Lean therefore continues
+the body parse through `∧ Located(org, "nz")`.
+
+In `(∃ org, Works(person, org)) ∧ Located(org, "nz")`, the next
+token after the employment atom is `)`. The body parse ends there
+because `)` cannot extend a formula. The parentheses enclose the
+quantified formula, and the following `∧` joins that group to the
+location atom.
+
 Which strings does the grammar accept as formulas? As in Chapter 1,
 we can ask `runParserCategory` to parse the entire input, this time
 in the `q1Formula` category. Both versions of the staffing formula
