@@ -6,15 +6,20 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-We want to test a person, so we can make `person` available before
-we start reading the staffing formula. The existential makes `org`
-available within its body. In the shorter grouping, that body ends
-at `Works`, so the `org` in `Located` would also need to come from
-outside. For the question we are asking, only `person` comes from there.
+The grammar accepts both groupings of the staffing formula. We want
+to test a person, so `person` is the one name we supply when elaboration
+begins. Its value will come later, when we test the formula. The
+existential makes `org` available within its body. In the shorter
+grouping, that body ends at `Works`, leaving the `org` in `Located`
+without a binding.
 
 The set of names available at an occurrence is its *scope*. The
 term elaborator can use that scope to detect an unbound identifier.
 A string literal already names its object.
+
+The `q1Term` tag on `TSyntax` identifies the input category. Each
+quotation pattern still checks the shape of the node it receives.
+The fallback reports an error when neither term pattern matches.
 -/
 
 namespace LogicDsl.Q1
@@ -35,10 +40,13 @@ private def elabTerm (scope : List String) (source : TSyntax `q1Term) : CoreM Te
 
 /-!
 Checking a term assumes we know the names in scope. We can supply them
-by following the formula tree from its root to each atom. At an atom,
-`F0.lookupRelation` finds the declared signature and
-`F0.checkArity` reports a mismatch in the argument count. We can read
-this case using those two contracts from F0.
+by following the formula tree from its root to each atom. The atom's
+quotation pattern captures its comma-separated arguments. `getElems`
+gives us their syntax nodes in order, with the commas left out. That
+gives `F0.checkArity` a count to compare with the signature from
+`F0.lookupRelation`. With the arity checked, `mapM` runs `elabTerm`
+on each argument in order. It collects the terms in `CoreM` or
+propagates the first elaboration error.
 
 Both sides of a conjunction inherit the same scope. An existential
 extends that scope for its body. The recursive call for the body gets
@@ -46,15 +54,15 @@ the added names, while the other branches keep the scope they inherited.
 For a sequence of binder names, the first written name becomes the
 outermost quantifier. A right fold wraps the last name around the body
 first. Parentheses determine the parsed tree and can then be discarded.
-The quantifier rule uses `ident+` for one or more names. In a quotation
-pattern, `$binders:ident*` captures that sequence.
+The `+` in the quantifier grammar requires at least one name. The
+`*` in the quotation splice `$binders:ident*` captures the sequence
+of names that the parser already found.
 
 Lean sees each quotation capture as a typed syntax wrapper and cannot
-infer from these patterns that the recursive calls descend into smaller
-trees. We mark this syntax-tree walk `partial`. Each recursive call
-uses a child from the parsed node. The resulting formula has an
-ordinary inductive type, which will let Lean check termination of its
-evaluator by following its constructors.
+infer from these patterns that each recursive call follows a child of
+the parsed node. `partial` lets the elaborator run without a termination
+proof. The evaluator will recurse over `Formula`, whose constructors
+expose the smaller subformulas to Lean's termination checker.
 -/
 
 /-- The formula denoted by the input in the given relation and variable contexts. -/
@@ -84,6 +92,10 @@ quantifier. In the second, the parentheses end its scope at the
 employment atom, leaving the `org` in the location atom unbound.
 A third tree leaves out the workplace argument altogether. Its
 error follows from the arity of `Works`.
+
+For these examples, we want `#eval` to show the constructed formula
+on success and the diagnostic text on rejection. `CoreM` runs the
+elaborator, and `Except String Formula` carries either result.
 -/
 
 namespace Examples
