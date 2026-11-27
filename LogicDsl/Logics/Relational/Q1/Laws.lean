@@ -40,7 +40,7 @@ enclosing formula.
 /-- Agreement on the free variables suffices for equal evaluation. -/
 theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (domain : List String)
     (first second : Assignment)
-    (agree : ∀ name ∈ formula.freeVariables, first name = second name) :
+    (agree : ∀ name ∈ formula.freeVariables, first[name]? = second[name]?) :
     formula.eval facts domain first = formula.eval facts domain second := by
   induction formula generalizing first second with
   | «exists» name body ih =>
@@ -50,8 +50,9 @@ theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (domain :
     apply ih
     intro candidate present
     by_cases bound : candidate = name
-    · simp [Assignment.bind, bound]
-    · simp only [Assignment.bind, ite_eq_right bound]
+    · subst candidate
+      simp
+    · simp only [Std.ExtHashMap.getElem?_insert, beq_iff_eq, ite_eq_right (Ne.symm bound)]
       apply agree
       exact List.mem_filter.mpr ⟨present, by simpa using bound⟩
   | conj left right leftIH rightIH =>
@@ -89,11 +90,11 @@ theorem Formula.eval_move_exists (left right : Formula) (name : String)
     (Formula.conj (.exists name left) right).eval facts domain assignment =
       (Formula.exists name (.conj left right)).eval facts domain assignment := by
   have independent (value : String) :
-      right.eval facts domain (assignment.bind name value) = right.eval facts domain assignment := by
+      right.eval facts domain (assignment.insert name value) = right.eval facts domain assignment := by
     apply right.eval_eq_of_agree
     intro candidate present
     have different : candidate ≠ name := fun equal => fresh (equal ▸ present)
-    simp [Assignment.bind, different]
+    simp [Std.ExtHashMap.getElem?_insert, Ne.symm different]
   apply Bool.eq_iff_iff.mpr
   simp only [Formula.eval, Bool.and_eq_true, List.any_eq_true, independent]
   constructor
@@ -122,7 +123,7 @@ namespace Examples
   let facts : FactSet := ({} : FactSet).insert ⟨"Works", ["alice", "lab"]⟩
   let facts := facts.insert ⟨"Located", ["clinic", "nz"]⟩
   let domain := activeDomain facts
-  let assignment := Assignment.empty.bind "org" "clinic"
+  let assignment := Assignment.empty.insert "org" "clinic"
   let employment : Formula := .atom ⟨"Works", [.constant "alice", .variable "org"]⟩
   let location : Formula := .atom ⟨"Located", [.variable "org", .constant "nz"]⟩
   let narrow : Formula := .conj (.exists "org" employment) location

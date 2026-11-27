@@ -1,5 +1,6 @@
 import LogicDsl.Logics.Relational.F0.Facts
 import LogicDsl.Logics.Relational.Q1.AbstractSyntax
+import Std.Data.ExtHashMap.Lemmas
 import Std.Data.HashSet.Lemmas
 
 set_option doc.verso true
@@ -25,13 +26,14 @@ write as a constant is a possible object. A ground check supplies all
 its arguments, so it can test the fact directly without ranging over
 those names.
 
-With `∃ org`, we need a range for witnesses. An open range would
-include every possible object name, even ones that never appear in
-the document. For Q1 we close the search over the *active domain*,
-the finite set of names in the recorded facts. In this example those
-names are `"alice"`, `"lab"`, and `"nz"`. A literal such as `"au"` can
-still name an object in a formula. It becomes a candidate for `org`
-only if it occurs in a recorded fact.
+What should `∃ org` range over? Trying every possible object name
+would eventually find `"lab"` in this example. If there were no
+witness, though, there would be no last name to try. We want Q1 to
+answer from the record at hand, so we choose *closed-domain semantics*
+for quantifiers. They range over the *active domain*, the names in
+the recorded facts. Here we can try `"alice"`, `"lab"`, and `"nz"` and
+return false if all three fail. A literal such as `"au"` becomes a
+candidate only if it occurs in a recorded fact.
 -/
 
 namespace LogicDsl.Q1
@@ -43,23 +45,17 @@ def activeDomain (facts : FactSet) : List String :=
   (facts.toList.flatMap GroundAtom.arguments).eraseDups
 
 /-!
-Once we choose a candidate, every occurrence bound by the same binder
-must use it. An *assignment* keeps track of the current choice for
-each variable name. A function returning an option gives us a direct
-representation. Binding a variable produces a new function that
-returns the witness at that name and delegates all other lookups to
-the old assignment. Passing the new assignment only to the body gives
-the inner binding precedence there.
+When we try `"lab"` for `org`, both atoms need to find that same
+value by name. An *assignment* stores the object name chosen for each
+variable. A hash map gives us a lookup by name, as in F0's declaration
+context. Inserting a witness changes the binding used in the quantifier's
+body. The caller still has its original assignment for other branches.
 -/
 
 /-- The values currently supplied for variable names. -/
-abbrev Assignment := String → Option String
+abbrev Assignment := Std.ExtHashMap String String
 
-def Assignment.empty : Assignment := fun _ => none
-
-/-- The assignment with a new value for one name and the previous values for all others. -/
-def Assignment.bind (assignment : Assignment) (name : String) (value : String) : Assignment :=
-  fun candidate => if candidate = name then some value else assignment candidate
+def Assignment.empty : Assignment := {}
 
 /-!
 The result of evaluating a term is an object name, ready to use as
@@ -70,7 +66,7 @@ directly. A variable gets it from the assignment.
 /-- The value of a term under an assignment. -/
 def Term.value (assignment : Assignment) : Term → Option String
   | .constant name => some name
-  | .variable name => assignment name
+  | .variable name => assignment[name]?
 
 /-!
 Once the terms have values, evaluating an atom reduces to the ground
@@ -96,7 +92,7 @@ def Formula.eval (facts : FactSet) (domain : List String) : Formula → Assignme
   | .conj left right, assignment =>
     left.eval facts domain assignment && right.eval facts domain assignment
   | .exists name body, assignment =>
-    domain.any fun value => body.eval facts domain (assignment.bind name value)
+    domain.any fun value => body.eval facts domain (assignment.insert name value)
 
 /-- The truth value of a closed formula over the active domain of the recorded facts. -/
 def Formula.holds (formula : Formula) (facts : FactSet) : Bool :=
@@ -131,7 +127,7 @@ def Formula.answers (body : Formula) (outputs : List String) (facts : FactSet) :
     | [] => if body.eval facts domain assignment then [[]] else []
     | name :: remaining =>
       domain.flatMap fun value =>
-        (collect remaining (assignment.bind name value)).map (value :: ·)
+        (collect remaining (assignment.insert name value)).map (value :: ·)
   collect outputs Assignment.empty
 
 namespace Examples
