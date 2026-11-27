@@ -10,8 +10,7 @@ An *object* is an individual thing we distinguish in that domain. Naming
 objects lets us refer to the same thing in more than one statement.
 
 What can we say about those objects? A *relation* expresses a property of
-one object or a connection among several. To make this precise, let D be
-the set of objects in our domain. An *n-tuple* is an ordered sequence of
+one object or a connection among several. We write D for the set of objects in our domain. An *n-tuple* is an ordered sequence of
 n objects, and Dⁿ is the set of all such tuples. A relation with n
 positions is a subset of Dⁿ. It holds of some objects, taken in a given
 order, exactly when their tuple belongs to that subset. Exchanging two
@@ -47,12 +46,12 @@ of its own. In Lean we can build these trees directly as values.
 The number of positions in a relation is its *arity*. We could let the
 first fact to use a new name introduce the relation. Counting the objects
 in that fact would give us its arity, and later uses would have to agree
-with the count. But suppose the author accidentally leaves an object out
-of the first fact. What would tell us that a position was missing?
+with the count. If the author accidentally leaves an object out
+of the first fact, how would we know that a position was missing?
 
 We want to catch that mistake on the first use and to be able to tell
-the reader what belongs in each position. Let's have the author declare
-the relation by giving it a name and labeling its positions in order.
+the reader what belongs in each position. A separate declaration gives the relation a name and labels
+its positions in order.
 Together the name and ordered labels form a *signature*. We can now
 read the intended arity from the length of the label list.
 -/
@@ -86,9 +85,8 @@ structure GroundAtom where
   deriving DecidableEq, Repr
 
 /-!
-Now we can put the declaration to work. Given a signature and an atom,
-check that the atom names the declared relation and supplies one argument
-for each label.
+The signature lets us check two things about an atom. It must name
+the declared relation and supply one argument for each label.
 -/
 
 /-- Does the atom use the declared name and supply one argument per position? -/
@@ -100,7 +98,7 @@ def GroundAtom.fitsSignature (atom : GroundAtom) (signature : Signature) : Bool 
 namespace Examples
 
 /-!
-To describe employment, declare a relation called `Works`. Its first
+Our employment example needs a relation, `Works`. Its first
 position names the person doing the work and its second names the
 organization they work for. To say that Alice works at the lab, which
 constant should go in each position?
@@ -115,16 +113,15 @@ def employment : GroundAtom where
   arguments := ["alice", "lab"]
 
 #eval worksSignature
--- Expected output: { name := "Works", labels := ["person", "org"] }
+-- { name := "Works", labels := ["person", "org"] }
 
 #eval employment
--- Expect { relation := "Works", arguments := ["alice", "lab"] }.
+-- { relation := "Works", arguments := ["alice", "lab"] }
 
 /-!
-The declaration calls for two arguments. Our atom supplies both. Suppose
-we had given only Alice's name on the very first use of `Works`. We could
-still build that tree in Lean, but the declared arity would already tell
-us that the employment claim is missing an argument.
+The declaration calls for two arguments. Our atom supplies both. If we supplied only Alice's name,
+Lean could still represent that tree. The declared arity would tell
+us the claim is missing an argument.
 -/
 
 example : employment.fitsSignature worksSignature = true := rfl
@@ -145,7 +142,7 @@ name in the atom. The declarations available at a given point form the
 *declaration context*. Before the first declaration the context is empty.
 
 A list would let us search the signatures one by one. Since the atom gives
-us the name directly, let's use that name as a key in a hash map from Lean's
+us the name directly, it can serve as the key in a hash map from Lean's
 standard library. A hash map uses the key to narrow down where to look.
 Its lookup operation, written `map[key]?`, returns `some` value when the key
 is present and `none` when it is absent. The position labels within each
@@ -159,8 +156,8 @@ abbrev Context := Std.HashMap String Signature
 
 /-!
 What if two declarations give the same name different arities? Later uses
-of that name should keep the meaning we gave it. Let's accept a declaration
-only when its name is fresh. Passing the current context to `declare` then
+of that name should keep the meaning we gave it. We therefore accept a
+declaration only when its name is fresh. Passing the current context to `declare` then
 gives us either the context to use from that point on or an explanation of
 why the declaration failed. Lean's `Except String Context` expresses these
 two outcomes.
@@ -181,7 +178,7 @@ namespace Examples
   let knownBefore := before.contains employment.relation
   let knownAfter := after.contains employment.relation
   return (knownBefore, knownAfter)
--- Expected output: Except.ok (false, true)
+-- Except.ok (false, true)
 
 /-!
 The atom carries its arguments in order. Their *roles* come from the
@@ -190,7 +187,7 @@ constant at that position. What does the first pair tell us about Alice?
 -/
 
 #eval worksSignature.labels.zip employment.arguments
--- Expect [("person", "alice"), ("org", "lab")].
+-- [("person", "alice"), ("org", "lab")]
 
 /-!
 Exchanging the arguments puts the lab in the worker's position and Alice
@@ -206,7 +203,7 @@ example : employment ≠ reversedEmployment := by
   decide
 
 #eval reversedEmployment.fitsSignature worksSignature
--- Expected output: true
+-- true
 
 /-!
 Why does the reversed atom still fit? The labels tell us how to read the two
@@ -223,7 +220,7 @@ end Examples
 We can now write an F0 atom entirely in Lean. Even this short claim asks
 the reader to look through a record and a list to see who works where.
 How could we write the same atom as a relation applied directly to its
-arguments? Continue with a written form for facts.
+arguments? That question gives us a reason to design a written form for facts.
 -/
 
 end LogicDsl.F0

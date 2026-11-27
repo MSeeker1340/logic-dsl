@@ -8,13 +8,12 @@ open Verso.Genre Manual
 
 #doc (Manual) "Logic DSLs in Lean" =>
 
-Build a language for recording facts and asking questions about them.
+We will build a language for recording facts and asking questions about them.
 The first chapter starts with relations and ends with a working language
 embedded in Lean. The second chapter adds questions that ask which
 values make a formula hold.
 
-For the implementation of the shared helpers, see the
-{ref "utilities"}[Utilities appendix].
+The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 # A language for recording facts
 
@@ -49,9 +48,8 @@ number := false
 %%%
 
 These listings show how the shared helpers read DSL names, detect
-duplicates, and format query answers. The chapters explain what each
-helper does at its first use, so you can skip this appendix and still
-follow either implementation.
+duplicates, and format query answers. Each chapter explains the helpers as it uses them. The appendix
+collects their implementations in one place.
 
 {includeLiterate "." LogicDsl.Utilities.Names "Reading names" (level := 2)}
 

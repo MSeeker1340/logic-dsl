@@ -7,25 +7,25 @@ set_option doc.verso.suggestions false
 /-!
 A signature tells us which atoms we can form. Declaring `Works(person, org)`
 allows us to ask whether Alice works at the lab. What gives that question
-a truth value? Recall that a binary relation is a set of ordered pairs.
+a truth value? A binary relation is a set of ordered pairs.
 We need to say which set the name `Works` denotes.
 
-Let's take the constant names themselves as our objects. Start each declared
-relation with the empty set. Asserting `Works("alice", "lab")` adds the pair
+In F0, the constant names themselves are our objects. Each declared
+relation starts with an empty set. Asserting `Works("alice", "lab")` adds the pair
 `("alice", "lab")` to the set denoted by `Works`. Checking the same atom asks
 whether that pair belongs to the set at this point. The same pair can belong
 to another relation independently.
 
 How can we represent all those sets in Lean? Each asserted ground atom
-already carries both a relation name and its tuple of constants. Keep a
-single set of these atoms. This gives an *interpretation* of each declared
+already carries both a relation name and its tuple of constants. A
+single set of these atoms gives an *interpretation* of each declared
 relation name, meaning the set of tuples it denotes. Its tuples are exactly
 the argument lists of the stored atoms bearing its name.
 
 A list would be enough to hold the asserted atoms, but checking an
 absent fact would visit every recorded atom. We only need to know whether
-the whole atom is present. Let's use a *hash set*, which stores each distinct
-value once. A hash computed from the atom selects a bucket to search, and
+the whole atom is present. A *hash set* supports that lookup and stores
+each distinct value once. A hash computed from the atom selects a bucket to search, and
 equality distinguishes the atoms in that bucket.
 -/
 
@@ -39,8 +39,8 @@ deriving instance Hashable for GroundAtom
 abbrev FactSet := Std.HashSet GroundAtom
 
 /-!
-Before any assertion, Alice's pair is absent from `Works`. Predict what
-happens when we assert her atom twice. How many distinct facts will we
+Before any assertion, Alice's pair is absent from `Works`. What
+happens when we assert her atom twice? How many distinct facts will we
 have, and will exchanging the two arguments still give us a true claim?
 -/
 
@@ -50,23 +50,23 @@ private def emptyFacts : FactSet := {}
 private def withEmployment := emptyFacts.insert employment
 
 #eval emptyFacts.contains employment
--- Expected output: false
+-- false
 
 #eval withEmployment.contains employment
--- Expected output: true
+-- true
 
 #eval (withEmployment.insert employment).size
--- Expected output: 1
+-- 1
 
 #eval withEmployment.contains reversedEmployment
--- Expected output: false
+-- false
 
 end Examples
 
 /-!
 Membership answers a question about one specified tuple. To read back an
-entire relation, we can use just its name. Keep the atoms with that name
-and take their argument lists.
+entire relation, we can use just its name. The argument lists of the
+atoms with that name are the relation's tuples.
 -/
 
 def FactSet.tuples (facts : FactSet) (relation : String) : List (List String) :=
@@ -74,13 +74,14 @@ def FactSet.tuples (facts : FactSet) (relation : String) : List (List String) :=
   matchingAtoms.map GroundAtom.arguments
 
 /-!
-Suppose Alice works at the lab, Ben works at the clinic, and Zoe visits
-the lab. Assume `Works` and `Visits` have both been declared. Here we build
+In this example Alice works at the lab, Ben works at the clinic, and
+Zoe visits the lab. The example assumes declarations for `Works` and
+`Visits`. Here we build
 the Lean atoms directly to examine the fact set. In a written program the
 elaborator checks each atom against its declaration. Which tuples belong to `Works`? We expect Alice's and Ben's
-pairs. Zoe's atom contributes its pair to `Visits`. Look at the constants
-inside each resulting tuple. Their positions matter, while the set of
-tuples may be enumerated in either order.
+pairs. Zoe's atom contributes its pair to `Visits`. The constants
+retain their positions inside each tuple. The tuples themselves may
+be enumerated in either order.
 -/
 
 namespace Examples
@@ -90,14 +91,13 @@ namespace Examples
   let zoeVisits : GroundAtom := ⟨"Visits", ["zoe", "lab"]⟩
   let facts : FactSet := (withEmployment.insert benWorks).insert zoeVisits
   facts.tuples worksSignature.name
--- Expect [["ben", "clinic"], ["alice", "lab"]] in either order.
+-- [["alice", "lab"], ["ben", "clinic"]]
 
 end Examples
 
 /-!
-We can now check an atom against the facts. Continue with
-writing a complete F0 program to put declaration, assertion,
-and checking together.
+We can now check an atom against the facts. How can we combine
+declaration, assertion, and checking in one F0 program?
 -/
 
 end LogicDsl.F0

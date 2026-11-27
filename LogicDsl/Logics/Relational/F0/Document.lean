@@ -12,12 +12,12 @@ together, we still write Lean code to pass the declaration context to the
 atom elaborator and insert the resulting atom into the fact set. How could
 an author declare relations, assert facts, and ask questions in one F0 program?
 
-Let's put the items in a single `dsl { … }` block and have Lean run them
-in order. The author also needs a way to ask for a result. Writing a bare
-atom asserts it. To ask “Have we recorded this atom?”, let's write
-`#check` followed by the atom. To ask “Which tuples belong to this
-relation?”, let's write `#query` followed by its name. The `#` marks a
-request, following Lean's convention for commands such as `#eval`.
+A single `dsl { … }` block gives Lean an order in which to process
+the items. A bare atom asserts a fact. We also need two ways to ask
+for a result. For “Have we recorded this atom?” we use `#check` followed
+by the atom. For “Which tuples belong to this relation?” we use `#query`
+followed by its name. The `#` marks a request, following Lean's
+convention for commands such as `#eval`.
 
 A check takes the same ground atom that we can assert as a fact. A query
 needs only the declared relation name. Both are items inside the block.
@@ -35,8 +35,8 @@ syntax "#query" ident : f0Item
 syntax "dsl" "{" (f0Item ";")* "}" : command
 
 /-!
-Recall the pattern behind `elabDeclaration` and `elabAtom`.
-Each elaborates one piece of syntax and returns the value its caller needs.
+`elabDeclaration` and `elabAtom` each elaborate one piece of syntax
+and return the value their caller needs.
 At the top level, `elabDocument` composes them. It passes a declaration to
 `elabDeclaration` and uses the resulting context to elaborate later atoms.
 
@@ -50,8 +50,7 @@ are the answers its requests report. That gives `elabDocument` its result type
 When a query runs, we pass the signature's labels and the tuples'
 constant names to `Utilities.formatAssignments`. It puts the labels
 in signature order, quotes the values as in a fact, and sorts the
-results for display. You can skip the formatter's definition and follow
-the query by looking at the tuples it receives.
+results for display. The tuples passed to the formatter are the answers to the query.
 -/
 
 private def elabDocument (items : Array (TSyntax `f0Item)) : CoreM Unit := do
@@ -85,11 +84,10 @@ elab_rules : command
   | `(dsl { $[$items:f0Item;]* }) => liftCoreM (elabDocument items)
 
 /-!
-We can now write the whole employment program in F0. Predict the two
-checks on Alice's employment as you read down the block. By the time the
-query runs, which people and workplaces should it report? Lean reports each
-answer at its request. The comments show the results to compare with your
-predictions.
+We can now write the whole employment program in F0. What should
+each check on Alice's employment return given the facts recorded so far?
+By the time the query runs, which people and workplaces should it report?
+Lean reports each answer at its request.
 -/
 
 dsl {

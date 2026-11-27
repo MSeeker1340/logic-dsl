@@ -23,13 +23,12 @@ open Lean
 identifier, discarding the scope marks that Lean uses for its own names.
 `Utilities.distinctNames` reads labels in the order they were written and
 reports a duplicate at its second occurrence. These are shared utilities.
-For this chapter, you can skip their definitions and follow the names and
-labels they return.
+Their results give us the names and labels for the declaration.
 -/
 
 open LogicDsl.Utilities (identifierName distinctNames)
 
-/-- Read a declaration and extend the context. The backtick in the input type
+/-- The context extended with the parsed declaration. The backtick in the input type
 names the grammar category. Here `TSyntax` carries a tree tagged as an `f0Decl`.
 We use `CoreM` here so that Lean can report an error at the offending name.
 On success the result is the extended F0 declaration context. -/
@@ -41,21 +40,20 @@ def elabDeclaration (context : Context) (source : TSyntax `f0Decl) : CoreM Conte
   -- $labels:ident,* captures the comma-separated identifiers person and org.
   | `(f0Decl| def $relation:ident ($labels:ident,*)) =>
     let name := identifierName relation
-    -- Each label names one position. Keep the names in order and point to
-    -- the second occurrence if two positions would receive the same label.
+    -- Label order determines position. A duplicate is reported at its second occurrence.
     let positionLabels ← distinctNames labels.getElems fun position =>
       m!"duplicate position label '{position}' in relation '{name}'"
     let signature : Signature := { name := name, labels := positionLabels }
     match context.declare signature with
     | .ok extended => return extended
-    -- Attach a duplicate-name error to the identifier the author can change.
+    -- The duplicate-name error points to the offending identifier.
     | .error message => throwErrorAt relation message
   | _ => throwErrorAt source "expected a relation declaration"
 
 /-!
 In the example below the quotation appears to the right of `←`. Used as
 an expression, it builds the parsed declaration that the pattern above takes
-apart. Predict the signature that looking up `Works` will return.
+apart. Which signature should a lookup of `Works` return?
 -/
 
 namespace Examples
@@ -67,20 +65,20 @@ def employmentContext : CoreM Context := do
 #eval show CoreM (Option Signature) from do
   let context ← employmentContext
   return context["Works"]?
--- Expected output: some { name := "Works", labels := ["person", "org"] }
+-- some { name := "Works", labels := ["person", "org"] }
 
 end Examples
 
-/-- Resolve a written relation name at its point of use. Both an atom and
+/-- The signature of a relation at its point of use. Both an atom and
 a request for a whole relation need the signature declared there. -/
 def lookupRelation (context : Context) (relation : Ident) : CoreM Signature := do
   let name := identifierName relation
-  -- On some, bind the signature for the caller. On none, point to the unknown name.
+  -- A missing signature produces a diagnostic at the relation name.
   let some signature := context[name]?
     | throwErrorAt relation "unknown relation '{name}'"
   return signature
 
-/-- Check the argument count of an application of the given signature. -/
+/-- An arity check against the declared signature. -/
 def checkArity (signature : Signature) (source : Syntax) (argumentCount : Nat) : CoreM Unit := do
   unless argumentCount == signature.labels.length do
     throwErrorAt source "relation '{signature.name}' expects {signature.labels.length} arguments, got {argumentCount}"
@@ -102,9 +100,10 @@ def elabAtom (context : Context) (source : TSyntax `f0Atom) : CoreM GroundAtom :
   | _ => throwErrorAt source "expected a ground atom"
 
 /-!
-Run the same missing-argument example twice. Before the declaration we
-expect an unknown name. After it we can say exactly which argument count
-was expected. For this experiment we catch the diagnostic so that we can
+The same incomplete atom gives different diagnostics according to
+whether the relation has been declared. Before the declaration the
+name is unknown. After it the signature gives the expected argument
+count. For this experiment we catch the diagnostic so that we can
 read its text in the output of `#eval`.
 -/
 
@@ -119,18 +118,18 @@ private def tryIncompleteAtom (context : Context) : CoreM String := do
     error.toMessageData.toString
 
 #eval tryIncompleteAtom {}
--- Expected output: "unknown relation 'Works'"
+-- "unknown relation 'Works'"
 
 #eval show CoreM String from do
   let context ← employmentContext
   tryIncompleteAtom context
--- Expected output: "relation 'Works' expects 2 arguments, got 1"
+-- "relation 'Works' expects 2 arguments, got 1"
 
 #eval show CoreM GroundAtom from do
   let context ← employmentContext
   let source ← `(f0Atom| Works("alice", "lab"))
   elabAtom context source
--- Expect { relation := "Works", arguments := ["alice", "lab"] }.
+-- { relation := "Works", arguments := ["alice", "lab"] }
 
 end Examples
 
@@ -153,7 +152,7 @@ uses both results as it works through the items of a block.
 The last example shows that the written atom elaborates to the one we
 built by hand. The arity check tells us that this claim makes sense. To decide
 whether it is true, we need to know which tuples belong to `Works`.
-Continue with checking and recording facts.
+That leads to the meaning of recording and checking a fact.
 -/
 
 end LogicDsl.F0

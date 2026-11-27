@@ -4,11 +4,11 @@ namespace LogicDsl.Utilities
 
 open Lean
 
-/-- Use the object language's spelling, discarding Lean's macro-scope marks. -/
+/-- The object language's spelling of an identifier, without Lean's macro-scope marks. -/
 def identifierName (identifier : Ident) : String :=
   identifier.getId.eraseMacroScopes.toString
 
-/-- Read names in source order and report a duplicate at its second occurrence. -/
+/-- The names in source order, with a diagnostic at the second occurrence of a duplicate. -/
 def distinctNames (identifiers : Array Ident) (duplicate : String → MessageData) :
     CoreM (List String) := do
   let mut names := #[]

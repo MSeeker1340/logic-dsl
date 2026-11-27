@@ -1,5 +1,10 @@
 # Update Log
 
+## 2026-11-27
+
+- Removed the exception for imperative phrasing and applied the rule
+  across the book, including examples and declaration comments. [Tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
+
 ## 2026-11-26
 
 - Restricted simple imperatives throughout the tutorial to cases with a

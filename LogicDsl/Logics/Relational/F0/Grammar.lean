@@ -19,30 +19,30 @@ dsl {
 
 The first line inside the braces names the positions once. In the second
 we can read who works where just by looking at the names in those positions.
-Each line contributes one *item* to the document. Let's give the enclosing
-block a single convention for combining items by following each one with a
-semicolon, including the last. Then we can work out how to read a declaration
+Each line contributes one *item* to the document. The enclosing block
+needs a uniform way to tell where an item ends. A semicolon marks the
+end of every item, including the last. Then we can work out how to read a declaration
 or a fact on its own.
 
 A *surface grammar* gives the rules for writing the constructs of a
 language. A *parser* reads text according to those rules and records how
 its pieces fit together in a syntax tree. We can extend Lean's parser
-with rules of our own. For the declaration in our sketch, use `def` to
-introduce a relation name and put its position labels in parentheses.
+with rules of our own. In the sketch, `def` introduces a relation
+name, followed by its position labels in parentheses.
 
 In Lean, a *syntax category* groups forms that can occur in the same place.
 The command `declare_syntax_cat` gives our items a category, and `syntax`
 adds a rule to it. Lean registers a category under the name we write, even
 inside a `namespace`. Calling it `f0Item` leaves other languages free to
-declare categories for their own items. Give declarations their own category,
-`f0Decl`, so that later we can pass a whole declaration to its elaborator.
+declare categories for their own items. A category for declarations,
+`f0Decl`, lets us pass a whole declaration to its elaborator.
 The rule `syntax f0Decl : f0Item` lets a declaration occupy an item position.
 
-Read the declaration rule below from left to right. The quoted pieces give the
-literal keyword and punctuation. Lean's `ident` recognizes an identifier.
+The declaration rule follows the input from left to right. The quoted
+pieces give the literal keyword and punctuation. Lean's `ident` recognizes an identifier.
 Lean provides `,*` as shorthand for a comma-separated list of zero or more
-elements. So `ident,*` can be empty. For a nonempty list, read one identifier,
-then repeat “comma followed by another identifier” as often as needed.
+elements. So `ident,*` can be empty. A nonempty list starts with one identifier, followed by zero or more
+comma-and-identifier pairs.
 Each comma promises another label.
 The category after the colon tells Lean what the whole rule recognizes.
 -/
@@ -55,7 +55,7 @@ syntax "def" ident "(" ident,* ")" : f0Decl
 syntax f0Decl : f0Item
 
 /-!
-Read `def Works(person, org)` by hand. The identifier after `def` supplies
+In `def Works(person, org)`, the identifier after `def` supplies
 the name of the signature. Between the parentheses we find its two labels,
 `person` and `org`, in that order. If we drop the comma, the rule allows
 no way to read `org` immediately after `person`. If we add a comma after
@@ -68,8 +68,8 @@ name, and the text. It succeeds if the rule consumes the entire input.
 
 `Lean.CoreM` is Lean's monad for computations that use services from Lean
 itself. Here `Lean.getEnv` gives us the environment
-in which we just registered our grammar. Read `Lean.CoreM Bool` as “a
-computation that Lean can run to produce a Boolean.” A backtick before the
+in which we just registered our grammar. `Lean.CoreM Bool` describes a computation that Lean can run to produce
+a Boolean. A backtick before the
 category name passes it as a Lean name, and `isOk` tells us whether parsing
 succeeded.
 -/
@@ -82,26 +82,25 @@ private def readsAsItem (text : String) : Lean.CoreM Bool := do
   return result.isOk
 
 #eval readsAsItem "def Works(person, org)"
--- Expected output: true
+-- true
 
 #eval readsAsItem "def Works(person org)"
--- Expected output: false
+-- false
 
 #eval readsAsItem "def Works(person, org,)"
--- Expected output: false
+-- false
 
 end Examples
 
 /-!
 How shall we write a ground atom? We can again put the relation name first
 and give its arguments in parentheses. Here each argument names an object.
-Let's write those names as quoted strings, so that a reader can distinguish
-a constant from a position label. Lean's `str` recognizes a string literal,
+Quoted strings distinguish object names from position labels. Lean's `str` recognizes a string literal,
 and `str,*` gives us the same comma convention we used for labels.
 
 An atom can serve both as a fact to record and as a claim we want to check.
-Give the atom its own category so we can use the same form in both places.
-To let the author assert it as a fact, admit an atom as an item.
+A separate category lets both uses share the same rule. Admitting an
+atom as an item gives the author a way to assert it as a fact.
 -/
 
 declare_syntax_cat f0Atom
@@ -120,13 +119,13 @@ of the fact exactly as an author would write them.
 namespace Examples
 
 #eval readsAsItem r#"Works("alice", "lab")"#
--- Expected output: true
+-- true
 
 #eval readsAsItem "Works(alice, lab)"
--- Expected output: false
+-- false
 
 #eval readsAsItem r#"Works("alice")"#
--- Expected output: true
+-- true
 
 end Examples
 
@@ -134,8 +133,8 @@ end Examples
 Why does the last input parse? A single string is a valid comma-separated
 list. The parser recognizes how each item was written. We can already
 work with signatures and ground atoms in Lean. How can we build those
-values from the trees our grammar recognizes? Continue with
-translating surface syntax into the F0 AST.
+values from the trees our grammar recognizes? That translation takes
+us from the written form to the abstract syntax.
 -/
 
 end LogicDsl.F0

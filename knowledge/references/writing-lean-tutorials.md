@@ -3,7 +3,7 @@ type: Reading Guide
 title: "Writing a Lean Tutorial That Builds a Language"
 description: "Uses worked passages from two official Lean books to guide the progression of ideas, proofs, and examples in the teaching library."
 tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-26T09:36:18Z
+timestamp: 2026-11-27T01:45:23Z
 ---
 
 # Writing a Lean Tutorial That Builds a Language
@@ -87,11 +87,10 @@ implementation and proofs. A recursive call or induction hypothesis
 enters the narrative when the structure of the problem calls for it.
 [Project overview](../project/overview.md#developing-a-fragment)
 
-Simple imperatives are exceptional throughout the tutorial, including
-headings, example walkthroughs, and declaration comments. They need a
-specific reason, such as an exercise that asks the reader to do something.
-In expository passages, the prose follows the designer's reasoning from
-the problem to the choice it motivates.
+The tutorial avoids imperative phrasing throughout, including headings,
+exercises, example walkthroughs, and declaration comments. Statements
+follow the designer's reasoning from the problem to the choice it
+motivates. Questions invite the reader to work out a consequence.
 
 For example, F0 records facts about named relations. A fact must identify the
 relation and preserve the order of its arguments. An employment example makes
