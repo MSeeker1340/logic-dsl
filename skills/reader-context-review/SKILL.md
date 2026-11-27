@@ -1,6 +1,6 @@
 ---
 name: reader-context-review
-description: Review tutorial or explanatory text in reading order to find concepts, syntax, or design choices that the reader is expected to use before the text has motivated and introduced them. Produces findings for the author to review.
+description: Review tutorial or explanatory text in reading order and map each concept to its first mention, first use, actual introduction, and rationale. Use to identify gaps in what the reader is expected to know.
 ---
 
 # Reader-context review
@@ -14,8 +14,15 @@ The review follows what a first-time reader can know at each point in the text. 
 3. Check the introduction itself. The reader should encounter the problem, question, or example that calls for the new concept, followed by enough explanation to understand the first use. A question can assume an unexplained feature just as easily as a statement can. An explicitly tentative sketch can introduce an idea if its role is clear and the reader can follow it with the context already provided. Track that idea as tentative until the text develops it.
 4. Finish the full requested reading pass. Track repeated uses of concepts that surfaced too early and where the missing explanation eventually arrives. Also check whether later passages depend on features that are only proposed, or on mechanisms whose roles were never established. Review what each passage expects the reader to infer instead of searching only for particular words or sentence forms.
 
-## Findings for the author
+## Concept map for the author
 
-Report findings in reading order. Each finding identifies the location and exact wording or construct, what the reader knows there, what is missing, and the smallest plausible change in sequence or explanation. Group later occurrences that depend on the same missing introduction and give their locations. Distinguish a missing prerequisite from a legitimate preview or an unfamiliar detail the audience is expected to know. State any uncertainty about the intended audience or reading order that affects a finding.
+Produce one row for every concept introduced or newly relied on in the reviewed text, including concepts introduced successfully. Order rows by the reader's first encounter, including implicit use. A familiar concept with a new role gets its own row. State the assumed audience and reading order above the map.
 
-This is a review of the text as written. Proposed repairs are for the author's consideration unless revisions are also requested.
+| Concept or new role | First mention and first reliance | Actual introduction and rationale | Dependent passages and proposed repair |
+| --- | --- | --- | --- |
+
+- **First mention and first reliance** gives the location and a short phrase or construct for each. If the same passage does both, one location suffices. A preview is identified as such.
+- **Actual introduction and rationale** locates where the text explains what the concept means and summarizes the problem or example that motivates it in one sentence. When meaning or rationale is missing, identify which is missing. When either arrives after the first use, give its actual location. For a prerequisite, cite the earlier passage or the stated audience background.
+- **Dependent passages and proposed repair** records the locations that rely on an unresolved introduction, what each expects the reader to infer, and the smallest plausible repair. Related occurrences can share a row. For a concept introduced in time, this column can be empty.
+
+Locations should let the author find the passage directly, using a file and line, a section and quoted phrase, or a page and paragraph. The map describes the text as written. Proposed repairs are for the author's consideration unless revisions are also requested.

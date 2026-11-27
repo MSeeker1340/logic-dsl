@@ -3,7 +3,7 @@ type: Reading Guide
 title: "Writing a Lean Tutorial That Builds a Language"
 description: "Uses worked passages from two official Lean books to guide the progression of ideas, proofs, and examples in the teaching library."
 tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-27T03:23:54Z
+timestamp: 2026-11-27T03:38:27Z
 ---
 
 # Writing a Lean Tutorial That Builds a Language
@@ -123,10 +123,12 @@ name but leaves the reader to infer where the demonstration ends. Keep the
 dependency pointing from the example to the implementation so that skipping
 the example leaves the construction intact.
 
-On a final read, skim just the prose between code blocks. At each transition,
-try to say what the reader now knows and what question is still open. If the
-only answer is “the next definition handles queries,” return to the preceding
-fact or result and identify exactly what the reader still cannot express.
-Then scan the Lean declarations on their own. A reader should be able to
-locate the implementation, recognize each example's boundaries, and rejoin
-the argument after it.
+After every major write or rewrite, run the
+[reader-context-review skill](../../skills/reader-context-review/SKILL.md)
+on the revised text in its actual reading order, with the preceding
+sections as context. The review produces a concept map that locates each
+introduction and its rationale in relation to its first use. In the
+literate book, the reading order includes the code, examples, and prose as
+they appear together. The final review also checks that a reader can find
+the implementation, recognize each example's boundaries, and rejoin the
+argument after the example.

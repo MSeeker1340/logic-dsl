@@ -2,6 +2,9 @@
 
 ## 2026-11-27
 
+- Added a reader-context concept map to the completion criteria for major
+  tutorial writes and rewrites. [Tutorial writing guide](./writing-lean-tutorials.md#making-examples-recognizable-in-the-source)
+
 - Removed the imperative-phrasing rule from the [tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project) after review shifted to what the reader knows when each concept appears.
 
 - Removed the exception for imperative phrasing and applied the rule
