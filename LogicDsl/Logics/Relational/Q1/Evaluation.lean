@@ -6,33 +6,25 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-In Chapter 1, the `dsl` elaborator answered `#check` by looking for a
-ground atom in the facts recorded so far. It answered `#query` by
-collecting the tuples of a named relation. To answer a request based
-on a formula, the elaborator will need a test for whether that formula
-holds under given values for its free variables. A check can apply
-the test to a closed formula, and a query can use it to find satisfying
-assignments. Both use the facts visible at the request.
+Does Alice work for an organization in New Zealand? The `dsl`
+elaborator needs to answer using the facts visible at the request.
+Here are two facts it could have recorded.
 
-In the staffing formula, once we have a value for `person`, which
-values should we try for `org`? An existential test can stop as soon
-as it finds a witness.
-To return false, the evaluator needs to know when it has exhausted the
-possibilities. The recorded facts are our description of the objects
-we know about, so we take the names that occur there as our candidates.
-This finite collection is the *active domain*.
+```
+Works("alice", "lab")
+Located("lab", "nz")
+```
 
-For the staffing example those names are `"alice"`, `"lab"`, `"ben"`,
-`"clinic"`, and `"nz"`. With `person` set to `"ben"`, just one choice
-for `org` passes the employment test, namely `"clinic"`. That choice
-fails the location test. We have accounted for every candidate, so
-the existential is false for Ben.
+The formula to test is `∃ org, Works("alice", org) ∧ Located(org, "nz")`.
+Both atoms hold when `org` is `"lab"`, so the existential is true.
+The elaborator can use this same test while trying values for a query's
+free variables.
 
-If we change `Located(org, "nz")` to `Located(org, "au")` and keep
-the same facts, the literal still names `"au"`. The candidates for
-`org` stay the same because the facts stay the same. Zero-argument
-facts can hold even with an empty active domain. A binder over that
-domain has no witness.
+Which names can we try as witnesses? We take the names in the recorded
+facts as our candidates. This finite set is the *active domain*. Here it
+contains `"alice"`, `"lab"`, and `"nz"`. If the formula mentions `"au"`
+in place of `"nz"`, the literal denotes `"au"` and the candidates stay
+the same. With no names in the facts, an existential has no witness.
 -/
 
 namespace LogicDsl.Q1
@@ -100,11 +92,11 @@ def Formula.eval (facts : FactSet) (domain : List String) : Formula → Assignme
     domain.any fun value => body.eval facts domain (assignment.bind name value)
 
 /-!
-Section 2.1 instantiated a formula by putting a constant wherever a
-variable occurs free. We can get the same result by carrying the value
-in an assignment until an atom needs it. At a quantifier with the same name, its
-witness takes precedence. At a quantifier with a different name, the
-two bindings affect different lookups.
+In `Works("alice", org) ∧ Located(org, "nz")`, assigning `"lab"` to
+`org` has the same effect as substituting `"lab"` into both atoms.
+The theorem below extends that observation to formulas with binders.
+A quantifier for the same name supplies its own witness. With two
+different names, the bindings affect different lookups.
 -/
 
 /-- Substituting a constant has the same effect as assigning its value. -/
@@ -145,9 +137,10 @@ def Formula.holds (formula : Formula) (facts : FactSet) : Bool :=
   formula.eval facts (activeDomain facts) Assignment.empty
 
 /-!
-Now we can test the staffing formula for any value of `person`. To
-find all the people who qualify, we can try each candidate and keep
-the ones that make the formula hold. With several free variables,
+The earlier test fixed Alice's name. If we put `person` in that
+position, we can ask which people qualify under
+`∃ org, Works(person, org) ∧ Located(org, "nz")`. We try each candidate
+for `person` and keep the ones that make the formula hold. With several free variables,
 we also need an order for reporting their values. The evaluator can
 take an ordered list of names, bind the first to each candidate in
 turn, and recurse on the rest.
@@ -178,9 +171,10 @@ def Formula.answers (body : Formula) (outputs : List String) (facts : FactSet) :
 namespace Examples
 
 /-!
+The Lean example uses `staffBody` for the formula with `person` free.
 If Alice works at both the lab and the clinic and both are in New
-Zealand, either workplace makes the conjunction hold. How many
-answers does this give when the only output is `person`?
+Zealand, either workplace makes the conjunction hold. How many answers
+does this give when the only output is `person`?
 -/
 
 #eval
@@ -258,7 +252,7 @@ theorem Formula.holds_mono (formula : Formula) {before after : FactSet}
 /-!
 A formula that holds can keep its old witness as we record more facts.
 An insertion can also supply a witness that was missing earlier. How
-can we ask the same staffing question again as the facts change?
+can we ask again who works for a New Zealand organization as the facts change?
 -/
 
 end LogicDsl.Q1
