@@ -3,7 +3,7 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-26T08:41:30Z
+timestamp: 2026-11-27T09:25:00Z
 ---
 
 # Logic DSL Project
@@ -208,7 +208,7 @@ logic’s definitions without importing syntax extensions.
 | `LogicDsl/Logics/<Family>/<Language>/` | The fragment's AST, semantics, parser, elaborator, and any execution or example modules |
 | Sibling `<Language>.lean` | Public entry point for the fragment |
 | `LogicDsl/Core/` | Place for semantic interfaces once multiple implementations need them |
-| `LogicDsl/Utilities/` | Logic-independent helpers shared across implementations, including name reading and answer formatting |
+| `LogicDsl/Utilities/` | Logic-independent frontend helpers for reading names, formatting answers, and proving syntax-size decreases |
 
 <a id="query-result-metadata"></a>
 

@@ -2,6 +2,10 @@
 
 ## 2026-11-27
 
+- Moved the syntax-size lemma to the Utilities appendix, so the Q1
+  [elaboration walkthrough](./s2-progress.md#3-elaborating-terms-and-formulas--elaborationlean)
+  can state the measure and link to the proof.
+
 - Matched F0's elaborator interface in Q1 with a formula context holding
   relation signatures and variable scope. The [chapter plan](./s2-progress.md#3-elaborating-terms-and-formulas--elaborationlean)
   places the recursive walkthrough and termination argument after the

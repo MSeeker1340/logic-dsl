@@ -1,6 +1,7 @@
 import LogicDsl.Logics.Relational.F0.Elaboration
 import LogicDsl.Logics.Relational.Q1.AbstractSyntax
 import LogicDsl.Logics.Relational.Q1.Grammar
+import LogicDsl.Utilities.Syntax
 
 set_option doc.verso true
 set_option doc.verso.suggestions false
@@ -92,22 +93,9 @@ def elabFormula (context : FormulaContext)
 termination_by sizeOf source.raw
 decreasing_by
   all_goals
-    apply elabFormula.sizeOf_getArg_lt
-    intro missing
-    simp_all (config := { zetaDelta := true }) [Syntax.isOfKind, Syntax.getKind]
-where
-  sizeOf_getArg_lt (source : Syntax) (index : Nat)
-      (present : source ≠ .missing) : sizeOf (source.getArg index) < sizeOf source := by
-    cases source with
-    | missing => contradiction
-    | node info kind args =>
-      by_cases inBounds : index < args.size
-      · simp [Syntax.getArg, Array.getD, inBounds]
-        have smaller := Array.sizeOf_getElem args index inBounds
-        omega
-      · cases info <;> simp [Syntax.getArg, Array.getD, inBounds] <;> omega
-    | atom info value => cases info <;> simp [Syntax.getArg] <;> omega
-    | ident info rawValue value preresolved => cases info <;> simp [Syntax.getArg] <;> omega
+    apply Utilities.sizeOf_getArg_lt_of_kind
+    · assumption
+    · decide
 
 /-!
 # How the context reaches each term
@@ -130,19 +118,10 @@ Each recursive call follows a child of the parsed syntax. The
 syntax, `sizeOf source.raw`, that decreases. The `termination_by`
 clause names this measure.
 
-A quotation capture gives us another `TSyntax` value tagged with
-its category. The tag carries no proof about the size of the
-captured child. When Lean compiles the pattern, it checks the
-parent's syntax kind and retrieves children with `Syntax.getArg`.
-The local lemma `sizeOf_getArg_lt` shows that an in-bounds child is
-smaller than its parent's array of children, which is itself
-smaller than the parent. If the index is out of bounds, `getArg`
-returns `Syntax.missing`, which is smaller than any nonmissing parent.
-
-The remaining obligation in `decreasing_by` is that the parent is
-nonmissing. A successful kind check rules out `Syntax.missing`.
-The pattern creates local names for the matched syntax, and
-`zetaDelta` lets `simp_all` unfold them to use that kind check.
+The proof uses the kind check that a quotation pattern performs
+before it extracts a child. That check lets us apply a general
+syntax-size lemma. Its proof is in the appendix.
+[Smaller syntax children](Utilities/#Logic-DSLs-in-Lean--Utilities--Smaller-syntax-children)
 
 # Checking the two parses
 

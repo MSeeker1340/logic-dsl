@@ -1,6 +1,7 @@
 import VersoManual
 import LogicDsl.Utilities.Answers
 import LogicDsl.Utilities.Names
+import LogicDsl.Utilities.Syntax
 import LogicDsl.Logics.Relational.F0
 import LogicDsl.Logics.Relational.Q1
 
@@ -47,10 +48,13 @@ tag := "utilities"
 number := false
 %%%
 
-These listings show how the shared helpers read DSL names, detect
-duplicates, and format query answers. Each chapter explains the helpers as it uses them. The appendix
+These listings show how the helpers read DSL names, detect duplicates,
+format query answers, and prove that a syntax child is smaller than its
+parent. Each chapter explains the helpers as it uses them. The appendix
 collects their implementations in one place.
 
 {includeLiterate "." LogicDsl.Utilities.Names "Reading names" (level := 2)}
 
 {includeLiterate "." LogicDsl.Utilities.Answers "Formatting answers" (level := 2)}
+
+{includeLiterate "." LogicDsl.Utilities.Syntax "Smaller syntax children" (level := 2)}

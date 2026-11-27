@@ -3,7 +3,7 @@ type: Module Plan
 title: "Conjunctive Queries"
 description: "Records the second chapter's reading order, query contract, and verified examples and proofs."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-27T05:46:10Z
+timestamp: 2026-11-27T09:25:00Z
 ---
 
 # Conjunctive queries
@@ -80,7 +80,8 @@ Start from F0's interface for elaborating an atom. Use the two parses
 from section 2 to motivate a formula context that adds variable scope
 to F0's signature context. Build term and formula elaborators with the
 same context-and-syntax interface. Then trace the recursive calls that
-carry scope and explain the proof that syntax size decreases. Compare
+carry scope and explain why syntax size decreases. The Utilities
+appendix gives the proof behind the syntax-size lemma. Compare
 the two parses with `person` supplied explicitly, and demonstrate an
 arity error separately. An elaborated formula can now be checked
 against a particular set of facts.
