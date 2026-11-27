@@ -20,11 +20,18 @@ Both atoms hold when `org` is `"lab"`, so the existential is true.
 The elaborator can use this same test while trying values for a query's
 free variables.
 
-Which names can we try as witnesses? We take the names in the recorded
-facts as our candidates. This finite set is the *active domain*. Here it
-contains `"alice"`, `"lab"`, and `"nz"`. If the formula mentions `"au"`
-in place of `"nz"`, the literal denotes `"au"` and the candidates stay
-the same. With no names in the facts, an existential has no witness.
+In F0, object names themselves are the objects. Any string we could
+write as a constant is a possible object. A ground check supplies all
+its arguments, so it can test the fact directly without ranging over
+those names.
+
+With `∃ org`, we need a range for witnesses. An open range would
+include every possible object name, even ones that never appear in
+the document. For Q1 we close the search over the *active domain*,
+the finite set of names in the recorded facts. In this example those
+names are `"alice"`, `"lab"`, and `"nz"`. A literal such as `"au"` can
+still name an object in a formula. It becomes a candidate for `org`
+only if it occurs in a recorded fact.
 -/
 
 namespace LogicDsl.Q1
