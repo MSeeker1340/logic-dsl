@@ -54,10 +54,19 @@ list. Once we reach an atom, Chapter 1's signature lookup and arity
 check still apply. The scope we carried down supplies the additional
 input that `elabTerm` needs for each argument.
 
-`elabFormula` follows this walk through the parsed tree. A quotation
-capture gives us the syntax of a child, but Lean's termination checker
-cannot infer from the capture that the child is smaller. `partial`
-lets the elaborator run without a termination proof.
+`elabFormula` recurses on the children of the parsed node. For example,
+the binder pattern captures `body` as another `TSyntax` value. The
+capture gives us the body to elaborate, but Lean's termination checker
+cannot infer from the quotation pattern that `body` is smaller than
+`source`.
+
+We use `partial` so Lean can compile this walk without a termination
+proof. When Lean runs the `CoreM` action, it executes the recursive
+body and returns a `Formula` on success. Lean's kernel treats
+`elabFormula` as opaque, so a proof cannot unfold it to compute the
+result. Running the action is enough for the examples below and for
+the `dsl` command we will extend later in the chapter.
+[Partial functions in the Lean reference](https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#partial-functions)
 -/
 
 /-- The formula denoted by the input in the given relation and variable contexts. -/
