@@ -150,9 +150,9 @@ does this give when the only output is `person`?
 end Examples
 
 /-!
-The example supplied a fact set directly. A `dsl` document can assert
-new facts between requests. How do we pass the facts visible at each
-request to the evaluator?
+The Lean example calls the evaluator directly with the staffing formula
+and its output variable. How can we give that formula a name so we can
+query it from a `dsl` document?
 -/
 
 end LogicDsl.Q1

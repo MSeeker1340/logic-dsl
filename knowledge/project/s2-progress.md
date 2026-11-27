@@ -3,7 +3,7 @@ type: Module Plan
 title: "Conjunctive Queries"
 description: "Records the second chapter's reading order, query contract, and verified examples and proofs."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-27T13:06:45Z
+timestamp: 2026-11-27T13:08:50Z
 ---
 
 # Conjunctive queries
@@ -95,10 +95,10 @@ atom. For a conjunction, pass the same assignment to both sides. For
 an existential, evaluate the body with the assignment updated for each
 candidate in turn. Use that evaluator to keep the output tuples that
 satisfy the body. Give Alice two qualifying workplaces in
-an executable example and predict one answer. The runner still needs to
-pass the facts visible at each request to the evaluator.
+an executable example and predict one answer. Ask how to give the
+staffing formula a name so a document can query it.
 
-### 5. Querying a defined relation as facts change — `Document.lean`
+### 5. Defining and querying relations — `Document.lean`
 
 Extend S1's document loop with relation definitions and formula checks.
 In a definition, the signature labels become parameters for the free

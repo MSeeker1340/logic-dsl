@@ -7,11 +7,10 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-We can now find the people who satisfy the staffing formula. How can
-we ask the same question again after recording another fact? In
-Chapter 1, `#query` gave us a way to ask about a relation by name.
-We can use that same request for the staffing question if we give its
-formula a name and record which free variables to report.
+We can now find the people who satisfy the staffing formula. In
+Chapter 1, `#query` let us retrieve the tuples of a named relation.
+To use the same request for the staffing formula, we need a definition
+that gives it a name and specifies which variables to report.
 
 An F0 signature already gives us a name and ordered position labels.
 In a relation definition, each label also names a free variable in the
@@ -121,11 +120,11 @@ elab_rules : command
   | `(dsl { $[$items:q1Item;]* }) => liftCoreM (elabDocument items)
 
 /-!
-The program asks about the same defined relation twice. The two requests
-see different facts because Bob's employment is asserted between them.
-Which person gains a witness, and which earlier witness still works?
-The intervening `#check` binds `person` as well, so it can answer yes
-as soon as it finds one person who works at the lab.
+What does each request report? `#query StaffInNewZealand` reports
+the people who satisfy the definition using the facts at that request.
+The header includes `person`, and the body binds `org` locally.
+The `#check` asks whether anyone works at the lab. It binds `person`
+and returns a truth value.
 -/
 
 dsl {
@@ -143,11 +142,10 @@ dsl {
 }
 
 /-!
-The two queries evaluated one formula against different facts. We can
-also hold the facts fixed and compare two formulas. In the grammar,
-moving a parenthesis changed the scope of `org`. Under what condition
-can we move an existential across a conjunction and get the same truth
-value for every assignment?
+The body of `StaffInNewZealand` uses `org` in both atoms. In the
+grammar section, moving a parenthesis changed which atoms were in the
+scope of `org`. When can we move an existential across a conjunction
+without changing the truth value?
 -/
 
 end LogicDsl.Q1

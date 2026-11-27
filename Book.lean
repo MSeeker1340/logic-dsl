@@ -38,7 +38,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Relational.Q1.Evaluation "Finding witnesses and answers" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.Q1.Document "Querying a defined relation as facts change" (level := 2)}
+{includeLiterate "." LogicDsl.Logics.Relational.Q1.Document "Defining and querying relations" (level := 2)}
 
 {includeLiterate "." LogicDsl.Logics.Relational.Q1.Laws "When can a binder move?" (level := 2)}
 

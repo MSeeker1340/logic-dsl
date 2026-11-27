@@ -2,6 +2,9 @@
 
 ## 2026-11-27
 
+- Framed [section 2.5](./s2-progress.md#5-defining-and-querying-relations--documentlean)
+  around naming formulas and querying the resulting relations.
+
 - Removed the monotonicity proofs from [Q1 evaluation](./s2-progress.md#4-finding-witnesses-and-answers--evaluationlean).
   The chapter moves from computing projected answers to evaluating requests
   with the facts visible at their positions.
