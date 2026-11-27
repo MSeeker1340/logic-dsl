@@ -201,9 +201,10 @@ Except.error "relation 'Works' expects 2 arguments, got 1"
 end Examples
 
 /-!
-Elaboration has given us the formula we built by hand in §2.1.
-We can now ask what happens when `person` gets a value. For Alice
-or Ben, is there an `org` that makes both atoms hold in the facts?
+We have recovered the formula we built by hand in §2.1. What will the
+`dsl` elaborator need to answer a request about it? Given Alice or Ben
+for `person`, it needs a test for whether some `org` makes both atoms
+hold in the recorded facts.
 -/
 
 end LogicDsl.Q1

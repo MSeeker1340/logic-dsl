@@ -6,12 +6,17 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Elaboration establishes where the names in a formula come from.
-Evaluation asks whether the formula holds for particular values of its
-free variables and a particular set of facts. For an existential we
-must find a value that makes its body hold.
+In Chapter 1, the `dsl` elaborator answered `#check` by looking for a
+ground atom in the facts recorded so far. It answered `#query` by
+collecting the tuples of a named relation. To answer a request based
+on a formula, the elaborator will need a test for whether that formula
+holds under given values for its free variables. A check can apply
+the test to a closed formula, and a query can use it to find satisfying
+assignments. Both use the facts visible at the request.
 
-A successful existential test can stop as soon as it finds a witness.
+In the staffing formula, once we have a value for `person`, which
+values should we try for `org`? An existential test can stop as soon
+as it finds a witness.
 To return false, the evaluator needs to know when it has exhausted the
 possibilities. The recorded facts are our description of the objects
 we know about, so we take the names that occur there as our candidates.
