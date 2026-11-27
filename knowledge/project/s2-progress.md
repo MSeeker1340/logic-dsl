@@ -3,7 +3,7 @@ type: Module Plan
 title: "Conjunctive Queries"
 description: "Records the second chapter's reading order, query contract, and verified examples and proofs."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-27T13:49:52Z
+timestamp: 2026-11-27T13:53:44Z
 ---
 
 # Conjunctive queries
@@ -115,11 +115,11 @@ Compare `(∃ org, Works(person, org)) ∧ Located("lab", "nz")` with
 `∃ org, Works(person, org) ∧ Located("lab", "nz")`. The location test
 has the same truth value for every choice of `org`. Define formula
 equivalence as equality of truth values for every choice of facts,
-domain, and assignment. To prove the general law, first show that
-evaluating a formula depends only on the values of its free variables.
-Then use that result to carry the same witness in both directions.
-The two formulas are equivalent when the bound variable has no free
-occurrence in the other conjunct.
+domain, and assignment. The scope law says the two formulas are
+equivalent when the bound variable has no free occurrence in the
+other conjunct. A private lemma shows that agreement on a formula's
+free variables preserves its truth. Use the lemma to carry the same
+witness in both directions.
 
 Show why the condition matters by replacing the location test with
 `Located(org, "nz")`. With Alice at the lab, the clinic in New Zealand,
@@ -172,7 +172,7 @@ independent blocks, and diagnostics for scope, arity, and conflicting declaratio
 The [evaluation module](../../LogicDsl/Logics/Relational/Q1/Evaluation.lean)
 computes one answer for Alice with two witnesses. The
 [laws module](../../LogicDsl/Logics/Relational/Q1/Laws.lean) proves the
-free-variable agreement theorem and the binder-movement equivalence.
+binder-movement equivalence using a private lemma about free-variable agreement.
 The scope counterexample evaluates to `(true, false)`. Lean reported only
 `propext`, `Classical.choice`, and `Quot.sound` as axioms for the checked
 results.

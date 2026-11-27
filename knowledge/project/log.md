@@ -2,6 +2,9 @@
 
 ## 2026-11-27
 
+- Made free-variable agreement a private lemma supporting the
+  [Q1 scope law](./s2-progress.md#6-when-can-a-binder-move--lawslean).
+
 - Introduced `Formula.Equivalent` before the [Q1 scope law](./s2-progress.md#6-when-can-a-binder-move--lawslean)
   and used it in the statement of `Formula.move_exists`.
 

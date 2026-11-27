@@ -38,11 +38,12 @@ def Formula.Equivalent (first second : Formula) : Prop :=
     first.eval facts domain assignment = second.eval facts domain assignment
 
 /-!
-What if the location atom were a whole formula? The free variables we
-computed in the first section tell us which parts of the assignment
-can affect its truth. If two assignments agree on every free variable
-of a formula, evaluating the formula under either one should give the
-same result. This follows by induction. An atom uses
+To prove the scope law, we need to show that binding the witness
+leaves the right conjunct's truth value alone. By the following
+lemma, it suffices to check that the two assignments agree on each
+of the conjunct's free variables.
+
+The proof works by induction on the formula. An atom uses
 agreement to read its arguments. Each part of a conjunction inherits
 agreement on its own free variables. For an existential, we compare
 the two evaluations one witness at a time. Using the same witness on
@@ -52,7 +53,7 @@ enclosing formula.
 -/
 
 /-- Agreement on the free variables suffices for equal evaluation. -/
-theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (domain : List String)
+private theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (domain : List String)
     (first second : Assignment)
     (agree : ∀ name ∈ formula.freeVariables, first[name]? = second[name]?) :
     formula.eval facts domain first = formula.eval facts domain second := by
@@ -84,10 +85,9 @@ theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (domain :
       cases term <;> simp_all [Term.value, List.mapM_cons]
 
 /-!
-The agreement theorem tells us when the right conjunct can share
-the scope of the binder. If the bound name has no free occurrence
-there, the new binding leaves all values the right conjunct needs
-unchanged. The name can still occur there under another binder.
+If the bound name has no free occurrence in the right conjunct,
+the new binding leaves all its free variables unchanged. The name
+can still occur there under another binder.
 
 A witness for the left conjunct then works for the combined body,
 and a witness for the combined body still works for the left
