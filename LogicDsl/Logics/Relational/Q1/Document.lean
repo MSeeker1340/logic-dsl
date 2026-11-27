@@ -52,18 +52,18 @@ formula by inspecting its free occurrences.
 
 `elabDefinition` follows the pattern of `elabDeclaration`. It takes
 the current context and the parsed definition, then returns the extended
-context. It reuses F0's declaration elaborator to register the
-signature and stores the elaborated formula under the same name.
-Atoms refer to recorded facts, so only relations without a formula
-body are in scope for them.
+context. It reuses F0's declaration elaborator to register the signature
+in `signatures` and stores the formula in `definitions` under the same
+relation name. Atoms refer to recorded facts, so `baseSignatures` gives
+them the signatures of relations without definitions.
 -/
 
 private structure DocumentContext where
-  relations : F0.Context := {}
-  bodies : Std.HashMap String Formula := {}
+  signatures : F0.Context := {}
+  definitions : Std.HashMap String Formula := {}
 
-private def DocumentContext.baseRelations (context : DocumentContext) : F0.Context :=
-  context.relations.filter fun name _ => !context.bodies.contains name
+private def DocumentContext.baseSignatures (context : DocumentContext) : F0.Context :=
+  context.signatures.filter fun name _ => !context.definitions.contains name
 
 private def elabDefinition (context : DocumentContext)
     (source : TSyntax `q1Definition) : CoreM DocumentContext := do
@@ -71,16 +71,16 @@ private def elabDefinition (context : DocumentContext)
     | throwErrorAt source "expected a relation definition"
   let `(f0Decl| def $relation:ident ($outputs:ident,*)) := header
     | throwErrorAt header "expected a relation signature"
-  let extended ← F0.elabDeclaration context.relations header
-  let signature ← F0.lookupRelation extended relation
+  let signatures ← F0.elabDeclaration context.signatures header
+  let signature ← F0.lookupRelation signatures relation
   let formulaContext : FormulaContext :=
-    { relations := context.baseRelations, scope := signature.labels }
+    { relations := context.baseSignatures, scope := signature.labels }
   let body ← elabFormula formulaContext formula
   let free := body.freeVariables
   for output in outputs.getElems do
     unless free.contains (identifierName output) do
       throwErrorAt output "output variable '{identifierName output}' has no free occurrence in the relation body"
-  return { relations := extended, bodies := context.bodies.insert signature.name body }
+  return { signatures, definitions := context.definitions.insert signature.name body }
 
 /-!
 With a place to store each definition, we can now run the items in
@@ -102,17 +102,17 @@ private def elabDocument (items : Array (TSyntax `q1Item)) : CoreM Unit := do
     | `(q1Item| $definition:q1Definition) =>
       context ← elabDefinition context definition
     | `(q1Item| $declaration:f0Decl) =>
-      let relations ← F0.elabDeclaration context.relations declaration
-      context := { context with relations }
+      let signatures ← F0.elabDeclaration context.signatures declaration
+      context := { context with signatures }
     | `(q1Item| $source:f0Atom) =>
-      facts := facts.insert (← F0.elabAtom context.baseRelations source)
+      facts := facts.insert (← F0.elabAtom context.baseSignatures source)
     | `(q1Item| #check $source:q1Formula) =>
-      let formulaContext : FormulaContext := { relations := context.baseRelations, scope := [] }
+      let formulaContext : FormulaContext := { relations := context.baseSignatures, scope := [] }
       let formula ← elabFormula formulaContext source
       logInfoAt item (toString (formula.holds facts))
     | `(q1Item| #query $target:ident) =>
-      let signature ← F0.lookupRelation context.relations target
-      let answers := match context.bodies[signature.name]? with
+      let signature ← F0.lookupRelation context.signatures target
+      let answers := match context.definitions[signature.name]? with
         | some body => body.answers signature.labels facts
         | none => facts.tuples signature.name
       logInfoAt item (formatAssignments signature.labels answers)
