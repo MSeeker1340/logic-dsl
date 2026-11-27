@@ -1,7 +1,6 @@
 import LogicDsl.Logics.Relational.F0.Facts
 import LogicDsl.Logics.Relational.Q1.AbstractSyntax
-import Std.Data.ExtHashMap.Lemmas
-import Std.Data.HashSet.Lemmas
+import Std.Data.ExtHashMap.Basic
 
 set_option doc.verso true
 set_option doc.verso.suggestions false
@@ -151,70 +150,9 @@ does this give when the only output is `person`?
 end Examples
 
 /-!
-# What can more facts change?
-
-A document can acquire facts between two requests. Could an insertion
-invalidate a formula that already holds? An atom keeps its supporting
-ground fact. Each side of a
-conjunction keeps its justification. An existential keeps its old
-witness as long as the domain still contains it.
-
-These three reasons give us an induction on the formula. In the
-existential case the old witness extends the assignment, so the
-induction hypothesis must hold for arbitrary assignments. The first
-lemma assumes that both the facts and the domain grow. The document
-case will follow because adding facts can only add candidates to
-the active domain.
-
-In the proof, `List.any_eq_true` exposes a witness and its membership
-in the domain. Similarly, `Std.HashSet.contains_iff_mem` exposes the
-membership of a ground atom. These let us use the two inclusion
-hypotheses directly.
--/
-
-/-- Enlarging the facts and witness domain preserves evaluation to true. -/
-theorem Formula.eval_mono (formula : Formula) {before after : FactSet}
-    {oldDomain newDomain : List String}
-    (factsIncluded : ∀ {fact : GroundAtom}, fact ∈ before → fact ∈ after)
-    (domainIncluded : ∀ {value : String}, value ∈ oldDomain → value ∈ newDomain)
-    (assignment : Assignment) (holds : formula.eval before oldDomain assignment = true) :
-    formula.eval after newDomain assignment = true := by
-  induction formula generalizing assignment with
-  | «exists» name body ih =>
-    simp only [Formula.eval, List.any_eq_true] at holds ⊢
-    obtain ⟨value, present, bodyHolds⟩ := holds
-    exact ⟨value, domainIncluded present, ih _ bodyHolds⟩
-  | conj left right leftIH rightIH =>
-    simp only [Formula.eval, Bool.and_eq_true] at holds ⊢
-    exact ⟨leftIH _ holds.1, rightIH _ holds.2⟩
-  | atom a =>
-    cases values : a.arguments.mapM (Term.value assignment) with
-    | none => simp [Formula.eval, values] at holds
-    | some arguments =>
-      simp only [Formula.eval, values, Std.HashSet.contains_iff_mem] at holds ⊢
-      exact factsIncluded holds
-
-/-!
-When the domain comes from the facts, why does the inclusion required
-by the theorem follow? Each old candidate occurs as an argument of some
-recorded atom. That atom is still present after an insertion, so its
-arguments are still candidates.
--/
-
-/-- A closed formula that holds still holds after enlarging the recorded facts. -/
-theorem Formula.holds_mono (formula : Formula) {before after : FactSet}
-    (included : ∀ {fact : GroundAtom}, fact ∈ before → fact ∈ after)
-    (holds : formula.holds before = true) : formula.holds after = true := by
-  apply formula.eval_mono included _ Assignment.empty holds
-  intro value present
-  simp only [activeDomain, List.mem_eraseDups, List.mem_flatMap, Std.HashSet.mem_toList] at present ⊢
-  obtain ⟨fact, recorded, argument⟩ := present
-  exact ⟨fact, included recorded, argument⟩
-
-/-!
-A formula that holds can keep its old witness as we record more facts.
-An insertion can also supply a witness that was missing earlier. How
-can we ask again who works for a New Zealand organization as the facts change?
+The example supplied a fact set directly. A `dsl` document can assert
+new facts between requests. How do we pass the facts visible at each
+request to the evaluator?
 -/
 
 end LogicDsl.Q1

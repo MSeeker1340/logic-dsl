@@ -2,6 +2,10 @@
 
 ## 2026-11-27
 
+- Removed the standalone monotonicity treatment from the [Q1 chapter](./project/s2-progress.md)
+  and [theory article](./theory/conjunctive-queries.md). The [document example](./project/s2-progress.md#the-chapters-final-program)
+  traces how an insertion changes the query result.
+
 - Added a reader-context review to the [tutorial writing guide](./references/writing-lean-tutorials.md)
   and applied it to the introductions in the [Q1 chapter](./project/s2-progress.md).
 

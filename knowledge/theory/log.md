@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-11-27
+
+- Removed the standalone monotonicity argument from [Conjunctive Queries](./conjunctive-queries.md).
+
 ## 2026-11-25
 
 - Extended the [account of conjunctive queries](./conjunctive-queries.md#when-can-an-existential-binder-move)

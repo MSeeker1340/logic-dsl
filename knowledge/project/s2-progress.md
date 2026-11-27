@@ -3,7 +3,7 @@ type: Module Plan
 title: "Conjunctive Queries"
 description: "Records the second chapter's reading order, query contract, and verified examples and proofs."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-27T12:44:45Z
+timestamp: 2026-11-27T13:06:45Z
 ---
 
 # Conjunctive queries
@@ -15,8 +15,8 @@ across them. The running example is the
 The [Q1 library entry point](../../LogicDsl/Logics/Relational/Q1.lean)
 lists the six executable teaching modules in book order.
 The [theory of conjunctive queries](../theory/conjunctive-queries.md)
-gives the satisfaction clauses, the argument for monotonicity, and the
-condition for moving an existential binder.
+gives the satisfaction clauses and the condition for moving an
+existential binder.
 
 ## The chapter's final program
 
@@ -95,11 +95,8 @@ atom. For a conjunction, pass the same assignment to both sides. For
 an existential, evaluate the body with the assignment updated for each
 candidate in turn. Use that evaluator to keep the output tuples that
 satisfy the body. Give Alice two qualifying workplaces in
-an executable example and predict one answer. Prove by induction
-on formulas that adding facts preserves truth under a fixed assignment,
-including the empty assignment used by a closed check. The proof reuses
-the old witness in the existential case. The runner still needs to
-decide which fact set to pass to the evaluator.
+an executable example and predict one answer. The runner still needs to
+pass the facts visible at each request to the evaluator.
 
 ### 5. Querying a defined relation as facts change — `Document.lean`
 
@@ -171,8 +168,7 @@ variables, output order, empty results, zero-output definitions, independent
 blocks, and diagnostics for scope, arity, and conflicting declarations.
 
 The [evaluation module](../../LogicDsl/Logics/Relational/Q1/Evaluation.lean)
-computes one answer for Alice with two witnesses and proves that enlarging
-the facts preserves a successful closed check. The
+computes one answer for Alice with two witnesses. The
 [laws module](../../LogicDsl/Logics/Relational/Q1/Laws.lean) proves agreement
 on free variables and truth preservation for the binder movement, and
 evaluates the scope counterexample to `(true, false)`. Lean reported only

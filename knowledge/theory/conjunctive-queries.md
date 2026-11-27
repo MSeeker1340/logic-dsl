@@ -1,9 +1,9 @@
 ---
 type: Theory Article
 title: "Conjunctive Queries"
-description: "Develops satisfaction, projection, monotonicity, and existential scope for conjunctive formulas over finite facts."
-tags: ["relational-calculus", "conjunction", "existential-quantification", "monotonicity"]
-timestamp: 2026-11-25T14:35:41Z
+description: "Develops satisfaction, projection, and existential scope for conjunctive formulas over finite facts."
+tags: ["relational-calculus", "conjunction", "existential-quantification"]
+timestamp: 2026-11-27T13:06:45Z
 ---
 
 # Conjunctive queries
@@ -63,19 +63,6 @@ from the empty assignment. A query with zero output positions has just
 one candidate, the empty tuple. It returns a singleton containing that
 tuple when its body holds and the empty set otherwise.
 [*Foundations of Databases*, §4.2, yes-no queries](https://webdam.di.ens.fr/Alice/pdfs/Chapter-4.pdf#page=6)
-
-## What can more facts change?
-
-Hold a formula and its assignment fixed while some facts are added. An
-atom that held still has its supporting tuple. A conjunction that held
-still has two true parts. An existential that held had a witness from the
-old domain. Every value in the old active domain still occurs, so that
-witness is still a candidate, and the body under that same assignment
-continues to hold by the same argument. These cases give an induction on
-the formula. Output tuples also stay eligible when the active domain grows.
-Thus every old answer remains an answer, though additional tuples can
-qualify. This property is called *monotonicity*.
-[*Foundations of Databases*, §4.2, Proposition 4.2.2 for rule-based queries](https://webdam.di.ens.fr/Alice/pdfs/Chapter-4.pdf#page=6)
 
 ## When can an existential binder move?
 

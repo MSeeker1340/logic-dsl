@@ -1,4 +1,5 @@
 import LogicDsl.Logics.Relational.Q1.Evaluation
+import Std.Data.ExtHashMap.Lemmas
 
 set_option doc.verso true
 set_option doc.verso.suggestions false

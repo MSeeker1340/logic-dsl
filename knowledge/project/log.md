@@ -2,6 +2,10 @@
 
 ## 2026-11-27
 
+- Removed the monotonicity proofs from [Q1 evaluation](./s2-progress.md#4-finding-witnesses-and-answers--evaluationlean).
+  The chapter moves from computing projected answers to evaluating requests
+  with the facts visible at their positions.
+
 - Simplified [S2 evaluation](./s2-progress.md#4-finding-witnesses-and-answers--evaluationlean)
   to teach how assignments supply variable values. Deferred constant
   substitution and its evaluation theorem until a chapter needs to
