@@ -71,7 +71,7 @@ private def elabDefinition (context : DocumentContext)
   let signatures ← F0.elabDeclaration context.signatures header
   let signature ← F0.lookupRelation signatures relation
   let formulaContext : FormulaContext :=
-    { relations := context.baseSignatures, scope := signature.labels }
+    { signatures := context.baseSignatures, scope := signature.labels }
   let body ← elabFormula formulaContext formula
   return { signatures, definitions := context.definitions.insert signature.name body }
 
@@ -100,7 +100,7 @@ private def elabDocument (items : Array (TSyntax `q1Item)) : CoreM Unit := do
     | `(q1Item| $source:f0Atom) =>
       facts := facts.insert (← F0.elabAtom context.baseSignatures source)
     | `(q1Item| #check $source:q1Formula) =>
-      let formulaContext : FormulaContext := { relations := context.baseSignatures, scope := [] }
+      let formulaContext : FormulaContext := { signatures := context.baseSignatures, scope := [] }
       let formula ← elabFormula formulaContext source
       logInfoAt item (toString (formula.holds facts))
     | `(q1Item| #query $target:ident) =>

@@ -33,7 +33,7 @@ open LogicDsl.Utilities (identifierName)
 
 /-- The relation signatures and variable names available to a formula. -/
 structure FormulaContext where
-  relations : F0.Context
+  signatures : F0.Context
   scope : List String
 
 /-!
@@ -67,7 +67,7 @@ def elabFormula (context : FormulaContext)
     (source : TSyntax `q1Formula) : CoreM Formula := do
   match source with
   | `(q1Formula| $relation:ident ($arguments:q1Term,*)) =>
-    let signature ← F0.lookupRelation context.relations relation
+    let signature ← F0.lookupRelation context.signatures relation
     -- getElems gives us the argument nodes in order, without the commas.
     F0.checkArity signature source arguments.getElems.size
     -- Each term can fail its scope check. mapM collects the terms in order
@@ -103,7 +103,7 @@ decreasing_by
 In the wider parse, elaboration starts at `∃ org` with `["person"]`
 in scope. The existential branch builds `bodyContext` by adding
 `org`, so the conjunction in its body passes `["org", "person"]`
-to both atoms. Each atom uses `context.relations` for the signature
+to both atoms. Each atom uses `context.signatures` for the signature
 and `context.scope` for its terms.
 
 In the shorter parse, the root is a conjunction. Its left call
@@ -139,9 +139,9 @@ and the same initial scope, `["person"]`. The `Except` result lets
 namespace Examples
 
 private def readStaffFormula (source : TSyntax `q1Formula) : CoreM (Except String Formula) := do
-  let relations ← F0.elabDeclaration {} (← `(f0Decl| def Works(person, org)))
-  let relations ← F0.elabDeclaration relations (← `(f0Decl| def Located(org, country)))
-  let context : FormulaContext := { relations := relations, scope := ["person"] }
+  let signatures ← F0.elabDeclaration {} (← `(f0Decl| def Works(person, org)))
+  let signatures ← F0.elabDeclaration signatures (← `(f0Decl| def Located(org, country)))
+  let context : FormulaContext := { signatures, scope := ["person"] }
   try
     return .ok (← elabFormula context source)
   catch error =>
