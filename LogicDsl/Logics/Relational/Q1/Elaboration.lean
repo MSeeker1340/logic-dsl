@@ -6,17 +6,16 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Where will a variable get its value when we evaluate the formula?
-Q1 has two sources. In the staffing definition, `def` introduces
-`person` as a parameter of the new relation, and the enclosing `∃`
-binds `org` to a candidate witness. The formula itself has `person` free.
-A `#check` has no parameters, so each variable occurrence there needs
-an enclosing quantifier.
+Both versions of the staffing formula parse. If the relation we want to
+define has just `person` as a parameter, where does that leave the `org`
+in `Located`? With the shorter scope, the quantifier ends at `Works`,
+leaving that occurrence with no binding. The spelling `org` alone can't
+tell us whether the occurrence belongs to a binder.
 
-When `elabTerm` reaches an identifier, its scope contains the definition's
-parameters, if any, and the names bound by enclosing quantifiers. A name
-outside that scope would have no source for its value, so elaboration
-reports an error there. A string literal supplies its value directly.
+We can give the term elaborator the names available at each occurrence.
+The definition's parameters supply the initial scope, and each
+quantifier extends it within its body. An identifier outside that scope
+is an error. A string literal already names its object.
 -/
 
 namespace LogicDsl.Q1
