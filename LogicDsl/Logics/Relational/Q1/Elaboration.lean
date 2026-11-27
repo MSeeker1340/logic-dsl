@@ -6,17 +6,23 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Both staffing formulas from the parser checks contain the same atom
-`Located(org, "nz")`. In the first formula, `∃ org` covers that atom.
-In the second it covers only `Works`. We supply `person` from outside
-because the question is about a person. That leaves the `org` in the
-second `Located` without a binding.
+In F0, `elabAtom` took a declaration context and a parsed atom. It
+looked up the relation's signature and checked the argument count
+before returning a `GroundAtom`. We want the same interface for
+elaborating Q1 formulas.
+[F0's elaborator pattern](A-language-for-recording-facts/#Logic-DSLs-in-Lean--A-language-for-recording-facts--From-surface-syntax-to-an-abstract-syntax-tree--The-pattern-behind-___elabDeclaration___-and-___elabAtom___)
 
-What would let us tell those two occurrences apart when we reach
-them? At each occurrence we can carry a list of available names, its
-*scope*. The first `Located` gets `["org", "person"]` and the second
-gets `["person"]`. These lists give the names we can use. Their values
-will come later, when we test the formula.
+The signature still tells us which relation an atom names and how many
+arguments it takes. What does it tell us about `org` in
+`Located(org, "nz")`? Both formulas from the parser checks contain that
+atom and use the same signature. In one, `∃ org` covers `Located`. In the
+other, it covers only `Works`. With just `person` supplied from outside,
+the occurrence of `org` in the second `Located` has no binding.
+
+The *scope* at an occurrence is the collection of variable names
+available there. A formula elaborator needs that collection as well as
+the relation signatures. We package both in a `FormulaContext`.
+The scope records names. Their values come later, when we test the formula.
 -/
 
 namespace LogicDsl.Q1
@@ -24,13 +30,18 @@ namespace LogicDsl.Q1
 open Lean
 open LogicDsl.Utilities (identifierName)
 
+/-- The relation signatures and variable names available to a formula. -/
+structure FormulaContext where
+  relations : F0.Context
+  scope : List String
+
 /-!
-`elabTerm` takes that list and the parsed term `source`. The
-`$identifier:ident` pattern captures `org`, and `scope.contains name`
-decides whether it becomes `Term.variable "org"` or an error.
-The `$literal:str` pattern handles `"nz"` directly because it already
-names an object. The final case reports an error if neither pattern
-matches the node tagged `q1Term`.
+The term elaborator needs only the scope. In `Located(org, "nz")`,
+the `$identifier:ident` pattern captures `org`. A membership check
+tells us whether it can become `Term.variable "org"` or whether we
+should report an unbound variable at that identifier. The
+`$literal:str` pattern turns `"nz"` directly into a constant. The
+fallback reports an error if neither pattern matches the syntax.
 -/
 
 /-- The term denoted by a literal or by a variable in scope. -/
@@ -45,62 +56,99 @@ private def elabTerm (scope : List String) (source : TSyntax `q1Term) : CoreM Te
   | _ => throwErrorAt source "expected a constant or variable"
 
 /-!
-Where do the two scopes come from? In the first tree, elaboration
-starts at `∃ org` with `["person"]`. The quantifier adds `org` before
-the recursive call on its body, and the conjunction passes the resulting
-list to both atoms. In the second tree the conjunction is outside the
-quantifier. Its right-hand call on `Located` therefore gets the original
-list. Once we reach an atom, Chapter 1's signature lookup and arity
-check still apply. The scope we carried down supplies the additional
-input that `elabTerm` needs for each argument.
-
-`elabFormula` recurses on the children of the parsed node. For example,
-the binder pattern captures `body` as another `TSyntax` value. The
-capture gives us the body to elaborate, but Lean's termination checker
-cannot infer from the quotation pattern that `body` is smaller than
-`source`.
-
-We use `partial` so Lean can compile this walk without a termination
-proof. When Lean runs the `CoreM` action, it executes the recursive
-body and returns a `Formula` on success. Lean's kernel treats
-`elabFormula` as opaque, so a proof cannot unfold it to compute the
-result. Running the action is enough for the examples below and for
-the `dsl` command we will extend later in the chapter.
-[Partial functions in the Lean reference](https://lean-lang.org/doc/reference/latest/Definitions/Recursive-Definitions/#partial-functions)
+With term elaboration in place, `elabFormula` can follow the F0
+interface. It takes the context and the parsed syntax, and its
+`CoreM` action returns a `Formula` or reports a diagnostic.
 -/
 
 /-- The formula denoted by the input in the given relation and variable contexts. -/
-partial def elabFormula (relations : F0.Context) (scope : List String)
+def elabFormula (context : FormulaContext)
     (source : TSyntax `q1Formula) : CoreM Formula := do
   match source with
   | `(q1Formula| $relation:ident ($arguments:q1Term,*)) =>
-    let signature ← F0.lookupRelation relations relation
+    let signature ← F0.lookupRelation context.relations relation
     -- getElems gives us the argument nodes in order, without the commas.
     F0.checkArity signature source arguments.getElems.size
     -- Each term can fail its scope check. mapM collects the terms in order
     -- or propagates the first error.
-    let terms ← arguments.getElems.toList.mapM (elabTerm scope)
+    let terms ← arguments.getElems.toList.mapM (elabTerm context.scope)
     return .atom ⟨signature.name, terms⟩
   | `(q1Formula| ($body:q1Formula)) =>
     -- The parser already used the parentheses to group the tree.
-    elabFormula relations scope body
+    elabFormula context body
   | `(q1Formula| $left:q1Formula ∧ $right:q1Formula) =>
-    return .conj (← elabFormula relations scope left) (← elabFormula relations scope right)
+    let leftFormula ← elabFormula context left
+    let rightFormula ← elabFormula context right
+    return .conj leftFormula rightFormula
   -- The grammar's ident+ requires one or more names. The splice captures
   -- the sequence the parser found.
   | `(q1Formula| ∃ $binders:ident*, $body:q1Formula) =>
     let names := binders.toList.map identifierName
-    let formula ← elabFormula relations (names ++ scope) body
+    let bodyContext := { context with scope := names ++ context.scope }
+    let formula ← elabFormula bodyContext body
     -- The last name wraps the body first, leaving the first name outermost.
     return names.foldr Formula.exists formula
   | _ => throwErrorAt source "expected a conjunctive formula"
+termination_by sizeOf source.raw
+decreasing_by
+  all_goals
+    apply elabFormula.sizeOf_getArg_lt
+    intro missing
+    simp_all (config := { zetaDelta := true }) [Syntax.isOfKind, Syntax.getKind]
+where
+  sizeOf_getArg_lt (source : Syntax) (index : Nat)
+      (present : source ≠ .missing) : sizeOf (source.getArg index) < sizeOf source := by
+    cases source with
+    | missing => contradiction
+    | node info kind args =>
+      by_cases inBounds : index < args.size
+      · simp [Syntax.getArg, Array.getD, inBounds]
+        have smaller := Array.sizeOf_getElem args index inBounds
+        omega
+      · cases info <;> simp [Syntax.getArg, Array.getD, inBounds] <;> omega
+    | atom info value => cases info <;> simp [Syntax.getArg] <;> omega
+    | ident info rawValue value preresolved => cases info <;> simp [Syntax.getArg] <;> omega
 
 /-!
-To see the two paths through `elabFormula`, we can run it with the
-same declarations and initial scope for both inputs. The helper below
-uses F0 declarations for `Works` and `Located` and supplies `["person"]`
-as the initial scope. `CoreM` runs the elaborator. The `Except` result
-lets `#eval` show either the formula it built or the diagnostic it raised.
+# How the context reaches each term
+
+In the wider parse, elaboration starts at `∃ org` with `["person"]`
+in scope. The existential branch builds `bodyContext` by adding
+`org`, so the conjunction in its body passes `["org", "person"]`
+to both atoms. Each atom uses `context.relations` for the signature
+and `context.scope` for its terms.
+
+In the shorter parse, the root is a conjunction. Its left call
+reaches the quantifier and extends the scope for `Works`. Its right
+call reaches `Located` with the original context, so `elabTerm`
+sees only `["person"]` when it checks `org`.
+
+# Why the walk terminates
+
+Each recursive call follows a child of the parsed syntax. The
+`context` can grow when we enter a binder, so it is the size of the
+syntax, `sizeOf source.raw`, that decreases. The `termination_by`
+clause names this measure.
+
+A quotation capture gives us another `TSyntax` value tagged with
+its category. The tag carries no proof about the size of the
+captured child. When Lean compiles the pattern, it checks the
+parent's syntax kind and retrieves children with `Syntax.getArg`.
+The local lemma `sizeOf_getArg_lt` shows that an in-bounds child is
+smaller than its parent's array of children, which is itself
+smaller than the parent. If the index is out of bounds, `getArg`
+returns `Syntax.missing`, which is smaller than any nonmissing parent.
+
+The remaining obligation in `decreasing_by` is that the parent is
+nonmissing. A successful kind check rules out `Syntax.missing`.
+The pattern creates local names for the matched syntax, and
+`zetaDelta` lets `simp_all` unfold them to use that kind check.
+
+# Checking the two parses
+
+The examples use the same F0 declarations for `Works` and `Located`
+and the same initial scope, `["person"]`. The `Except` result lets
+`#eval` show the formula on success or the diagnostic on rejection.
 -/
 
 namespace Examples
@@ -108,8 +156,9 @@ namespace Examples
 private def readStaffFormula (source : TSyntax `q1Formula) : CoreM (Except String Formula) := do
   let relations ← F0.elabDeclaration {} (← `(f0Decl| def Works(person, org)))
   let relations ← F0.elabDeclaration relations (← `(f0Decl| def Located(org, country)))
+  let context : FormulaContext := { relations := relations, scope := ["person"] }
   try
-    return .ok (← elabFormula relations ["person"] source)
+    return .ok (← elabFormula context source)
   catch error =>
     return .error (← error.toMessageData.toString)
 

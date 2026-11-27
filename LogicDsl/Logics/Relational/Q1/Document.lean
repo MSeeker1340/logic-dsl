@@ -70,7 +70,9 @@ private def elabDefinition (relations : F0.Context) (bodies : Std.HashMap String
     | throwErrorAt header "expected a relation signature"
   let extended ← F0.elabDeclaration relations header
   let signature ← F0.lookupRelation extended relation
-  let body ← elabFormula (baseRelations relations bodies) signature.labels source
+  let context : FormulaContext :=
+    { relations := baseRelations relations bodies, scope := signature.labels }
+  let body ← elabFormula context source
   let free := body.freeVariables
   for output in outputs.getElems do
     unless free.contains (identifierName output) do
@@ -104,7 +106,8 @@ private def elabDocument (items : Array (TSyntax `q1Item)) : CoreM Unit := do
     | `(q1Item| $source:f0Atom) =>
       facts := facts.insert (← F0.elabAtom (baseRelations relations bodies) source)
     | `(q1Item| #check $source:q1Formula) =>
-      let formula ← elabFormula (baseRelations relations bodies) [] source
+      let context : FormulaContext := { relations := baseRelations relations bodies, scope := [] }
+      let formula ← elabFormula context source
       logInfoAt item (toString (formula.holds facts))
     | `(q1Item| #query $target:ident) =>
       let signature ← F0.lookupRelation relations target

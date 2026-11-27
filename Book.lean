@@ -33,7 +33,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Relational.Q1.Grammar "Writing terms and formulas" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.Q1.Elaboration "Reading formulas in context" (level := 2)}
+{includeLiterate "." LogicDsl.Logics.Relational.Q1.Elaboration "Elaborating terms and formulas" (level := 2)}
 
 {includeLiterate "." LogicDsl.Logics.Relational.Q1.Evaluation "Finding witnesses and answers" (level := 2)}
 

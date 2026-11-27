@@ -3,7 +3,7 @@ type: Module Plan
 title: "Conjunctive Queries"
 description: "Records the second chapter's reading order, query contract, and verified examples and proofs."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-27T03:38:27Z
+timestamp: 2026-11-27T05:46:10Z
 ---
 
 # Conjunctive queries
@@ -74,15 +74,16 @@ first atom. Check that both formulas parse, and show how a missing comma
 or operand breaks the syntax. How can we tell whether an occurrence of
 `org` in a parsed formula has a binder?
 
-### 3. Reading formulas in context — `Elaboration.lean`
+### 3. Elaborating terms and formulas — `Elaboration.lean`
 
-Carry S1's relation lookup and arity check into formula atoms. Carry a
-second context of variable names as the elaborator descends through
-the tree. Supply `person` explicitly from outside the formula and extend
-that scope for an existential body. Elaborate the running formula with
-`person` in scope, then show where the shorter binder scope from section
-2 leaves `org` unbound. Demonstrate an arity error separately. An
-elaborated formula can now be checked against a particular set of facts.
+Start from F0's interface for elaborating an atom. Use the two parses
+from section 2 to motivate a formula context that adds variable scope
+to F0's signature context. Build term and formula elaborators with the
+same context-and-syntax interface. Then trace the recursive calls that
+carry scope and explain the proof that syntax size decreases. Compare
+the two parses with `person` supplied explicitly, and demonstrate an
+arity error separately. An elaborated formula can now be checked
+against a particular set of facts.
 
 ### 4. Finding witnesses and answers — `Evaluation.lean`
 

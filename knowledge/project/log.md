@@ -2,6 +2,11 @@
 
 ## 2026-11-27
 
+- Matched F0's elaborator interface in Q1 with a formula context holding
+  relation signatures and variable scope. The [chapter plan](./s2-progress.md#3-elaborating-terms-and-formulas--elaborationlean)
+  places the recursive walkthrough and termination argument after the
+  formula elaborator.
+
 - Resolved gaps in first introductions across F0 and Q1. Q1 now develops
   formula scope and evaluation with explicit inputs before introducing
   relation definitions at the document boundary. [Q1 chapter plan](./s2-progress.md)
