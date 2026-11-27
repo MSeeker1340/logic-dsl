@@ -13,8 +13,8 @@ To use the same request for the staffing formula, we need a definition
 that gives it a name and specifies which variables to report.
 
 An F0 signature already gives us a name and ordered position labels.
-In a relation definition, each label also names a free variable in the
-formula. We distinguish a definition from a signature alone by putting
+In a relation definition, those labels name the output parameters the
+formula can use. We distinguish a definition from a signature alone by putting
 `:=` and the formula after the header.
 
 ```
@@ -28,7 +28,7 @@ the body using the facts visible at the query's position.
 namespace LogicDsl.Q1
 
 open Lean Elab Command
-open LogicDsl.Utilities (formatAssignments identifierName)
+open LogicDsl.Utilities (formatAssignments)
 open LogicDsl.F0 (FactSet)
 
 declare_syntax_cat q1Definition
@@ -43,12 +43,9 @@ syntax "#query" ident : q1Item
 syntax (priority := high) "dsl" "{" (q1Item ";")* "}" : command
 
 /-!
-A definition's header introduces the names that its body may use free. Each
-header name must identify a distinct output position and have a free
-occurrence in the body. For example, a body that immediately rebinds
-`person` and uses it only under that binder supplies no condition on
-the reported `person`. We can detect that after elaborating the
-formula by inspecting its free occurrences.
+A definition's header puts its output parameters in scope for the body.
+An unused parameter leaves its output position unconstrained. Each value
+in the active domain can fill that position whenever the body holds.
 
 `elabDefinition` follows the pattern of `elabDeclaration`. It takes
 the current context and the parsed definition, then returns the extended
@@ -69,17 +66,13 @@ private def elabDefinition (context : DocumentContext)
     (source : TSyntax `q1Definition) : CoreM DocumentContext := do
   let `(q1Definition| $header:f0Decl := $formula:q1Formula) := source
     | throwErrorAt source "expected a relation definition"
-  let `(f0Decl| def $relation:ident ($outputs:ident,*)) := header
+  let `(f0Decl| def $relation:ident ($_:ident,*)) := header
     | throwErrorAt header "expected a relation signature"
   let signatures ← F0.elabDeclaration context.signatures header
   let signature ← F0.lookupRelation signatures relation
   let formulaContext : FormulaContext :=
     { relations := context.baseSignatures, scope := signature.labels }
   let body ← elabFormula formulaContext formula
-  let free := body.freeVariables
-  for output in outputs.getElems do
-    unless free.contains (identifierName output) do
-      throwErrorAt output "output variable '{identifierName output}' has no free occurrence in the relation body"
   return { signatures, definitions := context.definitions.insert signature.name body }
 
 /-!

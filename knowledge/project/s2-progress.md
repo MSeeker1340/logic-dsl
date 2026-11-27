@@ -3,7 +3,7 @@ type: Module Plan
 title: "Conjunctive Queries"
 description: "Records the second chapter's reading order, query contract, and verified examples and proofs."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-27T13:08:50Z
+timestamp: 2026-11-27T13:30:21Z
 ---
 
 # Conjunctive queries
@@ -101,8 +101,8 @@ staffing formula a name so a document can query it.
 ### 5. Defining and querying relations — `Document.lean`
 
 Extend S1's document loop with relation definitions and formula checks.
-In a definition, the signature labels become parameters for the free
-variables of the formula. A closed check starts with no names in scope.
+In a definition, the signature labels name the output parameters and put
+them in scope for the formula. A closed check starts with no names in scope.
 Register every signature and store each elaborated formula body under its
 signature name. Evaluate that body with the facts visible at each request.
 Run the complete program above and account for the two answer sets and
@@ -148,10 +148,11 @@ formation checks.
   written order, with the first name outermost. Parentheses can delimit
   a shorter scope. An inner binding takes precedence for occurrences of
   the same name.
-- A definition's body uses its header names and locally bound names. Require
-  distinct header names, each occurring free in the body. An empty
-  header gives a Boolean query with zero output positions. A check
-  evaluates a formula with no free variables.
+- A definition's body can use its distinct header names and locally bound
+  names. If a header parameter has no free occurrence in the body, any
+  value in the active domain can fill its output position whenever the
+  body holds. An empty header gives a Boolean query with zero output
+  positions. A check evaluates a formula with no free variables.
 - The active domain contains the constants that occur in the facts
   visible at the request. Variables range over that domain and literal
   terms denote themselves. A literal in a formula leaves the domain
@@ -163,9 +164,9 @@ formation checks.
 ## Verification
 
 The chapter examples agree with the hand calculations. Focused document
-checks exercised grouping, nested scopes, repeated
-variables, output order, empty results, zero-output definitions, independent
-blocks, and diagnostics for scope, arity, and conflicting declarations.
+checks exercised grouping, nested scopes, repeated variables, output order,
+unused and shadowed parameters, empty results, zero-output definitions,
+independent blocks, and diagnostics for scope, arity, and conflicting declarations.
 
 The [evaluation module](../../LogicDsl/Logics/Relational/Q1/Evaluation.lean)
 computes one answer for Alice with two witnesses. The

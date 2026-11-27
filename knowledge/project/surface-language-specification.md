@@ -3,7 +3,7 @@ type: Language Design
 title: "Logic DSL Surface Language Specification"
 description: "Specifies conventions shared across the language family and illustrates them with examples from individual fragments."
 tags: ["surface-syntax", "language-lineage", "examples"]
-timestamp: 2026-11-26T08:59:14Z
+timestamp: 2026-11-27T13:30:21Z
 ---
 
 # Surface language specification
@@ -87,8 +87,8 @@ has in common with other families.
 The name-only form `#query Name;` looks up a relation or named result and
 reports the assignments that satisfy it. For a declared relation, the signature
 labels name the output positions and each asserted tuple supplies their
-values. For a formula query, the output names identify the free variables
-whose bindings the author asks to see.
+values. For a formula query, the output names identify the parameters whose
+values appear in each satisfying tuple.
 Q1 adds relation definitions such as
 `def StaffInNewZealand(p) := ∃ o, Works(p, o) ∧ Located(o, "nz");`.
 The signature binds the ordered output variables, and the formula's own

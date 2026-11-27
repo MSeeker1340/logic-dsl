@@ -2,6 +2,9 @@
 
 ## 2026-11-27
 
+- Allowed unused Q1 definition parameters. Their output positions range
+  over the active domain whenever the body holds. [Q1 query contract](./s2-progress.md#query-contract)
+
 - Framed [section 2.5](./s2-progress.md#5-defining-and-querying-relations--documentlean)
   around naming formulas and querying the resulting relations.
 
