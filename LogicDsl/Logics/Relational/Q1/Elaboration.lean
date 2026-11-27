@@ -113,6 +113,12 @@ sees only `["person"]` when it checks `org`.
 
 # Why the walk terminates
 
+Lean uses definitions in proofs as well as in programs. A term of
+type `False` is a proof of a contradiction. If Lean accepted
+`def loop : False := loop`, the name `loop` would already have that
+type, even though evaluating it would run forever. Lean therefore
+requires ordinary recursive definitions to terminate.
+
 Each recursive call follows a child of the parsed syntax. The
 `context` can grow when we enter a binder, so it is the size of the
 syntax, `sizeOf source.raw`, that decreases. The `termination_by`
@@ -149,13 +155,18 @@ built by hand in §2.1.
 
 #eval show CoreM (Except String Formula) from do
   readStaffFormula (← `(q1Formula| ∃ org, Works(person, org) ∧ Located(org, "nz")))
--- Except.ok (LogicDsl.Q1.Formula.exists
---   "org"
---   (LogicDsl.Q1.Formula.conj
---     (LogicDsl.Q1.Formula.atom
---       { relation := "Works", arguments := [LogicDsl.Q1.Term.variable "person", LogicDsl.Q1.Term.variable "org"] })
---     (LogicDsl.Q1.Formula.atom
---       { relation := "Located", arguments := [LogicDsl.Q1.Term.variable "org", LogicDsl.Q1.Term.constant "nz"] })))
+
+/-!
+```
+Except.ok (LogicDsl.Q1.Formula.exists
+  "org"
+  (LogicDsl.Q1.Formula.conj
+    (LogicDsl.Q1.Formula.atom
+      { relation := "Works", arguments := [LogicDsl.Q1.Term.variable "person", LogicDsl.Q1.Term.variable "org"] })
+    (LogicDsl.Q1.Formula.atom
+      { relation := "Located", arguments := [LogicDsl.Q1.Term.variable "org", LogicDsl.Q1.Term.constant "nz"] })))
+```
+-/
 
 /-!
 In the second input, the recursive call on `Located` has only
@@ -165,7 +176,12 @@ In the second input, the recursive call on `Located` has only
 
 #eval show CoreM (Except String Formula) from do
   readStaffFormula (← `(q1Formula| (∃ org, Works(person, org)) ∧ Located(org, "nz")))
--- Except.error "unbound variable 'org'"
+
+/-!
+```
+Except.error "unbound variable 'org'"
+```
+-/
 
 /-!
 What if the input supplies `person` but omits the workplace argument
@@ -175,7 +191,12 @@ stops at the atom before it checks the term.
 
 #eval show CoreM (Except String Formula) from do
   readStaffFormula (← `(q1Formula| Works(person)))
--- Except.error "relation 'Works' expects 2 arguments, got 1"
+
+/-!
+```
+Except.error "relation 'Works' expects 2 arguments, got 1"
+```
+-/
 
 end Examples
 
