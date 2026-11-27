@@ -2,6 +2,8 @@
 
 ## 2026-11-27
 
+- Removed the imperative-phrasing rule from the [tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project) after review shifted to what the reader knows when each concept appears.
+
 - Removed the exception for imperative phrasing and applied the rule
   across the book, including examples and declaration comments. [Tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
 

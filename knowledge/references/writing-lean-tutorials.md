@@ -3,7 +3,7 @@ type: Reading Guide
 title: "Writing a Lean Tutorial That Builds a Language"
 description: "Uses worked passages from two official Lean books to guide the progression of ideas, proofs, and examples in the teaching library."
 tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-27T01:45:23Z
+timestamp: 2026-11-27T03:23:54Z
 ---
 
 # Writing a Lean Tutorial That Builds a Language
@@ -86,11 +86,6 @@ to admit parenthesized formulas. The same approach applies to
 implementation and proofs. A recursive call or induction hypothesis
 enters the narrative when the structure of the problem calls for it.
 [Project overview](../project/overview.md#developing-a-fragment)
-
-The tutorial avoids imperative phrasing throughout, including headings,
-exercises, example walkthroughs, and declaration comments. Statements
-follow the designer's reasoning from the problem to the choice it
-motivates. Questions invite the reader to work out a consequence.
 
 For example, F0 records facts about named relations. A fact must identify the
 relation and preserve the order of its arguments. An employment example makes
