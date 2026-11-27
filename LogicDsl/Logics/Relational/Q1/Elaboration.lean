@@ -6,26 +6,32 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-The grammar accepts both groupings of the staffing formula. We want
-to test a person, so `person` is the one name we supply when elaboration
-begins. Its value will come later, when we test the formula. The
-existential makes `org` available within its body. In the shorter
-grouping, that body ends at `Works`, leaving the `org` in `Located`
-without a binding.
+Both staffing formulas from the parser checks contain the same atom
+`Located(org, "nz")`. In the first formula, `∃ org` covers that atom.
+In the second it covers only `Works`. We supply `person` from outside
+because the question is about a person. That leaves the `org` in the
+second `Located` without a binding.
 
-The set of names available at an occurrence is its *scope*. The
-term elaborator can use that scope to detect an unbound identifier.
-A string literal already names its object.
-
-The `q1Term` tag on `TSyntax` identifies the input category. Each
-quotation pattern still checks the shape of the node it receives.
-The fallback reports an error when neither term pattern matches.
+What would let us tell those two occurrences apart when we reach
+them? At each occurrence we can carry a list of available names, its
+*scope*. The first `Located` gets `["org", "person"]` and the second
+gets `["person"]`. These lists give the names we can use. Their values
+will come later, when we test the formula.
 -/
 
 namespace LogicDsl.Q1
 
 open Lean
 open LogicDsl.Utilities (identifierName)
+
+/-!
+`elabTerm` takes that list and the parsed term `source`. The
+`$identifier:ident` pattern captures `org`, and `scope.contains name`
+decides whether it becomes `Term.variable "org"` or an error.
+The `$literal:str` pattern handles `"nz"` directly because it already
+names an object. The final case reports an error if neither pattern
+matches the node tagged `q1Term`.
+-/
 
 /-- The term denoted by a literal or by a variable in scope. -/
 private def elabTerm (scope : List String) (source : TSyntax `q1Term) : CoreM Term := do
@@ -39,30 +45,19 @@ private def elabTerm (scope : List String) (source : TSyntax `q1Term) : CoreM Te
   | _ => throwErrorAt source "expected a constant or variable"
 
 /-!
-Checking a term assumes we know the names in scope. We can supply them
-by following the formula tree from its root to each atom. The atom's
-quotation pattern captures its comma-separated arguments. `getElems`
-gives us their syntax nodes in order, with the commas left out. That
-gives `F0.checkArity` a count to compare with the signature from
-`F0.lookupRelation`. With the arity checked, `mapM` runs `elabTerm`
-on each argument in order. It collects the terms in `CoreM` or
-propagates the first elaboration error.
+Where do the two scopes come from? In the first tree, elaboration
+starts at `∃ org` with `["person"]`. The quantifier adds `org` before
+the recursive call on its body, and the conjunction passes the resulting
+list to both atoms. In the second tree the conjunction is outside the
+quantifier. Its right-hand call on `Located` therefore gets the original
+list. Once we reach an atom, Chapter 1's signature lookup and arity
+check still apply. The scope we carried down supplies the additional
+input that `elabTerm` needs for each argument.
 
-Both sides of a conjunction inherit the same scope. An existential
-extends that scope for its body. The recursive call for the body gets
-the added names, while the other branches keep the scope they inherited.
-For a sequence of binder names, the first written name becomes the
-outermost quantifier. A right fold wraps the last name around the body
-first. Parentheses determine the parsed tree and can then be discarded.
-The `+` in the quantifier grammar requires at least one name. The
-`*` in the quotation splice `$binders:ident*` captures the sequence
-of names that the parser already found.
-
-Lean sees each quotation capture as a typed syntax wrapper and cannot
-infer from these patterns that each recursive call follows a child of
-the parsed node. `partial` lets the elaborator run without a termination
-proof. The evaluator will recurse over `Formula`, whose constructors
-expose the smaller subformulas to Lean's termination checker.
+`elabFormula` follows this walk through the parsed tree. A quotation
+capture gives us the syntax of a child, but Lean's termination checker
+cannot infer from the capture that the child is smaller. `partial`
+lets the elaborator run without a termination proof.
 -/
 
 /-- The formula denoted by the input in the given relation and variable contexts. -/
@@ -71,31 +66,32 @@ partial def elabFormula (relations : F0.Context) (scope : List String)
   match source with
   | `(q1Formula| $relation:ident ($arguments:q1Term,*)) =>
     let signature ← F0.lookupRelation relations relation
+    -- getElems gives us the argument nodes in order, without the commas.
     F0.checkArity signature source arguments.getElems.size
+    -- Each term can fail its scope check. mapM collects the terms in order
+    -- or propagates the first error.
     let terms ← arguments.getElems.toList.mapM (elabTerm scope)
     return .atom ⟨signature.name, terms⟩
   | `(q1Formula| ($body:q1Formula)) =>
+    -- The parser already used the parentheses to group the tree.
     elabFormula relations scope body
   | `(q1Formula| $left:q1Formula ∧ $right:q1Formula) =>
     return .conj (← elabFormula relations scope left) (← elabFormula relations scope right)
+  -- The grammar's ident+ requires one or more names. The splice captures
+  -- the sequence the parser found.
   | `(q1Formula| ∃ $binders:ident*, $body:q1Formula) =>
     let names := binders.toList.map identifierName
     let formula ← elabFormula relations (names ++ scope) body
+    -- The last name wraps the body first, leaving the first name outermost.
     return names.foldr Formula.exists formula
   | _ => throwErrorAt source "expected a conjunctive formula"
 
 /-!
-The two trees from the grammar let us isolate the scope check.
-If the initial scope contains only `person`, both occurrences of `org`
-need a quantifier. The first tree puts both atoms under that
-quantifier. In the second, the parentheses end its scope at the
-employment atom, leaving the `org` in the location atom unbound.
-A third tree leaves out the workplace argument altogether. Its
-error follows from the arity of `Works`.
-
-For these examples, we want `#eval` to show the constructed formula
-on success and the diagnostic text on rejection. `CoreM` runs the
-elaborator, and `Except String Formula` carries either result.
+To see the two paths through `elabFormula`, we can run it with the
+same declarations and initial scope for both inputs. The helper below
+uses F0 declarations for `Works` and `Located` and supplies `["person"]`
+as the initial scope. `CoreM` runs the elaborator. The `Except` result
+lets `#eval` show either the formula it built or the diagnostic it raised.
 -/
 
 namespace Examples
@@ -108,6 +104,12 @@ private def readStaffFormula (source : TSyntax `q1Formula) : CoreM (Except Strin
   catch error =>
     return .error (← error.toMessageData.toString)
 
+/-!
+In the first input, both term checks for `org` succeed. The result
+has one `Formula.exists` around a `Formula.conj`, the same shape we
+built by hand in §2.1.
+-/
+
 #eval show CoreM (Except String Formula) from do
   readStaffFormula (← `(q1Formula| ∃ org, Works(person, org) ∧ Located(org, "nz")))
 -- Except.ok (LogicDsl.Q1.Formula.exists
@@ -118,9 +120,21 @@ private def readStaffFormula (source : TSyntax `q1Formula) : CoreM (Except Strin
 --     (LogicDsl.Q1.Formula.atom
 --       { relation := "Located", arguments := [LogicDsl.Q1.Term.variable "org", LogicDsl.Q1.Term.constant "nz"] })))
 
+/-!
+In the second input, the recursive call on `Located` has only
+`person` in scope. The error comes from the identifier branch of
+`elabTerm` when it checks `org`.
+-/
+
 #eval show CoreM (Except String Formula) from do
   readStaffFormula (← `(q1Formula| (∃ org, Works(person, org)) ∧ Located(org, "nz")))
 -- Except.error "unbound variable 'org'"
+
+/-!
+What if the input supplies `person` but omits the workplace argument
+to `Works`? We reach `F0.checkArity` with one argument, so elaboration
+stops at the atom before it checks the term.
+-/
 
 #eval show CoreM (Except String Formula) from do
   readStaffFormula (← `(q1Formula| Works(person)))
@@ -129,10 +143,9 @@ private def readStaffFormula (source : TSyntax `q1Formula) : CoreM (Except Strin
 end Examples
 
 /-!
-The accepted formula tells us which values must agree. It says nothing
-yet about whether Alice or Ben has a matching workplace. To answer
-that, we need to try values and check the resulting atoms against the
-recorded facts.
+Elaboration has given us the formula we built by hand in §2.1.
+We can now ask what happens when `person` gets a value. For Alice
+or Ben, is there an `org` that makes both atoms hold in the facts?
 -/
 
 end LogicDsl.Q1
