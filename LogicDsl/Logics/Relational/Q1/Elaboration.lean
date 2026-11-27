@@ -6,16 +6,15 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Both versions of the staffing formula parse. If the relation we want to
-define has just `person` as a parameter, where does that leave the `org`
-in `Located`? With the shorter scope, the quantifier ends at `Works`,
-leaving that occurrence with no binding. The spelling `org` alone can't
-tell us whether the occurrence belongs to a binder.
+We want to test a person, so we can make `person` available before
+we start reading the staffing formula. The existential makes `org`
+available within its body. In the shorter grouping, that body ends
+at `Works`, so the `org` in `Located` would also need to come from
+outside. For the question we are asking, only `person` comes from there.
 
-We can give the term elaborator the names available at each occurrence.
-The definition's parameters supply the initial scope, and each
-quantifier extends it within its body. An identifier outside that scope
-is an error. A string literal already names its object.
+The set of names available at an occurrence is its *scope*. The
+term elaborator can use that scope to detect an unbound identifier.
+A string literal already names its object.
 -/
 
 namespace LogicDsl.Q1
@@ -44,8 +43,8 @@ this case using those two contracts from F0.
 Both sides of a conjunction inherit the same scope. An existential
 extends that scope for its body. The recursive call for the body gets
 the added names, while the other branches keep the scope they inherited.
-Writing `∃ org country, ...` abbreviates nested binders, with `org`
-on the outside. A right fold wraps the last name around the body
+For a sequence of binder names, the first written name becomes the
+outermost quantifier. A right fold wraps the last name around the body
 first. Parentheses determine the parsed tree and can then be discarded.
 The quantifier rule uses `ident+` for one or more names. In a quotation
 pattern, `$binders:ident*` captures that sequence.
@@ -79,7 +78,7 @@ partial def elabFormula (relations : F0.Context) (scope : List String)
 
 /-!
 The two trees from the grammar let us isolate the scope check.
-If the header supplies only `person`, both occurrences of `org`
+If the initial scope contains only `person`, both occurrences of `org`
 need a quantifier. The first tree puts both atoms under that
 quantifier. In the second, the parentheses end its scope at the
 employment atom, leaving the `org` in the location atom unbound.

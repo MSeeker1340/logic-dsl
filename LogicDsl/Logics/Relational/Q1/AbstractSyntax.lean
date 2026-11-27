@@ -149,9 +149,10 @@ end Examples
 /-!
 How can we turn the staffing condition into a test specifically for
 Alice? Replacing every free occurrence of `person` with `"alice"`
-gives the closed formula
-`∃ org, (Works("alice", org) ∧ Located(org, "nz"))`. Replacing a free
-variable with a particular constant is called *instantiation*.
+gives `∃ org, (Works("alice", org) ∧ Located(org, "nz"))`. There are
+no free occurrences left, so the result is a *closed* formula.
+Replacing a free variable with a particular constant is called
+*instantiation*.
 
 Trying a witness for a quantifier also requires instantiation. In
 the shadowing example, the outer quantifier's body is

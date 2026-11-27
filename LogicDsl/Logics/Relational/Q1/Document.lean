@@ -9,17 +9,23 @@ set_option doc.verso.suggestions false
 /-!
 We can now find the people who satisfy the staffing formula. How can
 we ask the same question again after recording another fact? In
-Chapter 1, `#query` already let us ask about a relation by name, and
-its signature fixed the order of the reported values. We can give a
-formula the same role by letting it define a relation.
+Chapter 1, `#query` gave us a way to ask about a relation by name.
+We can use that same request for the staffing question if we give its
+formula a name and record which free variables to report.
 
-A signature already gives us the name and parameters. We give it a
-body by putting `:=` and the formula after the signature. Each
-request evaluates that body against the facts it can see, so two
-requests for `StaffInNewZealand` may give different answers.
+An F0 signature already gives us a name and ordered position labels.
+In a relation definition, each label also names a free variable in the
+formula. We distinguish a definition from a signature alone by putting
+`:=` and the formula after the header.
 
-An assertion still records one fully supplied tuple. A check reads a
-formula and asks whether it holds. Both languages use the same block
+```
+def StaffInNewZealand(person) := ∃ org, Works(person, org) ∧ Located(org, "nz");
+```
+
+Each request uses the facts visible at its position to determine which
+values of `person` satisfy the body. An assertion still records one
+fully supplied tuple. For a yes-or-no question, we can extend `#check`
+to accept a closed formula. Both languages use the same block
 spelling. When Q1 is available, its higher-priority command handles
 blocks that both grammars recognize.
 -/

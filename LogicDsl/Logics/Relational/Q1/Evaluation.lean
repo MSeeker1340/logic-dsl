@@ -13,8 +13,9 @@ must find a value that makes its body hold.
 
 A successful existential test can stop as soon as it finds a witness.
 To return false, the evaluator needs to know when it has exhausted the
-possibilities. The recorded facts give us a finite collection of names
-to try. We take those names as the *active domain* of a request.
+possibilities. The recorded facts are our description of the objects
+we know about, so we take the names that occur there as our candidates.
+This finite collection is the *active domain*.
 
 For the staffing example those names are `"alice"`, `"lab"`, `"ben"`,
 `"clinic"`, and `"nz"`. With `person` set to `"ben"`, just one choice
@@ -22,11 +23,11 @@ for `org` passes the employment test, namely `"clinic"`. That choice
 fails the location test. We have accounted for every candidate, so
 the existential is false for Ben.
 
-A literal still denotes its own value.
-If a document mentions an object only in a formula, that mention
-supplies no new candidate for a variable. Zero-argument facts can hold
-even with an empty active domain. A binder over that domain has no
-witness.
+If we change `Located(org, "nz")` to `Located(org, "au")` and keep
+the same facts, the literal still names `"au"`. The candidates for
+`org` stay the same because the facts stay the same. Zero-argument
+facts can hold even with an empty active domain. A binder over that
+domain has no witness.
 -/
 
 namespace LogicDsl.Q1
@@ -71,9 +72,9 @@ def Term.value (assignment : Assignment) : Term → Option String
 Once the terms have values, evaluating an atom reduces to the ground
 check from Chapter 1. The ground atom keeps the same relation name.
 Its arguments come from `mapM`, which reads the term values in
-order and returns `none` if any value is missing. The document supplies every free variable's value.
-Returning `false` for an incomplete assignment also gives the Lean
-function a result when called directly.
+order and returns `none` if any value is missing. With an incomplete
+assignment we may be unable to form a ground atom. The evaluator
+returns `false` in that case.
 
 Conjunction tests both formulas with the same assignment. For an
 existential, `List.any` tries each candidate with its extended
@@ -139,24 +140,25 @@ def Formula.holds (formula : Formula) (facts : FactSet) : Bool :=
   formula.eval facts (activeDomain facts) Assignment.empty
 
 /-!
-A relation defined by a formula answers a request with the values
-that make its body hold. The signature supplies the variable names
-in the order we need to report their values. A search over those
-names can bind the first name to each candidate in turn and recurse
-on the rest.
+Now we can test the staffing formula for any value of `person`. To
+find all the people who qualify, we can try each candidate and keep
+the ones that make the formula hold. With several free variables,
+we also need an order for reporting their values. The evaluator can
+take an ordered list of names, bind the first to each candidate in
+turn, and recurse on the rest.
 
 Once every name has a value, all that remains is the test of the
 body. A successful test contributes one empty suffix. Each recursive
 caller prepends its chosen value as the answer returns. A failed
-test contributes no answer. The same base case explains why a
-definition with an empty header can have one answer.
+test contributes no answer. With an empty list of names, this base
+case gives one empty answer exactly when the formula holds.
 
 Every complete output tuple is tried once because the domain has
 distinct values. For each tuple the body answers a yes-or-no question.
 Two witnesses for an existential can both justify the same answer.
 -/
 
-/-- The satisfying output tuples in header order, before sorting for display. -/
+/-- The satisfying tuples in the order of the requested variable names. -/
 def Formula.answers (body : Formula) (outputs : List String) (facts : FactSet) :
     List (List String) :=
   let domain := activeDomain facts
@@ -232,13 +234,13 @@ theorem Formula.eval_mono (formula : Formula) {before after : FactSet}
       exact factsIncluded holds
 
 /-!
-For a document check, the evaluator takes its domain from the facts.
-Why does the domain inclusion required by the theorem follow? Each old
-candidate occurs as an argument of some recorded atom. That atom is
-still present after an insertion, so its arguments are still candidates.
+When the domain comes from the facts, why does the inclusion required
+by the theorem follow? Each old candidate occurs as an argument of some
+recorded atom. That atom is still present after an insertion, so its
+arguments are still candidates.
 -/
 
-/-- Enlarging the recorded facts preserves a successful closed check. -/
+/-- A closed formula that holds still holds after enlarging the recorded facts. -/
 theorem Formula.holds_mono (formula : Formula) {before after : FactSet}
     (included : ∀ {fact : GroundAtom}, fact ∈ before → fact ∈ after)
     (holds : formula.holds before = true) : formula.holds after = true := by
@@ -249,10 +251,9 @@ theorem Formula.holds_mono (formula : Formula) {before after : FactSet}
   exact ⟨fact, included recorded, argument⟩
 
 /-!
-A successful check stays true as the document acquires facts. An
-insertion can also supply a witness that was missing earlier. A relation
-may therefore acquire answers after its definition. Which facts should
-the document runner pass to the evaluator at each request?
+A formula that holds can keep its old witness as we record more facts.
+An insertion can also supply a witness that was missing earlier. How
+can we ask the same staffing question again as the facts change?
 -/
 
 end LogicDsl.Q1

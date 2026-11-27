@@ -3,7 +3,7 @@ type: Module Plan
 title: "Conjunctive Queries"
 description: "Records the second chapter's reading order, query contract, and verified examples and proofs."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-26T09:27:22Z
+timestamp: 2026-11-27T03:38:27Z
 ---
 
 # Conjunctive queries
@@ -78,9 +78,8 @@ or operand breaks the syntax. How can we tell whether an occurrence of
 
 Carry S1's relation lookup and arity check into formula atoms. Carry a
 second context of variable names as the elaborator descends through
-the tree. A definition's header supplies its output names to this context.
-Entering an existential adds names for its body, and a closed check starts
-with an empty variable context. Elaborate the running formula with
+the tree. Supply `person` explicitly from outside the formula and extend
+that scope for an existential body. Elaborate the running formula with
 `person` in scope, then show where the shorter binder scope from section
 2 leaves `org` unbound. Demonstrate an arity error separately. An
 elaborated formula can now be checked against a particular set of facts.
@@ -105,6 +104,8 @@ decide which fact set to pass to the evaluator.
 ### 5. Querying a defined relation as facts change — `Document.lean`
 
 Extend S1's document loop with relation definitions and formula checks.
+In a definition, the signature labels become parameters for the free
+variables of the formula. A closed check starts with no names in scope.
 Register every signature and store each elaborated formula body under its
 signature name. Evaluate that body with the facts visible at each request.
 Run the complete program above and account for the two answer sets and

@@ -70,7 +70,10 @@ grouping of the unparenthesized chain.
 In the staffing formula, the employment and location atoms need the
 same `org`. We therefore want the body after `∃ org,` to include the
 whole conjunction.
-Several nested binders can share the same comma, as in `∃ org country, …`.
+When a formula needs both an organization and a country as witnesses,
+we can combine the binders in one prefix. The shorter spelling
+`∃ org country, Located(org, country)` stands for
+`∃ org, ∃ country, Located(org, country)`.
 -/
 
 syntax "∃ " ident+ ", " q1Formula:0 : q1Formula
@@ -124,10 +127,9 @@ private def readsAsFormula (text : String) : Lean.CoreM Bool := do
 end Examples
 
 /-!
-We now have a grammar for formulas. The staffing condition is meant
-to define a relation whose parameter is `person`. To make that
-definition work, we still need to connect its formula to the relation
-declarations and to the parameter in its header.
+Both versions of the staffing condition parse. Chapter 1 checked
+relation names and argument counts after parsing. Now that arguments
+can also name variables, what else do we need to check?
 -/
 
 end LogicDsl.Q1

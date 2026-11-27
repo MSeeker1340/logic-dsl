@@ -35,7 +35,7 @@ The command `declare_syntax_cat` gives our items a category, and `syntax`
 adds a rule to it. Lean registers a category under the name we write, even
 inside a `namespace`. Calling it `f0Item` leaves other languages free to
 declare categories for their own items. A category for declarations,
-`f0Decl`, lets us pass a whole declaration to its elaborator.
+`f0Decl`, lets the parser recognize a declaration on its own.
 The rule `syntax f0Decl : f0Item` lets a declaration occupy an item position.
 
 The declaration rule follows the input from left to right. The quoted

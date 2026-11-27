@@ -69,8 +69,7 @@ def employmentContext : CoreM Context := do
 
 end Examples
 
-/-- The signature of a relation at its point of use. Both an atom and
-a request for a whole relation need the signature declared there. -/
+/-- The signature registered for the written relation name, with a diagnostic if it is absent. -/
 def lookupRelation (context : Context) (relation : Ident) : CoreM Signature := do
   let name := identifierName relation
   -- A missing signature produces a diagnostic at the relation name.

@@ -1,5 +1,10 @@
 # Update Log
 
+## 2026-11-27
+
+- Added a reader-context review to the [tutorial writing guide](./references/writing-lean-tutorials.md)
+  and applied it to the introductions in the [Q1 chapter](./project/s2-progress.md).
+
 ## 2026-11-26
 
 - Aligned the [Q1 chapter](./project/s2-progress.md) and

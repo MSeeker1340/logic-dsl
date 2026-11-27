@@ -1,5 +1,11 @@
 # Update Log
 
+## 2026-11-27
+
+- Resolved gaps in first introductions across F0 and Q1. Q1 now develops
+  formula scope and evaluation with explicit inputs before introducing
+  relation definitions at the document boundary. [Q1 chapter plan](./s2-progress.md)
+
 ## 2026-11-26
 
 - Aligned the [Q1 grammar examples](./s2-progress.md#2-writing-terms-and-formulas--grammarlean)
