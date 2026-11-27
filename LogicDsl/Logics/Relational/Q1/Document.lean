@@ -21,12 +21,8 @@ formula. We distinguish a definition from a signature alone by putting
 def StaffInNewZealand(person) := ∃ org, Works(person, org) ∧ Located(org, "nz");
 ```
 
-Each request uses the facts visible at its position to determine which
-values of `person` satisfy the body. An assertion still records one
-fully supplied tuple. For a yes-or-no question, we can extend `#check`
-to accept a closed formula. Both languages use the same block
-spelling. When Q1 is available, its higher-priority command handles
-blocks that both grammars recognize.
+`#query StaffInNewZealand` reports the values of `person` that satisfy
+the body using the facts visible at the query's position.
 -/
 
 namespace LogicDsl.Q1
