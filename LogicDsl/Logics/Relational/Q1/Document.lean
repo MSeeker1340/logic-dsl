@@ -31,9 +31,12 @@ open Lean Elab Command
 open LogicDsl.Utilities (formatAssignments identifierName)
 open LogicDsl.F0 (FactSet)
 
+declare_syntax_cat q1Definition
+syntax f0Decl " := " q1Formula : q1Definition
+
 declare_syntax_cat q1Item
 syntax f0Decl : q1Item
-syntax f0Decl " := " q1Formula : q1Item
+syntax q1Definition : q1Item
 syntax f0Atom : q1Item
 syntax "#check" q1Formula : q1Item
 syntax "#query" ident : q1Item
@@ -47,32 +50,37 @@ occurrence in the body. For example, a body that immediately rebinds
 the reported `person`. We can detect that after elaborating the
 formula by inspecting its free occurrences.
 
-Every relation needs the same signature checks, so the F0 declaration
-elaborator can register all of them. The formula bodies need separate
-storage keyed by the same names. If an atom keeps its Chapter 1 meaning,
-it tests a recorded fact. We therefore put only signatures without a
-formula body in scope for atoms and assertions.
+`elabDefinition` follows the pattern of `elabDeclaration`. It takes
+the current context and the parsed definition, then returns the extended
+context. It reuses F0's declaration elaborator to register the
+signature and stores the elaborated formula under the same name.
+Atoms refer to recorded facts, so only relations without a formula
+body are in scope for them.
 -/
 
-private def baseRelations (relations : F0.Context) (bodies : Std.HashMap String Formula) :
-    F0.Context :=
-  relations.filter fun name _ => !bodies.contains name
+private structure DocumentContext where
+  relations : F0.Context := {}
+  bodies : Std.HashMap String Formula := {}
 
-private def elabDefinition (relations : F0.Context) (bodies : Std.HashMap String Formula)
-    (header : TSyntax `f0Decl) (source : TSyntax `q1Formula) :
-    CoreM (F0.Context × Std.HashMap String Formula) := do
+private def DocumentContext.baseRelations (context : DocumentContext) : F0.Context :=
+  context.relations.filter fun name _ => !context.bodies.contains name
+
+private def elabDefinition (context : DocumentContext)
+    (source : TSyntax `q1Definition) : CoreM DocumentContext := do
+  let `(q1Definition| $header:f0Decl := $formula:q1Formula) := source
+    | throwErrorAt source "expected a relation definition"
   let `(f0Decl| def $relation:ident ($outputs:ident,*)) := header
     | throwErrorAt header "expected a relation signature"
-  let extended ← F0.elabDeclaration relations header
+  let extended ← F0.elabDeclaration context.relations header
   let signature ← F0.lookupRelation extended relation
-  let context : FormulaContext :=
-    { relations := baseRelations relations bodies, scope := signature.labels }
-  let body ← elabFormula context source
+  let formulaContext : FormulaContext :=
+    { relations := context.baseRelations, scope := signature.labels }
+  let body ← elabFormula formulaContext formula
   let free := body.freeVariables
   for output in outputs.getElems do
     unless free.contains (identifierName output) do
       throwErrorAt output "output variable '{identifierName output}' has no free occurrence in the relation body"
-  return (extended, bodies.insert signature.name body)
+  return { relations := extended, bodies := context.bodies.insert signature.name body }
 
 /-!
 With a place to store each definition, we can now run the items in
@@ -87,26 +95,24 @@ and values.
 -/
 
 private def elabDocument (items : Array (TSyntax `q1Item)) : CoreM Unit := do
-  let mut relations : F0.Context := {}
-  let mut bodies : Std.HashMap String Formula := {}
+  let mut context : DocumentContext := {}
   let mut facts : FactSet := {}
   for item in items do
     match item with
-    | `(q1Item| $header:f0Decl := $body:q1Formula) =>
-      let (extended, definitions) ← elabDefinition relations bodies header body
-      relations := extended
-      bodies := definitions
+    | `(q1Item| $definition:q1Definition) =>
+      context ← elabDefinition context definition
     | `(q1Item| $declaration:f0Decl) =>
-      relations ← F0.elabDeclaration relations declaration
+      let relations ← F0.elabDeclaration context.relations declaration
+      context := { context with relations }
     | `(q1Item| $source:f0Atom) =>
-      facts := facts.insert (← F0.elabAtom (baseRelations relations bodies) source)
+      facts := facts.insert (← F0.elabAtom context.baseRelations source)
     | `(q1Item| #check $source:q1Formula) =>
-      let context : FormulaContext := { relations := baseRelations relations bodies, scope := [] }
-      let formula ← elabFormula context source
+      let formulaContext : FormulaContext := { relations := context.baseRelations, scope := [] }
+      let formula ← elabFormula formulaContext source
       logInfoAt item (toString (formula.holds facts))
     | `(q1Item| #query $target:ident) =>
-      let signature ← F0.lookupRelation relations target
-      let answers := match bodies[signature.name]? with
+      let signature ← F0.lookupRelation context.relations target
+      let answers := match context.bodies[signature.name]? with
         | some body => body.answers signature.labels facts
         | none => facts.tuples signature.name
       logInfoAt item (formatAssignments signature.labels answers)
