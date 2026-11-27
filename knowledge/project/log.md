@@ -2,6 +2,11 @@
 
 ## 2026-11-27
 
+- Simplified [S2 evaluation](./s2-progress.md#4-finding-witnesses-and-answers--evaluationlean)
+  to teach how assignments supply variable values. Deferred constant
+  substitution and its evaluation theorem until a chapter needs to
+  rewrite formulas.
+
 - Moved the syntax-size lemma to the Utilities appendix, so the Q1
   [elaboration walkthrough](./s2-progress.md#3-elaborating-terms-and-formulas--elaborationlean)
   can state the measure and link to the proof.

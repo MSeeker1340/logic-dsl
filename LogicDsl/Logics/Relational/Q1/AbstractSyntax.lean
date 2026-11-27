@@ -117,7 +117,7 @@ binds the `org` in `Located` and *shadows* the outer quantifier within
 its own body. The two quantifiers can choose different organizations.
 Reading the tree bottom-up, the inner existential contributes `[]`,
 the conjunction contributes `["org"]`, and the outer existential
-removes that last entry.
+removes that last entry. A formula with no free occurrences is *closed*.
 -/
 
 /-- The names of free variable occurrences in left-to-right order, with repetitions. -/
@@ -143,55 +143,6 @@ def staffBody : Formula := .exists "org" staffConditions
 
 #eval (staffConditions.freeVariables, staffBody.freeVariables)
 -- (["person", "org", "org"], ["person"])
-
-end Examples
-
-/-!
-How can we turn the staffing condition into a test specifically for
-Alice? Replacing every free occurrence of `person` with `"alice"`
-gives `∃ org, (Works("alice", org) ∧ Located(org, "nz"))`. There are
-no free occurrences left, so the result is a *closed* formula.
-Replacing a free variable with a particular constant is called
-*instantiation*.
-
-Trying a witness for a quantifier also requires instantiation. In
-the shadowing example, the outer quantifier's body is
-`Works("alice", org) ∧ (∃ org, Located(org, "nz"))`. Trying
-`"clinic"` changes the argument of `Works`. The inner `∃ org`
-binds the argument of `Located`, which is why substitution stops
-there. A quantifier for any other name leaves occurrences of `org`
-free wherever they were free in its body.
-
-A constant introduces no variable that a quantifier could bind. If we
-substituted the variable `org` for `person` in the staffing condition,
-the enclosing `∃ org` would bind the inserted `org`. This is called
-*variable capture*. Here we only substitute constants.
--/
-
-/-- The term with the given variable replaced by a constant. -/
-def Term.substituteConstant (name value : String) : Term → Term
-  | .constant original => .constant original
-  | .variable original => if original = name then .constant value else .variable original
-
-/-- The formula with free occurrences of the given variable replaced by a constant. -/
-def Formula.substituteConstant (name value : String) : Formula → Formula
-  | .atom a =>
-    .atom { a with arguments := a.arguments.map (Term.substituteConstant name value) }
-  | .conj left right =>
-    .conj (left.substituteConstant name value) (right.substituteConstant name value)
-  | .exists binder body =>
-    .exists binder (if binder = name then body else body.substituteConstant name value)
-
-namespace Examples
-
-#eval staffBody.substituteConstant "person" "alice"
--- LogicDsl.Q1.Formula.exists
---   "org"
---   (LogicDsl.Q1.Formula.conj
---     (LogicDsl.Q1.Formula.atom
---       { relation := "Works", arguments := [LogicDsl.Q1.Term.constant "alice", LogicDsl.Q1.Term.variable "org"] })
---     (LogicDsl.Q1.Formula.atom
---       { relation := "Located", arguments := [LogicDsl.Q1.Term.variable "org", LogicDsl.Q1.Term.constant "nz"] }))
 
 end Examples
 

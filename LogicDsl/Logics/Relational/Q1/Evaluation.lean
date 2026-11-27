@@ -98,47 +98,6 @@ def Formula.eval (facts : FactSet) (domain : List String) : Formula → Assignme
   | .exists name body, assignment =>
     domain.any fun value => body.eval facts domain (assignment.bind name value)
 
-/-!
-In `Works("alice", org) ∧ Located(org, "nz")`, assigning `"lab"` to
-`org` has the same effect as substituting `"lab"` into both atoms.
-The theorem below extends that observation to formulas with binders.
-A quantifier for the same name supplies its own witness. With two
-different names, the bindings affect different lookups.
--/
-
-/-- Substituting a constant has the same effect as assigning its value. -/
-theorem Formula.eval_substituteConstant (formula : Formula) (name value : String)
-    (facts : FactSet) (domain : List String) (assignment : Assignment) :
-    (formula.substituteConstant name value).eval facts domain assignment =
-      formula.eval facts domain (assignment.bind name value) := by
-  induction formula generalizing assignment with
-  | «exists» binder body ih =>
-    simp only [Formula.substituteConstant, Formula.eval]
-    apply List.any_congr rfl
-    intro witness
-    by_cases same : binder = name
-    · simp only [same, ite_true]
-      congr 1
-      funext candidate
-      by_cases bound : candidate = name <;> simp [Assignment.bind, bound]
-    · rw [ite_eq_right same, ih]
-      congr 1
-      funext candidate
-      by_cases bound : candidate = name
-      · simp [Assignment.bind, bound, Ne.symm same]
-      · simp [Assignment.bind, bound]
-  | atom a =>
-    simp only [Formula.substituteConstant, Formula.eval, List.mapM_map]
-    congr 2
-    funext term
-    cases term with
-    | constant => rfl
-    | «variable» original =>
-      by_cases bound : original = name <;>
-        simp [Term.substituteConstant, Term.value, Assignment.bind, bound]
-  | conj left right leftIH rightIH =>
-    simp only [Formula.substituteConstant, Formula.eval, leftIH, rightIH]
-
 /-- The truth value of a closed formula over the active domain of the recorded facts. -/
 def Formula.holds (formula : Formula) (facts : FactSet) : Bool :=
   formula.eval facts (activeDomain facts) Assignment.empty

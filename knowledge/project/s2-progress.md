@@ -3,7 +3,7 @@ type: Module Plan
 title: "Conjunctive Queries"
 description: "Records the second chapter's reading order, query contract, and verified examples and proofs."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-27T09:25:00Z
+timestamp: 2026-11-27T12:44:45Z
 ---
 
 # Conjunctive queries
@@ -59,10 +59,9 @@ variables. The staffing query illustrates both requirements through its
 two atoms and their shared workplace. Use the same query to illustrate
 how terms mix fixed and assigned arguments and how the formula tree
 captures the shared witness.
-Inspect the free names before and after binding. Substitute a constant
-for a free variable to instantiate the staffing condition, and use a
-shadowed name to show where substitution stops. The next section gives
-these trees a grammar.
+Inspect the free names before and after binding. Use nested quantifiers
+with the same name to show which occurrences each binds. The next
+section gives these trees a grammar.
 
 ### 2. Writing terms and formulas — `Grammar.lean`
 
@@ -90,13 +89,12 @@ against a particular set of facts.
 
 Try Alice and Ben by hand using the same facts as the final program.
 Build an assignment from variables to values and take candidate values
-from the constants in the visible facts. For an atom, substitute the
-object names directly into an F0 ground atom and use S1's membership
-test. For a conjunction, pass the same assignment to both sides.
-For an existential, try extending the
-assignment with each candidate. Prove that extending the assignment
-agrees with substituting the candidate into the body. Use that evaluator to keep the output
-tuples that satisfy the body. Give Alice two qualifying workplaces in
+from the constants in the visible facts. Resolve each atom argument to
+an object name, then use S1's membership test on the resulting ground
+atom. For a conjunction, pass the same assignment to both sides. For
+an existential, evaluate the body with the assignment updated for each
+candidate in turn. Use that evaluator to keep the output tuples that
+satisfy the body. Give Alice two qualifying workplaces in
 an executable example and predict one answer. Prove by induction
 on formulas that adding facts preserves truth under a fixed assignment,
 including the empty assignment used by a closed check. The proof reuses
