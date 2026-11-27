@@ -2,6 +2,9 @@
 
 ## 2026-11-27
 
+- Aligned the [Q1 proof section](./project/s2-progress.md#6-when-can-a-binder-move--lawslean)
+  with the [semantic equivalence used in the scope law](./theory/conjunctive-queries.md#when-can-an-existential-binder-move).
+
 - Removed the standalone monotonicity treatment from the [Q1 chapter](./project/s2-progress.md)
   and [theory article](./theory/conjunctive-queries.md). The [document example](./project/s2-progress.md#the-chapters-final-program)
   traces how an insertion changes the query result.

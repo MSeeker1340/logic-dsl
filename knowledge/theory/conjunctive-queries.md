@@ -3,7 +3,7 @@ type: Theory Article
 title: "Conjunctive Queries"
 description: "Develops satisfaction, projection, and existential scope for conjunctive formulas over finite facts."
 tags: ["relational-calculus", "conjunction", "existential-quantification"]
-timestamp: 2026-11-27T13:06:45Z
+timestamp: 2026-11-27T13:49:52Z
 ---
 
 # Conjunctive queries
@@ -65,6 +65,11 @@ tuple when its body holds and the empty set otherwise.
 [*Foundations of Databases*, §4.2, yes-no queries](https://webdam.di.ens.fr/Alice/pdfs/Chapter-4.pdf#page=6)
 
 ## When can an existential binder move?
+
+Two formulas are *equivalent* when they have the same truth value for
+every choice of facts, domain, and assignment. In each comparison both
+formulas receive the same inputs. This includes the choice to let
+quantifiers range over the active domain of the facts.
 
 Consider `(∃ x, P) ∧ Q`. If `x` has no free occurrence in `Q`, the
 formula is equivalent to `∃ x, P ∧ Q`. Truth depends only on the values

@@ -17,8 +17,7 @@ both atoms.
 
 In both cases we need a workplace witness and a location fact about
 the lab. Changing the value assigned to `org` leaves the location
-atom alone. What if that atom were a whole formula? We need a way to
-say exactly which values can affect its truth.
+atom alone.
 -/
 
 namespace LogicDsl.Q1
@@ -26,10 +25,24 @@ namespace LogicDsl.Q1
 open LogicDsl.F0 (FactSet)
 
 /-!
-The free variables we computed in the first section give us the
-independence claim we need. If two assignments agree on every free
-variable of a formula, evaluating the formula under either one should
-give the same result. This follows by induction. An atom uses
+A formula rewrite should preserve truth however we supply the facts,
+the domain of possible witnesses, and the assignment of free variables.
+Two formulas are equivalent if they give the same result for every
+choice of these inputs, using the same inputs for both formulas.
+-/
+
+/-- Two formulas are equivalent when they have the same truth value
+for every choice of facts, domain, and assignment. -/
+def Formula.Equivalent (first second : Formula) : Prop :=
+  ∀ (facts : FactSet) (domain : List String) (assignment : Assignment),
+    first.eval facts domain assignment = second.eval facts domain assignment
+
+/-!
+What if the location atom were a whole formula? The free variables we
+computed in the first section tell us which parts of the assignment
+can affect its truth. If two assignments agree on every free variable
+of a formula, evaluating the formula under either one should give the
+same result. This follows by induction. An atom uses
 agreement to read its arguments. Each part of a conjunction inherits
 agreement on its own free variables. For an existential, we compare
 the two evaluations one witness at a time. Using the same witness on
@@ -85,11 +98,10 @@ existential has a witness.
 
 /-- An existential can extend across a conjunction when it binds
 no free occurrence in the other conjunct. -/
-theorem Formula.eval_move_exists (left right : Formula) (name : String)
-    (fresh : name ∉ right.freeVariables) (facts : FactSet) (domain : List String)
-    (assignment : Assignment) :
-    (Formula.conj (.exists name left) right).eval facts domain assignment =
-      (Formula.exists name (.conj left right)).eval facts domain assignment := by
+theorem Formula.move_exists (left right : Formula) (name : String)
+    (fresh : name ∉ right.freeVariables) :
+    Formula.Equivalent (.conj (.exists name left) right) (.exists name (.conj left right)) := by
+  intro facts domain assignment
   have independent (value : String) :
       right.eval facts domain (assignment.insert name value) = right.eval facts domain assignment := by
     apply right.eval_eq_of_agree
@@ -115,7 +127,8 @@ With the narrow scope, `Works("alice", org)` can use the lab as its
 witness, while `Located(org, "nz")` uses the clinic from the outer
 assignment. With the wide scope, both atoms use the witness. Neither
 workplace passes both tests, so we expect the result to change from
-true to false.
+true to false. One such evaluation suffices to show that these two
+formulas are inequivalent.
 -/
 
 namespace Examples

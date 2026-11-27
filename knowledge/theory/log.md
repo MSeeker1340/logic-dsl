@@ -2,6 +2,9 @@
 
 ## 2026-11-27
 
+- Made the quantification over facts, domains, and assignments explicit in
+  the [existential scope law](./conjunctive-queries.md#when-can-an-existential-binder-move).
+
 - Removed the standalone monotonicity argument from [Conjunctive Queries](./conjunctive-queries.md).
 
 ## 2026-11-25

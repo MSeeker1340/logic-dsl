@@ -2,6 +2,9 @@
 
 ## 2026-11-27
 
+- Introduced `Formula.Equivalent` before the [Q1 scope law](./s2-progress.md#6-when-can-a-binder-move--lawslean)
+  and used it in the statement of `Formula.move_exists`.
+
 - Allowed unused Q1 definition parameters. Their output positions range
   over the active domain whenever the body holds. [Q1 query contract](./s2-progress.md#query-contract)
 

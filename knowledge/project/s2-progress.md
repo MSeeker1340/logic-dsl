@@ -3,7 +3,7 @@ type: Module Plan
 title: "Conjunctive Queries"
 description: "Records the second chapter's reading order, query contract, and verified examples and proofs."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-27T13:30:21Z
+timestamp: 2026-11-27T13:49:52Z
 ---
 
 # Conjunctive queries
@@ -113,12 +113,13 @@ moving them changes what a formula says.
 
 Compare `(∃ org, Works(person, org)) ∧ Located("lab", "nz")` with
 `∃ org, Works(person, org) ∧ Located("lab", "nz")`. The location test
-has the same truth value for every choice of `org`. Prove the general
-law in Lean. Moving the binder across the conjunction preserves truth
-in every instance and under every assignment when its variable has no
-free occurrence in the other conjunct. First prove that evaluating a
-formula depends only on the values of its free variables. Then use that
-result to carry the same witness in both directions of the equivalence.
+has the same truth value for every choice of `org`. Define formula
+equivalence as equality of truth values for every choice of facts,
+domain, and assignment. To prove the general law, first show that
+evaluating a formula depends only on the values of its free variables.
+Then use that result to carry the same witness in both directions.
+The two formulas are equivalent when the bound variable has no free
+occurrence in the other conjunct.
 
 Show why the condition matters by replacing the location test with
 `Located(org, "nz")`. With Alice at the lab, the clinic in New Zealand,
@@ -170,9 +171,9 @@ independent blocks, and diagnostics for scope, arity, and conflicting declaratio
 
 The [evaluation module](../../LogicDsl/Logics/Relational/Q1/Evaluation.lean)
 computes one answer for Alice with two witnesses. The
-[laws module](../../LogicDsl/Logics/Relational/Q1/Laws.lean) proves agreement
-on free variables and truth preservation for the binder movement, and
-evaluates the scope counterexample to `(true, false)`. Lean reported only
+[laws module](../../LogicDsl/Logics/Relational/Q1/Laws.lean) proves the
+free-variable agreement theorem and the binder-movement equivalence.
+The scope counterexample evaluates to `(true, false)`. Lean reported only
 `propext`, `Classical.choice`, and `Quot.sound` as axioms for the checked
 results.
 
