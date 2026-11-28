@@ -54,6 +54,10 @@ results for display. The tuples passed to the formatter are the answers to the q
 -/
 
 private def elabDocument (items : Array (TSyntax `f0Item)) : CoreM Unit := do
+  -- temporary: The loop carries values from these `let mut` bindings forward.
+  -- `context ← elabDeclaration context decl` rebinds `context` to the action's
+  -- result. `facts := facts.insert atom` rebinds `facts` to the insertion
+  -- result. Earlier values keep their original contents.
   let mut context : Context := {}
   let mut facts : FactSet := {}
   for item in items do
