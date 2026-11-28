@@ -5,6 +5,8 @@
 - Added an account of positive Datalog closure, finite fixed-point iteration,
   range restriction, and stratified negation alongside the [S4 implementation
   record](../project/s4-progress.md).
+- Simplified the S4 negation example to show `Blocked` using an asserted fact
+  only, and updated the [Datalog account](./datalog.md) for its new results.
 
 ## 2026-11-27
 

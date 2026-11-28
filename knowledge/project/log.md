@@ -6,6 +6,10 @@
   Datalog. The [phase record](./s4-progress.md) documents closure, safety and
   stratification at revision `47cecbb`; the [surface contract](./surface-language-specification.md#closed-sentence-checks)
   now limits D1/D2 `#check` to ground atoms.
+- Simplified the [D2 example](../../LogicDsl/Logics/Relational/D2/Document.lean)
+  to use only the asserted blockage. The phase record and
+  [Datalog theory](../theory/datalog.md) now give its five-answer and
+  two-answer results at revision `93e39fe`.
 
 ## 2026-11-28
 

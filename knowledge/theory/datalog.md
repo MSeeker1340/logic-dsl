@@ -97,16 +97,16 @@ relations; it is not a claim that an absent fact is false in every possible
 model.
 
 For the S4 example, the graph has the edges `a → b → c → d`. The positive
-rules derive `Reach`; another rule derives `Blocked("c")` when a path ends at
-`c`, in addition to the asserted `Blocked("b")`. The `Allowed` rule is
+rules derive `Reach`, and the input asserts `Blocked("b")`. The `Allowed` rule is
 
 ```text
 ∀ x z, Reach(x, z) ∧ ¬Blocked(z) → Allowed(x, z)
 ```
 
 `Allowed` depends negatively on `Blocked`, so `Blocked` is completed first.
-The unblocked endpoint `d` then yields `(a,d)`, `(b,d)`, and `(c,d)`. After
-asserting `Blocked("d")`, the next request returns no `Allowed` tuples.
+The initial answers are the reachable pairs ending at `c` or `d`; paths ending
+at `b` are excluded. After asserting `Blocked("d")`, only the paths ending at
+`c` remain.
 
 Range restriction and stratification address separate problems. Range
 restriction ensures a positive body supplies every value needed by a head or

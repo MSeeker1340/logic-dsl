@@ -28,7 +28,6 @@ dsl {
   Blocked("b");
   ∀ x y, Edge(x, y) → Reach(x, y);
   ∀ x y z, Edge(x, y) ∧ Reach(y, z) → Reach(x, z);
-  ∀ x, Reach(x, "c") → Blocked("c");
   ∀ x z, Reach(x, z) ∧ ¬Blocked(z) → Allowed(x, z);
   #query Reach;
   #query Allowed;
@@ -40,10 +39,10 @@ dsl {
 The D1 reachability closure is
 `[{src: "a", dst: "b"}, {src: "a", dst: "c"}, {src: "a", dst: "d"},
 {src: "b", dst: "c"}, {src: "b", dst: "d"}, {src: "c", dst: "d"}]`.
-The D2 query first returns
-`[{src: "a", dst: "d"}, {src: "b", dst: "d"}, {src: "c", dst: "d"}]`:
-`b` is asserted blocked and `c` is derived blocked, leaving `d` available as
-an endpoint. After `Blocked("d")` is added, the same request returns `[]`.
+With `Blocked("b")` asserted, the D2 query returns
+`[{src: "a", dst: "c"}, {src: "a", dst: "d"}, {src: "b", dst: "c"},
+{src: "b", dst: "d"}, {src: "c", dst: "d"}]`. After `Blocked("d")` is
+added, it returns `[{src: "a", dst: "c"}, {src: "b", dst: "c"}]`.
 
 ## Implementation and choices
 
@@ -90,16 +89,20 @@ specification now states that `#check` subset explicitly.
 
 ## Verification and limits
 
-On checked revision `47cecbb`, the implementer ran
+On implementation revision `47cecbb`, the implementer ran
 `lake --quiet build LogicDsl.Logics.Relational.D2 Book` and
 `lake --quiet build`; both passed. Guarded document checks passed using direct,
-aggregate, and reverse-order imports, alongside F0/Q1/Q1S compatibility. They
-checked the six `Reach` rows, three then zero `Allowed` rows, repeated-variable
-matching, nullary and ground rules, two levels of negation, negation appearing
-before positive premises, and diagnostics for unsafe variables, unknown
-relations, arity errors, duplicate binders, and negative dependency cycles.
-The source commit's pre-commit hook passed OKF validation and the full Lean
-build, then generated the Verso book.
+aggregate, and reverse-order imports, alongside F0/Q1/Q1S compatibility. Those
+checks exercised six `Reach` rows and three then zero `Allowed` rows with both
+asserted and derived blockages, repeated-variable matching, nullary and ground
+rules, two levels of negation, negation appearing before positive premises,
+and diagnostics for unsafe variables, unknown relations, arity errors,
+duplicate binders, and negative dependency cycles.
+
+Revision `93e39fe` removes the derived blockage from the D2 example; its
+pre-commit hook passed OKF validation and the full Lean build, then regenerated
+the Verso book. The revised example returns five and then two `Allowed` rows,
+as recorded above.
 
 Lean verifies termination of recursive syntax traversal using the existing
 syntax-child size lemma. The finite closure bound and stratification test have

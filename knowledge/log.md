@@ -5,6 +5,9 @@
 - Added the S4 Datalog implementation record and its theory account, linked
   from the [roadmap](./project/roadmap.md) and
   [semantic contract](./project/overview.md#semantic-contracts).
+- Simplified the stratified-negation example to use only its asserted
+  blockage, and updated the [phase record](./project/s4-progress.md) and
+  [Datalog theory](./theory/datalog.md) with the revised query results.
 
 ## 2026-11-28
 
