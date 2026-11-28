@@ -38,6 +38,9 @@ def elabDeclaration (context : Context) (source : TSyntax `f0Decl) : CoreM Conte
   -- grammar and after it we write the form to match. Each dollar sign binds
   -- part of the tree. In our example, $relation:ident captures Works and
   -- $labels:ident,* captures the comma-separated identifiers person and org.
+  -- temporary: In pattern position, Lean compiles the quotation into
+  -- kind checks and child extraction on `source.raw`, binding the captures
+  -- from the existing syntax tree.
   | `(f0Decl| def $relation:ident ($labels:ident,*)) =>
     let name := identifierName relation
     -- Label order determines position. A duplicate is reported at its second occurrence.
@@ -59,6 +62,9 @@ apart. Which signature should a lookup of `Works` return?
 namespace Examples
 
 def employmentContext : CoreM Context := do
+  -- temporary: In expression position this quotation has type
+  -- `CoreM (TSyntax `f0Decl)`. It uses the current source reference and
+  -- macro scope to build the tree. `←` binds the resulting syntax.
   let declaration ← `(f0Decl| def Works(person, org))
   elabDeclaration {} declaration
 
