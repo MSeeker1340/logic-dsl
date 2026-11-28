@@ -60,6 +60,8 @@ private theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (
   -- temporary: `generalizing` reverts both assignments before induction.
   -- Each induction hypothesis then quantifies over both, so the existential
   -- case can instantiate it with the assignments extended by a witness.
+  -- Lean also reverts and reintroduces the dependent `agree` hypothesis
+  -- while keeping `facts` and `domain` fixed.
   induction formula generalizing first second with
   | «exists» name body ih =>
     simp only [Formula.eval]
