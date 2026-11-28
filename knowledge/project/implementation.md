@@ -44,10 +44,12 @@ Keep API details beside their declarations and limit pass-one comments to what
 helps the maintainer understand the implementation.
 
 Call the declaration state a `Context`, matching the F0 elaborator. Name
-functions that translate a parsed construct into checked syntax or an extended
-context `elabX`, following F0's `elabDeclaration` and `elabAtom`; for example,
-use `elabParameter` rather than `readParameter`. Reserve `lookupX` for querying
-an existing context, as in `lookupRelation`.
+functions that consume a parsed construct and translate it into checked syntax
+or an extended context `elabX`, following F0's `elabDeclaration` and
+`elabAtom`; for example, use `elabParameter` rather than `readParameter`.
+Reserve `lookupX` for querying an existing context, as in `lookupRelation`,
+and name helpers that operate on already extracted values for their actual
+operation, such as `resolveBindings`.
 
 ## Executable examples and proofs
 

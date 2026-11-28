@@ -4,6 +4,8 @@
 
 - Standardized elaborator naming: declaration state is `Context`, and parsed constructs are translated through `elabX` functions, following F0's `elabDeclaration` and `elabAtom`. Applied the convention to Q1S and recorded it in the [implementer guide](./implementation.md).
 
+- Renamed Q1S's `elabBindings` to `resolveBindings`: it operates on extracted values rather than consuming a syntax node. Clarified the distinction in the [implementer guide](./implementation.md).
+
 - Completed the [S3 Q1S implementation record](./s3-progress.md). Sorts annotate base relation arguments; definitions and existential binders infer sorts from use or accept annotations, and evaluation uses sort-specific fact active domains.
 
 - Moved the [writer’s guide](./writing-lean-tutorials.md) into the project scope and made the orchestrator arbitrate [every writing turn](./orchestration.md#writing-pass).

@@ -86,7 +86,7 @@ private def elabBinder (source : TSyntax `q1sBinder) : CoreM (Ident × Option Id
   | `(q1sBinder| ($name:ident : $sort:ident)) => return (name, some sort)
   | _ => throwErrorAt source "expected an existential binder"
 
-private def elabBindings (context : Context) (binders : Array (Ident × Option Ident)) :
+private def resolveBindings (context : Context) (binders : Array (Ident × Option Ident)) :
     CoreM (List Binding) := do
   let _ ← distinctNames (binders.map Prod.fst) fun name => m!"duplicate binder '{name}'"
   binders.toList.mapM fun (source, annotation) => do
@@ -145,7 +145,7 @@ private def elabFormula (context : Context) (scope : List Binding)
     let (right, scope) ← elabFormula context scope right
     return (.conj left right, scope)
   | `(q1sFormula| ∃ $binders:q1sBinder*, $body:q1sFormula) =>
-    let bindings ← elabBindings context (← binders.mapM elabBinder)
+    let bindings ← resolveBindings context (← binders.mapM elabBinder)
     let (body, scope) ← elabFormula context (bindings ++ scope) body
     let parameters ← (scope.take bindings.length).mapM Binding.toParameter
     return (parameters.foldr Formula.exists body, scope.drop bindings.length)
@@ -169,7 +169,7 @@ def elabRelation (context : Context) (source : TSyntax `q1sRelationDecl) : CoreM
   let name := identifierName relation
   if context.relations.contains name then
     throwErrorAt relation "relation '{name}' is already declared"
-  let scope ← elabBindings context (← parameters.getElems.mapM elabParameter)
+  let scope ← resolveBindings context (← parameters.getElems.mapM elabParameter)
   let (body, scope) ← match body with
     | none => pure (none, scope)
     | some source => do
