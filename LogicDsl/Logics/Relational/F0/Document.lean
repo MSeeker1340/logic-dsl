@@ -101,6 +101,15 @@ dsl {
   --  {person: "ben", org: "clinic"}]
 }
 
+-- temporary: Uncomment the block to see Lean underline the second `Works`
+-- and report `relation 'Works' is already declared`.
+/-
+dsl {
+  def Works(person, org);
+  def Works(person, org);
+}
+-/
+
 /-!
 Who works at the lab? From the two answers above we can pick the one whose
 `org` is `"lab"` and read off its `person`, `"alice"`. We did that selection

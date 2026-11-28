@@ -50,23 +50,11 @@ def elabDeclaration (context : Context) (source : TSyntax `f0Decl) : CoreM Conte
     match context.declare signature with
     | .ok extended => return extended
     -- The duplicate-name error points to the offending identifier.
-    -- temporary: `throwErrorAt` takes the source range from the identifier's
-    -- syntax and the diagnostic text from `message`.
+    -- temporary: The first argument to `throwErrorAt` is the syntax
+    -- reference whose range Lean highlights in the editor. See the commented
+    -- duplicate declaration in `F0/Document.lean`.
     | .error message => throwErrorAt relation message
   | _ => throwErrorAt source "expected a relation declaration"
-
--- temporary: The quotation gives the identifier the current source reference,
--- so Lean locates the duplicate-declaration error at `#eval`.
--- Open `examples/ThrowErrorAtInfoView.lean` to see the unguarded diagnostic.
-/--
-@ +1:0...5
-error: relation 'Works' is already declared
--/
-#guard_msgs (positions := true) in
-#eval show CoreM Context from do
-  let declaration ← `(f0Decl| def Works(person, org))
-  let context ← elabDeclaration {} declaration
-  elabDeclaration context declaration
 
 /-!
 In the example below the quotation appears to the right of `←`. Used as
