@@ -53,27 +53,28 @@ Verso book includes the modules in that order under positive rules and
 stratified negation. D1 reuses F0 signatures and facts and Q1 atoms, terms,
 assignments, and answer formatting. Q1 owns the public `q1Atom` category and
 the `elabAtom` helper, which checks the declaration signature, arity, and
-variable scope. Its `q1Conjunction` category is the binder-free atom and
-conjunction subset. The single `elabConjunction` walk builds the existing Q1
-`Formula` tree and preserves grouping; `q1Formula` reuses it and adds
-existential binding. D1 consumes `q1Atom` for its head and
-`q1Conjunction` for its positive body, then uses `Formula.toConjuncts?` to
-lower that tree to an ordered premise list. The lowering returns `none` for
-existential formulas, which D1 syntax already excludes. D2 consumes `q1Atom`
-on positive and negative premises while retaining its own signed-body grammar.
+variable scope. Q1's `q1Formula` uses this atom with grouping, conjunction,
+and existential binding. It has one recursive `elabFormula` that builds the
+grouped Formula tree. D1 uses `q1Atom` for its conclusion and a flat sequence
+of `q1Atom`s for its body; elaboration maps the shared `elabAtom` over that
+sequence to make the ordered premise list already used by its evaluator. D2
+uses a flat sequence of positive or negated `q1Atom` literals, then partitions
+them into positive and negative premises. Neither Datalog grammar adds a
+second conjunction tree or accepts existential rule bodies.
 
 - Rule variables are introduced by an optional `∀` prefix. Identifiers in
   scope elaborate to variables; other identifiers and quoted strings are
   constants. Variables not written in the prefix are therefore not implicit
   rule variables.
-- D1 bodies contain positive atoms joined by `∧`, may be parenthesized, and
-  have one positive head. D1 computes transitive closure from base and
-  recursive rules. Its `#check` handles ground atoms and its `#query Name`
+- D1 bodies are nonempty flat lists of positive atoms joined by `∧`, followed
+  by one positive head. Grouping parentheses and existential binders are not
+  part of the Datalog rule grammar. D1 computes transitive closure from base
+  and recursive rules. Its `#check` handles ground atoms and its `#query Name`
   reports the named relation's tuples with signature labels.
 - D2 adds `¬` before a body atom. Every variable used in the head or a
   negative premise must occur in a positive premise. Unused explicit binders
-  are allowed. The positive occurrence supplies a value before the absence
-  test runs.
+  are allowed. Its body is also a flat list, with no formula grouping. The
+  positive occurrence supplies a value before the absence test runs.
 - For each rule, a body-to-head dependency is weak for a positive premise and
   strict for a negative one. D2 relaxes the resulting level constraints and
   rejects the program if any remain violated, which detects direct and
@@ -112,15 +113,14 @@ pre-commit hook passed OKF validation and the full Lean build, then regenerated
 the Verso book. The revised example returns five and then two `Allowed` rows,
 as recorded above.
 
-Revision `23d99bb` extracted the Q1 atom and binder-free conjunction syntax for
-reuse in D1 and D2. Revision `9f94ee1` made Q1's conjunction elaborator the
-single typed syntax walk and added the explicit Formula-to-premises lowering
-for D1. Focused Q1/D1/D2/Book builds and the default `lake --quiet build`
-passed. Guarded documents checked Q1 grouping, existential scope, shadowing,
-staffing answers and diagnostics; D1 atom order, D1/D2 outputs and parse
-rejection of existential D1 bodies; and direct, aggregate, reverse-order and
-earlier-language imports. The source commit hook also passed OKF validation,
-rebuilt Lean, and generated the book.
+Revision `789202b` removed the injected Q1 conjunction category. Q1 uses its
+own formula tree; D1 and D2 parse flat premise lists that match their rule
+representations. Focused Q1/D1/D2/Book builds and the default
+`lake --quiet build` passed. Guarded documents checked Q1 grouping,
+existential scope, shadowing, staffing answers and diagnostics; D1/D2 premise
+order, outputs, parse rejection of empty, grouped, and existential bodies,
+and direct, aggregate, reverse-order and earlier-language imports. The source
+commit hook also passed OKF validation, rebuilt Lean, and generated the book.
 
 Lean verifies termination of recursive syntax traversal using the existing
 syntax-child size lemma. The finite closure bound and stratification test have

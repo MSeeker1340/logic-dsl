@@ -61,9 +61,9 @@ The grammar accepts both `∃ org, Works(person, org) ∧ Located(org, "nz")`
 and the variant with parentheses around the existential and its first atom.
 The two parses give the binder different scopes. A missing comma after the
 bound name or a missing operand after `∧` prevents parsing. Q1 now gives atom
-syntax its own `q1Atom` category and exposes the binder-free atom/conjunction
-fragment as `q1Conjunction`; `q1Formula` adds existential binding. D1 and D2
-reuse these shared categories and the Q1 atom elaborator.
+syntax its own `q1Atom` category. Its `q1Formula` grammar uses that atom with
+grouping, conjunction, and existential binding. D1 and D2 reuse `q1Atom`,
+while their flat rule bodies match the premise-list shape of Datalog rules.
 
 ### 3. Elaborating terms and formulas — `Elaboration.lean`
 
@@ -71,9 +71,10 @@ Elaboration uses F0's relation signatures and a list of names in scope.
 With `person` supplied, the first parse elaborates to the staffing tree.
 The narrower binder leaves `org` unbound in `Located`. A separate example
 reports an arity error for `Works(person)`.
-Q1's shared `elabConjunction` elaborates its binder-free grammar category to
-the same `Formula` tree used by `elabFormula`; downstream rule languages can
-reuse this traversal rather than implement a second conjunction elaborator.
+The single `elabFormula` traversal handles atoms, conjunction, grouping, and
+existential binding, delegating atom checks to `elabAtom`. D1 and D2 reuse that
+atom syntax and helper, while parsing their premise lists separately from Q1's
+quantified formula grammar.
 
 ### 4. Finding witnesses and answers — `Evaluation.lean`
 

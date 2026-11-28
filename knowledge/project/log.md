@@ -16,6 +16,10 @@
 - Removed the duplicate conjunction elaboration walk. Q1 now elaborates the
   shared syntax to one `Formula` tree, and D1 lowers that tree to ordered
   premises; see the [S4 record](./s4-progress.md) at revision `9f94ee1`.
+- Replaced the injected conjunction category with flat D1/D2 premise lists.
+  Q1 keeps its own recursive formula grammar, and both rule languages reuse
+  `q1Atom` and `elabAtom`; see the [surface contract](./surface-language-specification.md#d1-and-d2)
+  and [S4 record](./s4-progress.md) at revision `789202b`.
 
 ## 2026-11-28
 
