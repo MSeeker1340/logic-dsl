@@ -2,6 +2,8 @@
 
 ## 2026-11-28
 
+- Moved the [writer’s guide](./writing-lean-tutorials.md) into the project scope and made the orchestrator arbitrate [every writing turn](./orchestration.md#writing-pass).
+
 - Closed the [S2 chapter record](./s2-progress.md) against the six published modules. Rechecked the staffing document and the binder-movement counterexample.
 
 - Replaced the standalone reviewer launcher with a [native read-only reviewer](./orchestration.md#invoking-the-roles) that can follow references from the passage.
@@ -350,7 +352,7 @@
 - Moved the choice between inferred arities and declared signatures before
   the first Lean structure in [F0](../../LogicDsl/Logics/Relational/F0.lean).
   Recorded how the agreed lineage guides feature selection and how the reader
-  participates in each design choice in the [writing guide](../references/writing-lean-tutorials.md#planning-the-reading-order).
+  participates in each design choice in the [writing guide](./writing-lean-tutorials.md#planning-the-reading-order).
 
 - Revised the [F0 signature examples](../../LogicDsl/Logics/Relational/F0.lean)
   to explain the option of inferring arity, check a missing argument against

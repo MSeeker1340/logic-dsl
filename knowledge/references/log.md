@@ -2,54 +2,56 @@
 
 ## 2026-11-28
 
-- Simplified the [writer’s handoff](./writing-lean-tutorials.md#writing-for-the-html-tutorial) to identify the passage and lead-in by location.
+- Moved the [writer’s guide](../project/writing-lean-tutorials.md) to the project scope with the other role instructions.
 
-- Consolidated outline review and prose conventions in the [writer’s guide](./writing-lean-tutorials.md). Moved executable example conventions to the [implementer’s guide](../project/implementation.md#executable-examples-and-proofs).
+- Simplified the [writer’s handoff](../project/writing-lean-tutorials.md#writing-for-the-html-tutorial) to identify the passage and lead-in by location.
+
+- Consolidated outline review and prose conventions in the [writer’s guide](../project/writing-lean-tutorials.md). Moved executable example conventions to the [implementer’s guide](../project/implementation.md#executable-examples-and-proofs).
 
 ## 2026-11-27
 
 - Added a reader-context concept map to the completion criteria for major
   tutorial writes and rewrites. [Writing pass](../project/orchestration.md#writing-pass)
 
-- Removed the imperative-phrasing rule from the [tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project) after review shifted to what the reader knows when each concept appears.
+- Removed the imperative-phrasing rule from the [tutorial writing guide](../project/writing-lean-tutorials.md#writing-an-increment-in-this-project) after review shifted to what the reader knows when each concept appears.
 
 - Removed the exception for imperative phrasing and applied the rule
-  across the book, including examples and declaration comments. [Tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
+  across the book, including examples and declaration comments. [Tutorial writing guide](../project/writing-lean-tutorials.md#writing-an-increment-in-this-project)
 
 ## 2026-11-26
 
 - Restricted simple imperatives throughout the tutorial to cases with a
-  specific reason, such as reader exercises. [Tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
+  specific reason, such as reader exercises. [Tutorial writing guide](../project/writing-lean-tutorials.md#writing-an-increment-in-this-project)
 
 - Clarified how to reason through design choices with readers in the
-  [tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project).
+  [tutorial writing guide](../project/writing-lean-tutorials.md#writing-an-increment-in-this-project).
 
-- Made the [tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
+- Made the [tutorial writing guide](../project/writing-lean-tutorials.md#writing-an-increment-in-this-project)
   explicit about making and motivating syntax choices before encoding them.
 
 - Updated the [query notation comparison](./query-notation.md) to call the Q1
   construct a relation definition.
 
 - Reserved database terminology for a dedicated engineering comparison once
-  a language family covers most of SQL's query expressiveness. [Tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
+  a language family covers most of SQL's query expressiveness. [Tutorial writing guide](../project/writing-lean-tutorials.md#writing-an-increment-in-this-project)
 
 - Recorded the rule that `#eval` comments contain only the expected Lean
   output. [Example conventions](../project/implementation.md#executable-examples-and-proofs)
 
-- Replaced the chapter-specific recap with [instructions for introducing a concept](./writing-lean-tutorials.md#introducing-a-concept), including how to review a motivation independently of its example.
+- Replaced the chapter-specific recap with [instructions for introducing a concept](../project/writing-lean-tutorials.md#introducing-a-concept), including how to review a motivation independently of its example.
 
-- Updated the [tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
+- Updated the [tutorial writing guide](../project/writing-lean-tutorials.md#writing-an-increment-in-this-project)
   to introduce each construct through the need it serves, then use an example
   to show how it meets that need.
 
 - Added guidance on introducing a recursive type before walking through
   its constructors and using familiar logic to teach formal notation.
-  [Tutorial writing guide](./writing-lean-tutorials.md)
+  [Tutorial writing guide](../project/writing-lean-tutorials.md)
 
 ## 2026-11-25
 
 - Put teaching prerequisites and the import convention in the
-  [tutorial writing guide](./writing-lean-tutorials.md).
+  [tutorial writing guide](../project/writing-lean-tutorials.md).
 
 - Removed the standalone ALC handoff page from the reference catalog. The
   [project log](../project/log.md) records the archive's provenance.
@@ -61,12 +63,12 @@
 - Compared [literate tutorial renderers](./lean.md#literate-tutorial-renderers)
   for Markdown source compatibility, HTML output, and executable examples.
 
-- Aligned the F0 examples in the [tutorial writing guide](./writing-lean-tutorials.md)
+- Aligned the F0 examples in the [tutorial writing guide](../project/writing-lean-tutorials.md)
   with the chapter's vocabulary of assertions, ordered arguments, and facts.
 
 ## 2026-11-24
 
-- Added an [author's guide to Lean tutorials](./writing-lean-tutorials.md)
+- Added an [author's guide to Lean tutorials](../project/writing-lean-tutorials.md)
   after reading the arithmetic evaluator and tail recursion passages in
   *Functional Programming in Lean* and the inductive types chapter in
   *Theorem Proving in Lean 4*. Recorded how to motivate the F0–Q1 transition

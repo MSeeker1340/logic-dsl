@@ -2,9 +2,11 @@
 
 ## 2026-11-28
 
-- The [writer](./references/writing-lean-tutorials.md#writing-for-the-html-tutorial) now identifies the passage by location. The [reviewer](./project/orchestration.md#writing-pass) can follow its references in the same checkout.
+- Moved the [writer’s guide](./project/writing-lean-tutorials.md) from references to project guidance and linked it to the [adversarial review loop](./project/orchestration.md#writing-pass).
 
-- Separated [implementation and editorial work](./project/orchestration.md). The implementer supplies evidence for the maintainer’s notes, the [writer](./references/writing-lean-tutorials.md) drafts from that revision, and a fresh reviewer reads the selected passage.
+- The [writer](./project/writing-lean-tutorials.md#writing-for-the-html-tutorial) now identifies the passage by location. The [reviewer](./project/orchestration.md#writing-pass) can follow its references in the same checkout.
+
+- Separated [implementation and editorial work](./project/orchestration.md). The implementer supplies evidence for the maintainer’s notes, the [writer](./project/writing-lean-tutorials.md) drafts from that revision, and a fresh reviewer reads the selected passage.
 
 ## 2026-11-27
 
@@ -15,7 +17,7 @@
   and [theory article](./theory/conjunctive-queries.md). The [document example](./project/s2-progress.md#the-chapters-final-program)
   traces how an insertion changes the query result.
 
-- Added a reader-context review to the [tutorial writing guide](./references/writing-lean-tutorials.md)
+- Added a reader-context review to the [tutorial writing guide](./project/writing-lean-tutorials.md)
   and applied it to the introductions in the [Q1 chapter](./project/s2-progress.md).
 
 ## 2026-11-26
@@ -24,7 +26,7 @@
   [query notation comparison](./references/query-notation.md) with the
   shared signature and relation-body representation.
 
-- Applied the [tutorial writing guide](./references/writing-lean-tutorials.md#writing-an-increment-in-this-project)
+- Applied the [tutorial writing guide](./project/writing-lean-tutorials.md#writing-an-increment-in-this-project)
   to the explanations connecting syntax, evaluation, and the scope law in
   [Chapter 2](./project/s2-progress.md).
 

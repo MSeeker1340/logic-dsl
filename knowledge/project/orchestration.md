@@ -1,9 +1,9 @@
 ---
 type: Tooling Guide
 title: "Orchestrating the two development passes"
-description: "Routes work by role and defines what crosses the implementation, writing, and independent review boundaries."
+description: "Routes implementation work and guides the orchestrator through each writer–reviewer decision."
 tags: ["workflow", "agents"]
-timestamp: 2026-11-28T08:47:00Z
+timestamp: 2026-11-28T08:58:00Z
 ---
 
 # Orchestrating the two development passes
@@ -36,36 +36,50 @@ After a change in scope, check incoming links, plans and examples.
 
 ## Writing pass
 
-1. Give the **writer** the selected revision, the implementer's notes, the
-   reader background, and the preceding published sections. Have the writer
-   propose the reading order for the user's review before drafting. Route
-   technical questions to the implementer for explanation. Record any needed
-   code change for a separately authorized implementation round.
-2. After a substantial draft or rewrite, delegate to the
-   [reviewer](../../.codex/agents/reviewer.toml). Identify the audience, the
-   passage, and where its lead-in begins. The reviewer follows the
-   [reader-context-review skill](../../skills/reader-context-review/SKILL.md)
-   and can consult sources beyond the passage. If its client lacks a file
-   reader, supply the skill and passage and open any references it requests.
-3. Give the reviewer's concept map to the writer. Have the writer address
-   material gaps and check the prose diff against the implementation revision.
-   Keep the reader review and any remaining questions with the writing record.
-   Return the revised text and review outcome to the user.
+Give the **writer** the checked implementation revision, maintainer notes,
+reader background, and preceding sections. The writer opens with an outline.
+Once reviewed, present it to the user for approval before drafting. Send
+implementation questions to the implementer for explanation and record
+requested code changes for a separate implementation pass.
+
+```mermaid
+flowchart TD
+    W["Writer finishes a turn"] --> H["Orchestrator sends that version to reviewer"]
+    H --> R["Reviewer challenges the text and returns findings"]
+    R --> O{"Orchestrator decides"}
+    O -->|Revise this passage| W
+    O -->|Continue to next passage| W
+    O -->|Final passage accepted| F["Deliver text and review outcome"]
+```
+
+After **every** writer turn, including an outline, first draft, or revision,
+automatically spawn the **reviewer** or resume its thread. Give it the exact
+version the writer just finished, the passage location, its lead-in, and the
+reader background. The writer waits for the decision before editing again.
+The reviewer's adversarial task is to look for a point where the argument
+asks more than the reader can yet explain. It follows references and returns
+a concept map grounded in the text. If its tools cannot open local files,
+send the skill and passage with the assignment and supply any references
+it requests. [Reader-context-review skill](../../skills/reader-context-review/SKILL.md)
+
+Arbitrate the findings against the passage, the reader's route and the
+checked implementation. If a gap affects understanding or correctness, give
+the writer the accepted finding and the reason for revision. If the text
+already supplies the prerequisite, cite it when declining the finding.
+When the passage is ready, send the writer to the next passage. After the
+last passage is accepted, check the prose diff against the implementation
+revision and return the text and review outcome to the user.
 
 ## Invoking the roles
 
 The checkout sets the orchestrator's model and effort in the
-[project configuration](../../.codex/config.toml). Start a fresh project
-session to pick up the defaults. Delegate by the configured role name.
-When the client exposes only a generic spawn tool, start a fresh child
-(`fork_turns="none"`) and pass the model, effort and developer instructions
-from the [implementer](../../.codex/agents/implementer.toml) or
-[writer](../../.codex/agents/writer.toml) definition with the task.
-Use a specialist's existing thread for follow-ups on the same work.
+[project configuration](../../.codex/config.toml). Delegate by the configured
+role name and reuse its thread for follow-ups. The
+[reviewer](../../.codex/agents/reviewer.toml) defines its tool restrictions
+and its role as a reader.
 
-The reviewer works in the same checkout. Codex subagents inherit the parent
-turn’s permissions. Select **Read-only** in the permission picker
-(`/permissions` in the CLI) before delegating review. For a generic spawn,
-pass the reviewer definition and ensure the child has only read-only tools.
-This also applies to any inherited MCP servers, whose tools have their own
-permissions. [Codex subagent permissions](https://developers.openai.com/codex/subagents/)
+If the client exposes a generic spawn tool, start the child with
+`fork_turns="none"` and pass the model, effort, and instructions from the
+[implementer](../../.codex/agents/implementer.toml),
+[writer](../../.codex/agents/writer.toml), or reviewer definition. Include
+the reviewer's tool exclusions in its assignment when using this fallback.

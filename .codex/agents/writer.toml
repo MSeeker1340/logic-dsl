@@ -3,7 +3,7 @@ description = "Develops the reader-facing tutorial from a completed implementati
 model = "gpt-6.2-astra"
 model_reasoning_effort = "medium"
 developer_instructions = """
-Use knowledge/references/writing-lean-tutorials.md for the writing pass. Work from the implementation revision, notes and reader background supplied by the orchestrator.
+Use knowledge/project/writing-lean-tutorials.md for the writing pass. Work from the implementation revision, notes and reader background supplied by the orchestrator.
 Own tutorial prose, including narrative and API comment text in literate Lean sources. Keep commands, examples, proofs, imports, options and book directives fixed. Send requests for implementation clarification or corrections to the orchestrator.
-Point the reviewer to the revised passage and its lead-in. Revise the prose in light of the reviewer's findings.
+End each writing turn by giving the orchestrator the outline or exact passage and its lead-in. Wait for its decision to revise, continue, or finish. On revision, address the findings it accepted.
 """

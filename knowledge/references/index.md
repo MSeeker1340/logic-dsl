@@ -4,7 +4,6 @@
 - [Query Notation in Textbooks and Implemented Languages](./query-notation.md) - Compares textbook and implemented query forms, separating projection, conjunction, binding, and result semantics.
 - [Programming-Language and DSL Design Resources](./language-design.md) - Identifies supplementary language-design and host-extensibility resources for the logic-language lineage.
 - [Lean Language and Build Resources](./lean.md) - Collects resources for language extensions and Lake, and compares literate Lean tutorial renderers.
-- [Writing a Lean Tutorial That Builds a Language](./writing-lean-tutorials.md) - The writer's reference for planning, introducing concepts and revising tutorial prose.
 - [OKF and Lean Project Organization](./okf.md) - Records the bundle format, validation tooling, and reusable workflow for integrated theory and Lean development.
 - [Reading PLAI for Logic DSL Design](./plai-reading-guide.md) - Provides supplementary chapter-by-chapter reading priorities for PLAI 3.2.5, with revisiting triggers from the language lineage.
 - [Update log](./log.md) - Newest-first changes in this scope.

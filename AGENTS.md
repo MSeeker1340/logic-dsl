@@ -8,8 +8,10 @@ Limit the orchestrator’s edits to `knowledge/`. Delegate implementation and
 reader-facing prose to their owners.
 
 A delegated agent follows its assigned role. Only the orchestrator maintains
-the knowledge bundle. The reviewer has read-only access and may follow
-references beyond the assigned passage.
+the knowledge bundle. In the writing pass, automatically send each finished
+writer turn to the adversarial reviewer. The reviewer reads the passage and
+its references. The orchestrator decides whether the writer revises,
+continues, or finishes.
 
 Preserve unrelated edits and reference inputs. Commit completed units
 separately. The [pre-commit hook](.githooks/pre-commit) validates OKF, builds

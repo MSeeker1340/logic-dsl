@@ -1,9 +1,9 @@
 ---
-type: Reading Guide
+type: Tooling Guide
 title: "Writing a Lean Tutorial That Builds a Language"
-description: "Uses worked passages from two official Lean books to guide the progression of ideas, proofs, and examples in the teaching library."
+description: "Guides the writer through planning, introducing concepts, and revising tutorial prose."
 tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-28T08:47:00Z
+timestamp: 2026-11-28T08:58:00Z
 ---
 
 # Writing a Lean Tutorial That Builds a Language
@@ -87,7 +87,7 @@ relational queries, and directed graphs provide examples for reachability.
 A comparison with a familiar language helps pin down the expected answer.
 For instance, comparing a query with SQL requires specifying whether two
 matches that produce the same row count once or twice.
-[Side-by-side examples](../project/surface-language-specification.md#surface-examples)
+[Side-by-side examples](./surface-language-specification.md#surface-examples)
 
 ## Writing an increment in this project
 
@@ -109,7 +109,7 @@ groupings can give a binder different scopes, which gives us a reason
 to admit parenthesized formulas. The same approach applies to
 implementation and proofs. A recursive call or induction hypothesis
 enters the narrative when the structure of the problem calls for it.
-[Reader background](../project/overview.md#reader-background)
+[Reader background](./overview.md#reader-background)
 
 For example, F0 records facts about named relations. A fact must identify the
 relation and preserve the order of its arguments. An employment example makes
@@ -145,8 +145,10 @@ editable. Imports, options, inclusion directives, examples and proofs belong
 to the implementation pass.
 
 Compare the source diff with the supplied revision. Every changed span in a
-Lean file should be reader-facing text. Give the orchestrator the location
-of the revised passage and its lead-in for independent review, then use
-the returned concept map to repair missing introductions or rationale.
+Lean file should be reader-facing text. End each turn by identifying the
+outline or revised passage and its lead-in for the orchestrator. It routes
+that version to the reviewer and decides which findings need a revision
+before the next passage. [Writing pass](./orchestration.md#writing-pass)
+
 [Browser preview](../../README.md#read-the-book-in-a-browser) ·
-[Renderer comparison](./lean.md#literate-tutorial-renderers)
+[Renderer comparison](../references/lean.md#literate-tutorial-renderers)
