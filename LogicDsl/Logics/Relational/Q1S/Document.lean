@@ -22,9 +22,9 @@ private def elabDocument (items : Array (TSyntax `q1sItem)) : CoreM Unit := do
   for item in items do
     match item with
     | `(q1sItem| def $sort:ident : Sort) =>
-      context ← declareSort context sort
+      context ← elabSortDeclaration context sort
     | `(q1sItem| def $name:ident : $sort:ident) =>
-      context ← declareConstant context name sort
+      context ← elabConstantDeclaration context name sort
     | `(q1sItem| $declaration:q1sRelationDecl) =>
       context ← elabRelation context declaration
     | `(q1sItem| $source:q1sFact) =>

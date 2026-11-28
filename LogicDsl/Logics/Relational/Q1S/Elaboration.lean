@@ -19,8 +19,8 @@ namespace LogicDsl.Q1S
 open Lean
 open LogicDsl.Utilities (distinctNames identifierName)
 
-/-- Add a sort to the document context. -/
-def declareSort (context : Context) (source : Ident) : CoreM Context := do
+/-- Elaborate a sort declaration into the document context. -/
+def elabSortDeclaration (context : Context) (source : Ident) : CoreM Context := do
   let sort := identifierName source
   if context.sorts.contains sort then
     throwErrorAt source "sort '{sort}' is already declared"
@@ -32,8 +32,8 @@ private def lookupSort (context : Context) (source : Ident) : CoreM SortName := 
     throwErrorAt source "unknown sort '{sort}'"
   return sort
 
-/-- Give a named constant its sort for the rest of the document. -/
-def declareConstant (context : Context) (source : Ident)
+/-- Elaborate a constant declaration into the document context. -/
+def elabConstantDeclaration (context : Context) (source : Ident)
     (annotation : Ident) : CoreM Context := do
   let name := identifierName source
   if context.constants.contains name then
@@ -53,7 +53,7 @@ private def lookupFactSignature (context : Context) (source : Ident) : CoreM Sig
     throwErrorAt source "relation '{relation.signature.name}' has a formula body; atoms require a fact relation"
   return relation.signature
 
-private def elabConstant (context : Context) (expected : SortName)
+private def elabConstantTerm (context : Context) (expected : SortName)
     (source : Ident) : CoreM String := do
   let name := identifierName source
   let some actual := context.constants[name]?
@@ -74,13 +74,13 @@ private def Binding.toParameter (binding : Binding) : CoreM Parameter := do
     | throwErrorAt binding.source "cannot infer a sort for '{binding.label}'; add a sort annotation"
   return ⟨binding.label, sort⟩
 
-private def readParameter (source : TSyntax `q1sParameter) : CoreM (Ident × Option Ident) := do
+private def elabParameter (source : TSyntax `q1sParameter) : CoreM (Ident × Option Ident) := do
   match source with
   | `(q1sParameter| $name:ident) => return (name, none)
   | `(q1sParameter| $name:ident : $sort:ident) => return (name, some sort)
   | _ => throwErrorAt source "expected a relation parameter"
 
-private def readBinder (source : TSyntax `q1sBinder) : CoreM (Ident × Option Ident) := do
+private def elabBinder (source : TSyntax `q1sBinder) : CoreM (Ident × Option Ident) := do
   match source with
   | `(q1sBinder| $name:ident) => return (name, none)
   | `(q1sBinder| ($name:ident : $sort:ident)) => return (name, some sort)
@@ -115,7 +115,7 @@ private def elabTerm (context : Context) (scope : List Binding) (expected : Sort
       | .ok scope => return (.variable name, scope)
       | .error message => throwErrorAt identifier message
     else if context.constants.contains name then
-      return (.constant (← elabConstant context expected identifier), scope)
+      return (.constant (← elabConstantTerm context expected identifier), scope)
     else
       throwErrorAt identifier "unbound variable or undeclared constant '{name}'"
   | `(q1Term| $literal:str) => throwErrorAt literal "use a declared constant name instead of a quoted string"
@@ -145,7 +145,7 @@ private def elabFormula (context : Context) (scope : List Binding)
     let (right, scope) ← elabFormula context scope right
     return (.conj left right, scope)
   | `(q1sFormula| ∃ $binders:q1sBinder*, $body:q1sFormula) =>
-    let bindings ← elabBindings context (← binders.mapM readBinder)
+    let bindings ← elabBindings context (← binders.mapM elabBinder)
     let (body, scope) ← elabFormula context (bindings ++ scope) body
     let parameters ← (scope.take bindings.length).mapM Binding.toParameter
     return (parameters.foldr Formula.exists body, scope.drop bindings.length)
@@ -169,7 +169,7 @@ def elabRelation (context : Context) (source : TSyntax `q1sRelationDecl) : CoreM
   let name := identifierName relation
   if context.relations.contains name then
     throwErrorAt relation "relation '{name}' is already declared"
-  let scope ← elabBindings context (← parameters.getElems.mapM readParameter)
+  let scope ← elabBindings context (← parameters.getElems.mapM elabParameter)
   let (body, scope) ← match body with
     | none => pure (none, scope)
     | some source => do
@@ -187,7 +187,7 @@ def elabFact (context : Context) (source : TSyntax `q1sFact) : CoreM F0.GroundAt
   let arguments := arguments.getElems
   checkArity signature source arguments.size
   let values ← (arguments.toList.zip signature.parameters).mapM fun (argument, parameter) =>
-    elabConstant context parameter.sort argument
+    elabConstantTerm context parameter.sort argument
   return ⟨signature.name, values⟩
 
 end LogicDsl.Q1S
