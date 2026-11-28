@@ -211,6 +211,11 @@ position. The Q1 definition above can use the same body and output header. The
 annotation syntax is schematic. With these signatures, `Works(x, o) ∧ Located(o, x)`
 would require `x` to have both `Person` and `Country` sorts. [Soufflé types](https://souffle-lang.github.io/types)
 
+Sorted object names are declared with `def` and then used as identifiers in
+facts and formulas, for example `def alice : Person;` and `Works(alice, lab);`.
+Formula variables are also identifiers; in a definition body or binder scope,
+the variable takes precedence over a constant with the same spelling.
+
 | Logic DSL | Soufflé |
 |---|---|
 | `def Works(person: Person, org: Organization);` | `.decl Works(person:Person, org:Organization)` |

@@ -32,12 +32,12 @@ private def lookupSort (vocabulary : Vocabulary) (source : Ident) : CoreM SortNa
     throwErrorAt source "unknown sort '{sort}'"
   return sort
 
-/-- Give a quoted constant its sort for the rest of the document. -/
-def declareConstant (vocabulary : Vocabulary) (source : TSyntax `str)
+/-- Give a named constant its sort for the rest of the document. -/
+def declareConstant (vocabulary : Vocabulary) (source : Ident)
     (annotation : Ident) : CoreM Vocabulary := do
-  let name := source.getString
+  let name := identifierName source
   if vocabulary.constants.contains name then
-    throwErrorAt source "constant {reprStr name} is already declared"
+    throwErrorAt source "constant '{name}' is already declared"
   let sort ← lookupSort vocabulary annotation
   return { vocabulary with constants := vocabulary.constants.insert name sort }
 
@@ -54,12 +54,12 @@ private def lookupFactSignature (vocabulary : Vocabulary) (source : Ident) : Cor
   return relation.signature
 
 private def elabConstant (vocabulary : Vocabulary) (expected : SortName)
-    (source : TSyntax `str) : CoreM String := do
-  let name := source.getString
+    (source : Ident) : CoreM String := do
+  let name := identifierName source
   let some actual := vocabulary.constants[name]?
-    | throwErrorAt source "undeclared constant {reprStr name}"
+    | throwErrorAt source "undeclared constant '{name}'"
   unless actual == expected do
-    throwErrorAt source "constant {reprStr name} has sort '{actual}', but this position requires '{expected}'"
+    throwErrorAt source "constant '{name}' has sort '{actual}', but this position requires '{expected}'"
   return name
 
 private structure Binding where
@@ -108,12 +108,17 @@ private def constrain (name : String) (expected : SortName) :
 private def elabTerm (vocabulary : Vocabulary) (scope : List Binding) (expected : SortName)
     (source : TSyntax `q1Term) : CoreM (Q1.Term × List Binding) := do
   match source with
-  | `(q1Term| $literal:str) => return (.constant (← elabConstant vocabulary expected literal), scope)
   | `(q1Term| $identifier:ident) =>
     let name := identifierName identifier
-    match constrain name expected scope with
-    | .ok scope => return (.variable name, scope)
-    | .error message => throwErrorAt identifier message
+    if scope.any (·.label == name) then
+      match constrain name expected scope with
+      | .ok scope => return (.variable name, scope)
+      | .error message => throwErrorAt identifier message
+    else if vocabulary.constants.contains name then
+      return (.constant (← elabConstant vocabulary expected identifier), scope)
+    else
+      throwErrorAt identifier "unbound variable or undeclared constant '{name}'"
+  | `(q1Term| $literal:str) => throwErrorAt literal "use a declared constant name instead of a quoted string"
   | _ => throwErrorAt source "expected a constant or variable"
 
 private def checkArity (signature : Signature) (source : Syntax) (count : Nat) : CoreM Unit :=
@@ -175,8 +180,8 @@ def elabRelation (vocabulary : Vocabulary) (source : TSyntax `q1sRelationDecl) :
   return { vocabulary with relations := vocabulary.relations.insert name declaration }
 
 /-- Check a ground fact before handing it to the shared fact store. -/
-def elabFact (vocabulary : Vocabulary) (source : TSyntax `f0Atom) : CoreM F0.GroundAtom := do
-  let `(f0Atom| $relation:ident ($arguments:str,*)) := source
+def elabFact (vocabulary : Vocabulary) (source : TSyntax `q1sFact) : CoreM F0.GroundAtom := do
+  let `(q1sFact| $relation:ident ($arguments:ident,*)) := source
     | throwErrorAt source "expected a ground atom"
   let signature ← lookupFactSignature vocabulary relation
   let arguments := arguments.getElems

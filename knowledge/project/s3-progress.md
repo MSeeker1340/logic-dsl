@@ -21,13 +21,13 @@ dsl {
   def Person : Sort;
   def Organization : Sort;
   def Country : Sort;
-  def "alice" : Person;
-  def "lab" : Organization;
-  def "nz" : Country;
+  def alice : Person;
+  def lab : Organization;
+  def nz : Country;
   def Works(person: Person, org: Organization);
   def Located(org: Organization, country: Country);
-  Works("alice", "lab");
-  Located("lab", "nz");
+  Works(alice, lab);
+  Located(lab, nz);
   def WorkLocations(person, org, country) := Works(person, org) ∧ Located(org, country);
   #query WorkLocations;
 }
@@ -45,8 +45,11 @@ evaluation and documents. The [document module](../../LogicDsl/Logics/Relational
 contains the full executable program, incompatibility diagnostic, and sorted
 active-domain checks.
 
-- `def Person : Sort;` declares a sort; `def "alice" : Person;` declares a
-  constant. A constant name has one sort throughout the document.
+- `def Person : Sort;` declares a sort; `def alice : Person;` declares a
+  constant. Constants and variables are identifiers in atoms; a name in
+  variable scope refers to the variable, while a declared constant outside
+  that scope refers to the object. A constant name has one sort throughout
+  the document.
 - Base relation signatures annotate each argument, for example
   `Works(person: Person, org: Organization)`. Definitions retain that signature
   together with their formula body.

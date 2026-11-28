@@ -6,7 +6,7 @@ set_option doc.verso.suggestions false
 
 /-!
 The document vocabulary includes declarations such as `def Person : Sort;`
-and `def "alice" : Person;`. A relation header or existential may supply
+and `def alice : Person;`. A relation header or existential may supply
 a variable's sort. The grammar also admits unannotated binders whose sorts
 can be inferred from the formula.
 -/
@@ -29,12 +29,14 @@ syntax "∃ " q1sBinder+ ", " q1sFormula:0 : q1sFormula
 
 declare_syntax_cat q1sRelationDecl
 syntax "def" ident "(" q1sParameter,* ")" (" := " q1sFormula)? : q1sRelationDecl
+declare_syntax_cat q1sFact
+syntax ident "(" ident,* ")" : q1sFact
 
 declare_syntax_cat q1sItem
 syntax "def" ident ":" "Sort" : q1sItem
-syntax "def" str ":" ident : q1sItem
+syntax "def" ident ":" ident : q1sItem
 syntax q1sRelationDecl : q1sItem
-syntax f0Atom : q1sItem
+syntax q1sFact : q1sItem
 syntax "#check" q1sFormula : q1sItem
 syntax "#query" ident : q1sItem
 
