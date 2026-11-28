@@ -19,6 +19,8 @@ to distinguish the two.
 
 namespace LogicDsl.Q1
 
+open Lean
+
 declare_syntax_cat q1Term
 syntax str : q1Term
 syntax ident : q1Term
@@ -29,30 +31,38 @@ now be a literal or a variable, the list contains `q1Term` arguments
 where the F0 grammar expected strings.
 -/
 
-declare_syntax_cat q1Formula
-syntax ident "(" q1Term,* ")" : q1Formula
+declare_syntax_cat q1Atom
+syntax ident "(" q1Term,* ")" : q1Atom
 
 /-!
-We need a way to mark a smaller formula as a unit. Parentheses let
-us make that grouping explicit.
--/
-
-syntax "(" q1Formula ")" : q1Formula
-
-/-!
-The bare `q1Formula` between the parentheses defaults to a minimum
-precedence of `0`, so any formula can go inside. The parenthesized
-formula as a whole gets Lean's maximum precedence, so it can serve
-as either operand of a conjunction.
+Parentheses let us group a smaller formula. The category between the
+parentheses defaults to a minimum precedence of `0`, so it can contain
+any form in that category. The parenthesized formula as a whole gets
+Lean's maximum precedence.
 
 We used `∧` for conjunction on paper, so we use it in the grammar as
 well. In the schematic chain `t1 ∧ t2 ∧ t3`, each `t` stands for an
 operand. Without parentheses, the chain could group as `(t1 ∧ t2) ∧ t3`
 or `t1 ∧ (t2 ∧ t3)`. We want a single default grouping, with the
-second conjunction inside the first one's right operand.
+second conjunction inside the first one's right operand. The following
+command supplies these three forms to a category. The category recurs
+inside its own parentheses and on each side of its own conjunction.
 -/
 
-syntax:35 q1Formula:36 " ∧ " q1Formula:35 : q1Formula
+local macro "declare_conjunctive_forms " category:ident : command => do
+  let nested ← `(stx| $category:ident)
+  let left ← `(stx| $category:ident:36)
+  let right ← `(stx| $category:ident:35)
+  let atom ← `(syntax q1Atom : $category:ident)
+  let group ← `(syntax "(" $nested:stx ")" : $category:ident)
+  let conj ← `(syntax:35 $left:stx " ∧ " $right:stx : $category:ident)
+  return ⟨mkNullNode #[atom.raw, group.raw, conj.raw]⟩
+
+declare_syntax_cat q1Conjunction
+declare_conjunctive_forms q1Conjunction
+
+declare_syntax_cat q1Formula
+declare_conjunctive_forms q1Formula
 
 /-!
 Lean gives each syntax rule a precedence. The `35` in `syntax:35`
@@ -70,7 +80,8 @@ grouping of the unparenthesized chain.
 In the staffing formula, the employment and location atoms need the
 same `org`. We therefore want the body after `∃ org,` to include the
 whole conjunction.
-When a formula needs both an organization and a country as witnesses,
+Only `q1Formula` adds the existential rule. When a formula needs both an
+organization and a country as witnesses,
 we can combine the binders in one prefix. The shorter spelling
 `∃ org country, Located(org, country)` stands for
 `∃ org, ∃ country, Located(org, country)`.

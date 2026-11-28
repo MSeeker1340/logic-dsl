@@ -15,15 +15,15 @@ namespace LogicDsl.D2
 
 open Lean
 
-private def elabBody (context : F0.Context) (scope : List String)
+private def elabBody (context : Q1.FormulaContext)
     (source : TSyntax `d2Body) : CoreM (List Q1.Atom × List Q1.Atom) := do
   match source with
-  | `(d2Body| $atom:d1Atom) => return ([← D1.elabAtom context scope atom], [])
-  | `(d2Body| ¬$atom:d1Atom) => return ([], [← D1.elabAtom context scope atom])
-  | `(d2Body| ($body:d2Body)) => elabBody context scope body
+  | `(d2Body| $atom:q1Atom) => return ([← Q1.elabAtom context atom], [])
+  | `(d2Body| ¬$atom:q1Atom) => return ([], [← Q1.elabAtom context atom])
+  | `(d2Body| ($body:d2Body)) => elabBody context body
   | `(d2Body| $left:d2Body ∧ $right:d2Body) =>
-    let (leftPositive, leftNegative) ← elabBody context scope left
-    let (rightPositive, rightNegative) ← elabBody context scope right
+    let (leftPositive, leftNegative) ← elabBody context left
+    let (rightPositive, rightNegative) ← elabBody context right
     return (leftPositive ++ rightPositive, leftNegative ++ rightNegative)
   | _ => throwErrorAt source "expected a conjunction of premises"
 termination_by sizeOf source.raw
@@ -34,13 +34,14 @@ decreasing_by
     · decide
 
 /-- Elaborate a rule and check that its positive premises bind the needed variables. -/
-def elabRule (context : F0.Context) (source : TSyntax `d2Rule) : CoreM Rule := do
-  let `(d2Rule| $[∀ $binders:ident*,]? $body:d2Body → $head:d1Atom) := source
+def elabRule (signatures : F0.Context) (source : TSyntax `d2Rule) : CoreM Rule := do
+  let `(d2Rule| $[∀ $binders:ident*,]? $body:d2Body → $head:q1Atom) := source
     | throwErrorAt source "expected a stratified Datalog rule"
   let binders := binders.getD #[]
   let scope ← D1.elabBinders binders
-  let (positive, negative) ← elabBody context scope body
-  let head ← D1.elabAtom context scope head
+  let context : Q1.FormulaContext := { signatures, scope }
+  let (positive, negative) ← elabBody context body
+  let head ← Q1.elabAtom context head
   D1.checkSafety binders positive (head :: negative)
   return { premises := positive, head, negative }
 

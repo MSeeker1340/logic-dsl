@@ -56,52 +56,71 @@ def elabTerm (scope : List String) (source : TSyntax `q1Term) : CoreM Term := do
     return .variable name
   | _ => throwErrorAt source "expected a constant or variable"
 
+/-- Check the atom's signature, arity, and variable scope. -/
+def elabAtom (context : FormulaContext) (source : TSyntax `q1Atom) : CoreM Atom := do
+  let `(q1Atom| $relation:ident ($arguments:q1Term,*)) := source
+    | throwErrorAt source "expected an atom"
+  let signature ← F0.lookupRelation context.signatures relation
+  -- getElems gives us the argument nodes in order, without the commas.
+  F0.checkArity signature source arguments.getElems.size
+  -- Each term can fail its scope check. mapM collects the terms in order
+  -- or propagates the first error.
+  -- temporary: `List.mapM` fixes the `List` shape and is generic in the
+  -- effect monad. Here it traverses a `List (TSyntax `q1Term)` with
+  -- `elabTerm context.scope : TSyntax `q1Term → CoreM Term`. The resulting
+  -- `CoreM (List Term)` action runs each term action from left to right.
+  -- The tail-recursive loop prepends results to `bs : List Term` and
+  -- reverses `bs` once at the end.
+  let terms ← arguments.getElems.toList.mapM (elabTerm context.scope)
+  return ⟨signature.name, terms⟩
+
 /-!
-With term elaboration in place, `elabFormula` can follow the F0
-interface. It takes the context and the parsed syntax, and its
-`CoreM` action returns a `Formula` or reports a diagnostic.
+Both formula categories use the same walk. Q1 keeps the tree by building
+a `Formula` at each step. For a rule body, an atom supplies a one element
+list, and conjunction appends the lists in source order.
 -/
 
-/-- The formula denoted by the input in the given relation and variable contexts. -/
-def elabFormula (context : FormulaContext)
-    (source : TSyntax `q1Formula) : CoreM Formula := do
+private def elabConnectives (atom : Atom → α) (conj : α → α → α)
+    (quantify : Option (String → α → α)) (context : FormulaContext) (source : Syntax) :
+    CoreM α := do
   match source with
-  | `(q1Formula| $relation:ident ($arguments:q1Term,*)) =>
-    let signature ← F0.lookupRelation context.signatures relation
-    -- getElems gives us the argument nodes in order, without the commas.
-    F0.checkArity signature source arguments.getElems.size
-    -- Each term can fail its scope check. mapM collects the terms in order
-    -- or propagates the first error.
-    -- temporary: `List.mapM` fixes the `List` shape and is generic in the
-    -- effect monad. Here it traverses a `List (TSyntax `q1Term)` with
-    -- `elabTerm context.scope : TSyntax `q1Term → CoreM Term`. The resulting
-    -- `CoreM (List Term)` action runs each term action from left to right.
-    -- The tail-recursive loop prepends results to `bs : List Term` and
-    -- reverses `bs` once at the end.
-    let terms ← arguments.getElems.toList.mapM (elabTerm context.scope)
-    return .atom ⟨signature.name, terms⟩
-  | `(q1Formula| ($body:q1Formula)) =>
-    -- The parser already used the parentheses to group the tree.
-    elabFormula context body
-  | `(q1Formula| $left:q1Formula ∧ $right:q1Formula) =>
-    let leftFormula ← elabFormula context left
-    let rightFormula ← elabFormula context right
-    return .conj leftFormula rightFormula
+  | `(q1Formula| $node:q1Atom)
+  | `(q1Conjunction| $node:q1Atom) =>
+    return atom (← elabAtom context node)
+  | `(q1Formula| ($body:q1Formula))
+  | `(q1Conjunction| ($body:q1Conjunction)) =>
+    elabConnectives atom conj quantify context body.raw
+  | `(q1Formula| $left:q1Formula ∧ $right:q1Formula)
+  | `(q1Conjunction| $left:q1Conjunction ∧ $right:q1Conjunction) =>
+    let leftResult ← elabConnectives atom conj quantify context left.raw
+    let rightResult ← elabConnectives atom conj quantify context right.raw
+    return conj leftResult rightResult
   -- The grammar's ident+ requires one or more names. The splice captures
   -- the sequence the parser found.
   | `(q1Formula| ∃ $binders:ident*, $body:q1Formula) =>
+    let some bind := quantify
+      | throwErrorAt source "expected a conjunction of atoms"
     let names := binders.toList.map identifierName
     let bodyContext := { context with scope := names ++ context.scope }
-    let formula ← elabFormula bodyContext body
+    let formula ← elabConnectives atom conj quantify bodyContext body.raw
     -- The last name wraps the body first, leaving the first name outermost.
-    return names.foldr Formula.exists formula
+    return names.foldr bind formula
   | _ => throwErrorAt source "expected a conjunctive formula"
-termination_by sizeOf source.raw
+termination_by sizeOf source
 decreasing_by
   all_goals
     apply Utilities.sizeOf_getArg_lt_of_kind
     · assumption
     · decide
+
+/-- The formula denoted by the input in the given relation and variable contexts. -/
+def elabFormula (context : FormulaContext) (source : TSyntax `q1Formula) : CoreM Formula :=
+  elabConnectives Formula.atom Formula.conj (some Formula.exists) context source.raw
+
+/-- Elaborate the atoms of a binder free conjunction in source order. -/
+def elabConjunction (context : FormulaContext) (source : TSyntax `q1Conjunction) :
+    CoreM (List Atom) :=
+  elabConnectives List.singleton List.append none context source.raw
 
 /-!
 # How the context reaches each term
@@ -127,7 +146,7 @@ requires ordinary recursive definitions to terminate.
 
 Each recursive call follows a child of the parsed syntax. The
 `context` can grow when we enter a binder, so it is the size of the
-syntax, `sizeOf source.raw`, that decreases. The `termination_by`
+syntax, `sizeOf source`, that decreases. The `termination_by`
 clause names this measure.
 
 The proof uses the kind check that a quotation pattern performs
