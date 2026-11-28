@@ -3,14 +3,14 @@ type: Software Reference
 title: "Lean Language and Build Resources"
 description: "Collects resources for language extensions and Lake, and compares literate Lean tutorial renderers."
 tags: ["lean", "metaprogramming", "resources"]
-timestamp: 2026-11-25T13:31:35Z
+timestamp: 2026-11-28T08:34:00Z
 ---
 
 # Local authority
 
 The checkout's `lean-toolchain` pins Lean 4.35.0. Consult the installed toolchain
 source and compile against that version when resolving API details. The
-[dependency policy](../project/overview.md#toolchain-and-verification) records
+[dependency policy](../project/implementation.md#toolchain-and-verification) records
 the project's Lake dependencies.
 
 # Resources
@@ -24,7 +24,7 @@ the project's Lake dependencies.
 
 The latter two links track the current manual. Confirm API details against the
 pinned local toolchain before implementation. These resources support the
-[source organization](../project/overview.md#source-organization).
+[source organization](../project/implementation.md#source-organization).
 
 - [Macros, quotations, and hygiene](https://lean-lang.org/doc/reference/latest/Notations-and-Macros/Macros/)
   supports typed-embedding implementation questions.
@@ -66,7 +66,7 @@ handle its own input buffering, persistent session context, and result display.
 | [Alectryon with LeanInk](https://github.com/cpitclaudel/alectryon/blob/main/recipes/literate_lean4.lean) | Generates interactive HTML or LaTeX from Lean and reStructuredText. Its Lean source recipe puts prose in `/-\|` … `\|-/` comments. | Adopting the documented recipe would require reformatting the narrative and adding LeanInk. |
 | [mdgen](https://github.com/Seasawher/mdgen#features) | Converts `/-! ... -/` and ordinary block comments to Markdown and wraps Lean code in fences. | It fits Markdown-first publishing. HTML requires a separate renderer, and the documented conversion provides fenced source blocks. |
 
-The [HTML tutorial](../project/overview.md#html-tutorial) follows the
+The [HTML tutorial](../project/implementation.md#preparing-a-teaching-module) follows the
 [Basic Book template](https://github.com/leanprover/verso-templates/tree/v4.35.0/basic-book)
 for the Manual genre and `manualMain`. The [Textbook template](https://github.com/leanprover/verso-templates/tree/v4.35.0/textbook)
 illustrates authoring inline Lean examples and extracting exercises. Verso's

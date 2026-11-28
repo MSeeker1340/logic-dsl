@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-11-28
+
+- Introduced the [two-pass workflow](./orchestration.md) and moved Lean conventions and book wiring to the [implementer’s guide](./implementation.md). S1 and S2 are complete.
+
 ## 2026-11-27
 
 - Made free-variable agreement a private lemma supporting the
@@ -51,7 +55,7 @@
   by signature name. [Q1 query contract](./s2-progress.md#query-contract)
 
 - Added Verso HTML generation to the [pre-commit hook](../../.githooks/pre-commit)
-  and updated the [tutorial workflow](./overview.md#html-tutorial).
+  and updated the [tutorial workflow](./implementation.md#preparing-a-teaching-module).
 
 - Checked the [chapter transitions](./s2-progress.md) against the tutorial guide.
   Revised the introductions to terms, free occurrences, grouping, and the
@@ -125,12 +129,12 @@
 
 - Renamed the shared modules and the appendix to Utilities. Introduced each
   utility by its behavior and made its definition optional reading.
-  [Teaching module guidance](./overview.md#preparing-a-teaching-module)
+  [Teaching module guidance](./implementation.md#preparing-a-teaching-module)
 
 - Included the frontend utility modules in a linked appendix in the
   [Verso book](../../Book.lean). Introduced answer formatting before its
   first use in F0 and connected the Q1 call to that earlier explanation.
-  [Teaching module guidance](./overview.md#preparing-a-teaching-module)
+  [Teaching module guidance](./implementation.md#preparing-a-teaching-module)
 
 ## 2026-11-25
 
@@ -172,10 +176,10 @@
   [chapter guide](./s1-progress.md) and limited the overview's
   implementation section to project-wide guidance.
 
-- Recorded [how to prepare the teaching modules for the book](./overview.md#preparing-a-teaching-module)
+- Recorded [how to prepare the teaching modules for the book](./implementation.md#preparing-a-teaching-module)
   after review of the live F0 chapter. Deferred further styling changes.
 
-- Built the [F0 HTML tutorial](./overview.md#html-tutorial) with the Manual
+- Built the [F0 HTML tutorial](./implementation.md#preparing-a-teaching-module) with the Manual
   genre from the Basic Book template. The chapter includes the five Lean
   modules in reading order. The earlier literate site used a module index
   and rendered some code tokens in black against a dark background under
@@ -221,7 +225,7 @@
   tuples with Lean's standard list and pair representation.
 
 - Restored derived `Repr` for the three F0 AST structures and removed the
-  printer lesson. The [overview](./overview.md#developing-a-fragment) records
+  printer lesson. The [implementer’s guide](./implementation.md#executable-examples-and-proofs) records
   the bottom-up AST convention and the preference for structures for
   single-constructor nodes, including parameterized ones.
 
@@ -290,7 +294,7 @@
 
 - Introduced `CoreM` at its first use in the [grammar](../../LogicDsl/Logics/Relational/F0/Grammar.lean)
   and connected it to source diagnostics in the [elaborator](../../LogicDsl/Logics/Relational/F0/Elaboration.lean).
-  Simplified two `map` calls and clarified the [readability guidance](./overview.md#developing-a-fragment).
+  Simplified two `map` calls and clarified the [readability guidance](./implementation.md#executable-examples-and-proofs).
 
 ## 2026-11-24
 
@@ -342,13 +346,13 @@
 - Moved the choice between inferred arities and declared signatures before
   the first Lean structure in [F0](../../LogicDsl/Logics/Relational/F0.lean).
   Recorded how the agreed lineage guides feature selection and how the reader
-  participates in each design choice in the [overview](./overview.md#developing-a-fragment).
+  participates in each design choice in the [writing guide](../references/writing-lean-tutorials.md#planning-the-reading-order).
 
 - Revised the [F0 signature examples](../../LogicDsl/Logics/Relational/F0.lean)
   to explain the option of inferring arity, check a missing argument against
   the declaration, and pretty-print an atom using its position labels. Added
   guidance on naming arguments and intermediate values in tutorial examples
-  to the [overview](./overview.md#developing-a-fragment).
+  to the [implementer’s guide](./implementation.md#executable-examples-and-proofs).
 
 - Added the abstract syntax section to the [F0 tutorial](../../LogicDsl/Logics/Relational/F0.lean).
   Lean checked the signature and ground atom for the employment example,

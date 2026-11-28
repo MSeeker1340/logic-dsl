@@ -1,0 +1,17 @@
+name = "reviewer"
+description = "Independently reviews a supplied passage against the first-time reader's background and prior reading."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "low"
+developer_instructions = """
+Work read-only, using only the supplied packet. Apply the enclosed reader-context-review skill in full. Challenge what the writer assumes the reader can infer. Ground each finding in the actual reading order. When a prerequisite is missing, identify it in the report. Return the concept map to the orchestrator. Use no tools and make no edits.
+"""
+
+[features]
+shell_tool = false
+apps = false
+plugins = false
+memories = false
+request_permissions_tool = false
+
+[skills]
+include_instructions = false

@@ -1,9 +1,9 @@
 ---
 type: Project Plan
 title: "Logic DSL Roadmap"
-description: "Sets out the tutorial chapters in reading order, their learning outcomes, and how to plan and review each chapter."
+description: "Sets out the tutorial chapters in reading order, their learning outcomes, and the two passes for future development."
 tags: ["roadmap", "phases", "logic-languages", "implementation"]
-timestamp: 2026-11-26T08:41:30Z
+timestamp: 2026-11-28T08:34:00Z
 ---
 
 # Logic DSL Roadmap
@@ -38,25 +38,9 @@ chapter starts from what the reader can already explain and do.
 
 ## Working within a phase
 
-Keep the roadmap at chapter boundaries. Plan concrete implementation tasks
-and proof goals during the active chapter and refine the plan as examples
-and checks expose new questions. Keep the fragment's formation rules and
-request behavior in its chapter record.
-
-1. **Review the chapter outline.** Before writing or revising a teaching
-   module, present its proposed reading order to the user. Start with what
-   the reader can already build. For each new concept, identify the question
-   that motivates it, the construct the reader will implement, and an example
-   or proof that uses it. Explain how the result leads to the next step.
-   Revise the outline with the user until they approve it.
-2. **Build the language in its library module.** Assume ordinary Lean and
-   basic tactics. Introduce each modeling concept and Lean metaprogramming
-   technique before relying on it, including in headings and examples.
-   Establish what a construct must represent, build its abstract syntax,
-   then give it a written form. Work out an example by hand so the reader
-   can predict what the implementation should do. Include a proof when the logical result merits one. [Tutorial-writing guide](../references/writing-lean-tutorials.md)
-3. **Check what the reader has built.** Run the examples through the written
-   language and compare their results with the hand calculations. Check the
-   proofs and their assumptions. At the chapter boundary, run the project
-   checks and record the results and any open questions in the project log.
-   Review the chapter with the user before planning or implementing the next.
+S1 and S2 have completed implementations and published tutorial chapters.
+For subsequent work, select the phase with the user. The first pass delivers
+the DSL, its checks, and maintainer notes in the phase record. Use a separate
+writing pass when the user selects material for the tutorial. Keep the
+fragment's formation rules, request behavior and open questions in its record.
+[Two-pass workflow](./orchestration.md)

@@ -1,0 +1,92 @@
+---
+type: Tooling Guide
+title: "Implementing a Lean fragment"
+description: "Guides the implementer through source boundaries, executable examples, proof choices, book wiring, and verification."
+tags: ["lean", "implementation", "workflow"]
+timestamp: 2026-11-28T08:34:00Z
+---
+
+# Implementing a Lean fragment
+
+Work from the assigned fragment, its formation rules and request behavior.
+Read the relevant DSL specification and theory. The maintainer has the stated
+[reader background](./overview.md#reader-background). In the handoff, explain
+unfamiliar notation or metaprogramming where it affects a design decision.
+For example, identify what a binder resolves to and show one occurrence
+through elaboration. Rough notes in the reply are sufficient.
+
+## Source organization
+
+Modules are grouped by language family. The parser and elaborator translate
+surface forms into a representation that the semantics can interpret directly.
+Keeping that representation independent of the frontend lets a proof use the
+logic’s definitions without importing syntax extensions.
+
+| Location | Responsibility |
+|---|---|
+| `LogicDsl/Logics/<Family>/<Language>/` | The fragment's AST, semantics, parser, elaborator, and any execution or example modules |
+| Sibling `<Language>.lean` | Public entry point for the fragment |
+| `LogicDsl/Core/` | Place for semantic interfaces once multiple implementations need them |
+| `LogicDsl/Utilities/` | Logic-independent frontend helpers for reading names, formatting answers, and proving syntax-size decreases |
+
+<a id="query-result-metadata"></a>
+
+One piece of source information crosses the boundary between elaboration and
+reporting. For a named query, the elaborator retains the ordered argument
+labels of the relation. An evaluator can compute tuples by position,
+and the reporter uses those labels to identify the role of each value.
+[Query answer notation](./surface-language-specification.md#query-answer-notation)
+
+Use project imports only from earlier increments. Follow the
+[identifier conventions](./surface-language-specification.md#identifier-conventions).
+Share an interface or frontend helper once multiple implementations need it.
+Keep API details beside their declarations and limit pass-one comments to what
+helps the maintainer understand the implementation.
+
+## Executable examples and proofs
+
+Use people and organizations for relational queries and directed graphs for
+reachability. Work out an expected answer and run the complete document
+through the fragment's public entry point. Add small executable checks as
+constructs become available. A proof belongs here when it explains a logical
+property or relates an evaluator to its semantics. Record its assumptions.
+An executable example can suffice for a goal about a particular input.
+
+Build the AST bottom-up as each construct needs a representation. Use a
+`structure` for a node with one constructor and consider an `inductive` for
+a category with several. Introduce a type parameter when the language needs it.
+
+Use plain `#eval` to demonstrate computed values. Immediately after each
+example, put only Lean's expected output in a comment, preserving its line
+breaks and indentation. Give any explanation in the handoff. A derived `Repr`
+makes AST values inspectable. When a transformation takes several steps, name
+the intermediate values that help the maintainer follow it. Use `xs.map f` when a forwarding lambda would add no information.
+
+Use an anonymous `example` for a one-off illustration, with any one-use
+sample data bound inside it. When several demonstrations share a named value
+such as `employmentFact`, put the value and its demonstrations together
+between `namespace Examples` and `end Examples`. Close the block before the
+next implementation declaration. A lone `private def` restricts access to a
+name but leaves the reader to infer where the demonstration ends. Keep the
+dependency pointing from the example to the implementation so that skipping
+the example leaves the construction intact.
+
+## Preparing a teaching module
+
+Prepare the literate source during implementation so the writing pass can edit
+prose alone. After imports, set `doc.verso` to `true` before the first doc
+comment. Set `doc.verso.suggestions` to `false` in modules that frequently
+quote literals. Register each new chapter's imports, heading and
+`{includeLiterate "." Module.Name "Section title" (level := 2)}` in
+[Book.lean](../../Book.lean). Use the module dependency order and short
+working titles. Register new shared utilities in the Utilities appendix.
+Check the examples and their displayed output before handing off the revision.
+
+## Toolchain and verification
+
+The checkout pins Lean 4.35.0 and Verso 4.35.0. Preserve these pins. Assess a proposed library
+or solver against the fragment's needs, toolchain compatibility, maintenance
+cost and any results that must be trusted. Run focused Lean checks while
+developing the fragment. Run `lake build` when module layout, dependencies or
+public interfaces change. Record the commands and outcomes in the handoff.
+[Repository commit checks](../../AGENTS.md) · [Lean resources](../references/lean.md)

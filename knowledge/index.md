@@ -1,6 +1,6 @@
 # Logic DSL Knowledge Bundle
 
-- [Project](./project/index.md) - Language lineage, surface-language specification, and phase roadmap.
+- [Project](./project/index.md) - Language lineage, surface-language specification, phase roadmap, and role-specific development workflow.
 - [Theory](./theory/index.md) - Semantics of finite relational facts and supporting DSL-design concepts.
 - [References](./references/index.md) - Logic-language primary sources, language-design background, Lean documentation, and workflow references.
 - [Bundle update log](./log.md) - Newest-first changes spanning the knowledge bundle.

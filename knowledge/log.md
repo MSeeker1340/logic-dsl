@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-11-28
+
+- Separated [implementation and editorial work](./project/orchestration.md). The implementer supplies evidence for the maintainer’s notes, the [writer](./references/writing-lean-tutorials.md) drafts from that revision, and a fresh reviewer reads the selected passage.
+
 ## 2026-11-27
 
 - Aligned the [Q1 proof section](./project/s2-progress.md#6-when-can-a-binder-move--lawslean)
@@ -22,7 +26,7 @@
   to the explanations connecting syntax, evaluation, and the scope law in
   [Chapter 2](./project/s2-progress.md).
 
-- Applied the [guidance for teaching recursive types](./references/writing-lean-tutorials.md#making-examples-recognizable-in-the-source)
+- Applied the [guidance for teaching recursive types](./project/implementation.md#executable-examples-and-proofs)
   in the [Q1 formula walkthrough](./project/s2-progress.md#1-from-ground-atoms-to-formulas--abstractsyntaxlean).
 
 - Consolidated the [Q1 contract](./project/s2-progress.md#query-contract)
@@ -47,7 +51,7 @@
   superseded notation proposals. Repository instructions point to the
   roadmap for chapter planning and to the writing guide for teaching.
 
-- Connected the [F0 HTML build](./project/overview.md#html-tutorial) to the
+- Connected the [F0 HTML build](./project/implementation.md#preparing-a-teaching-module) to the
   [literate renderer comparison](./references/lean.md#literate-tutorial-renderers).
 
 - Aligned the [F0 tutorial](./project/s1-progress.md) and its writing guidance

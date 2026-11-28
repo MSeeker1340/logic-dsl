@@ -3,7 +3,7 @@ type: Software Reference
 title: "OKF and Lean Project Organization"
 description: "Records the bundle format, validation tooling, and reusable workflow for integrated theory and Lean development."
 tags: ["okf", "workflow", "lean"]
-timestamp: 2026-11-25T13:31:35Z
+timestamp: 2026-11-28T08:34:00Z
 ---
 
 # Bundle format and validation
@@ -21,12 +21,8 @@ maintenance decision for this bundle.
 
 # Project workflow
 
-The global `lean-okf-project` skill supports Lean projects that develop domain
-theory, research, implementation, and tracking together. The
-[project overview](../project/overview.md) applies it here: theory develops the
-logical systems and their semantics alongside supporting embedding concepts; project documents track language choices,
-implementation, and pedagogical proofs; source comments own API-level explanations.
-
-The `okf-open-knowledge-format` skill provides format authoring and validation
-instructions. Specialized skills support Lean proofs, tooling, and mathematical
+The orchestrator uses `lean-okf-project` and `okf-open-knowledge-format` to
+maintain project notes, theory and sources across the two passes. The
+[orchestration guide](../project/orchestration.md) describes the handoffs.
+Specialized skills support Lean proofs, tooling, and mathematical
 rendering when those procedures are relevant to a task.

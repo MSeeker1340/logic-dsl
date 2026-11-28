@@ -3,7 +3,7 @@ type: Reading Guide
 title: "Writing a Lean Tutorial That Builds a Language"
 description: "Uses worked passages from two official Lean books to guide the progression of ideas, proofs, and examples in the teaching library."
 tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-27T03:38:27Z
+timestamp: 2026-11-28T08:34:00Z
 ---
 
 # Writing a Lean Tutorial That Builds a Language
@@ -65,6 +65,30 @@ how a namespace called `Hidden` lets it define teaching versions of types
 whose names Lean already provides.
 [Inductive Types](https://lean-lang.org/theorem_proving_in_lean4/Inductive-Types/)
 
+## Planning the reading order
+
+Propose an outline before writing or revising a teaching module. Start with
+what the reader can already explain. For each new concept, identify the
+question that motivates it, the existing construct the reader will examine,
+and the example or proof that uses it. Explain how the result leads to the
+next step. Draft once the user approves the reading order.
+
+Write the tutorial from the point of view of the author and reader designing
+the language together. Explain the design choice the implementation makes.
+Where another design would also work, explain what each
+choice would let the modeler express, check, or discover. For instance,
+inferring a relation's arity from its first use saves a declaration. Wanting
+to catch a missing argument even on that first use gives us a reason to
+declare the positions in advance.
+
+Within a selected phase, each round begins with a question that readers can
+answer by hand. People and organizations provide the running examples for
+relational queries, and directed graphs provide examples for reachability.
+A comparison with a familiar language helps pin down the expected answer.
+For instance, comparing a query with SQL requires specifying whether two
+matches that produce the same row count once or twice.
+[Side-by-side examples](../project/surface-language-specification.md#surface-examples)
+
 ## Writing an increment in this project
 
 Use the language of the logic and the example to explain query results.
@@ -85,7 +109,7 @@ groupings can give a binder different scopes, which gives us a reason
 to admit parenthesized formulas. The same approach applies to
 implementation and proofs. A recursive call or induction hypothesis
 enters the narrative when the structure of the problem calls for it.
-[Project overview](../project/overview.md#developing-a-fragment)
+[Reader background](../project/overview.md#reader-background)
 
 For example, F0 records facts about named relations. A fact must identify the
 relation and preserve the order of its arguments. An employment example makes
@@ -103,32 +127,26 @@ and give the reader a prediction to check.
 
 ## Making examples recognizable in the source
 
-Build the AST bottom-up as each construct needs a representation. Use a
-`structure` for a node with one constructor and consider an `inductive` for
-a category with several. Introduce a type parameter when the language needs it.
+Work with the executable examples and outputs checked in the implementation
+pass. Introduce the input, let readers predict the result, then explain the
+step that accounts for it. Help them recognize where each example ends and
+where the construction resumes. When an example would need different code
+to support a claim, return that question to the orchestrator.
 
-Use plain `#eval` to demonstrate computed values. Immediately after each
-example, put only Lean's expected output in a comment, preserving its line
-breaks and indentation. Put any explanation in the surrounding tutorial
-prose. A derived `Repr` makes AST values inspectable. When a transformation
-takes several steps, name the intermediate values that help readers follow
-it. Use `xs.map f` when a forwarding lambda would add no information.
+## Writing for the HTML tutorial
 
-Use an anonymous `example` for a one-off illustration, with any one-use
-sample data bound inside it. When several demonstrations share a named value
-such as `employmentFact`, put the value and its demonstrations together
-between `namespace Examples` and `end Examples`. Close the block before the
-next implementation declaration. A lone `private def` restricts access to a
-name but leaves the reader to infer where the demonstration ends. Keep the
-dependency pointing from the example to the implementation so that skipping
-the example leaves the construction intact.
+The book renders the library modules in chapter order. Edit narrative in
+`/-! ... -/` comments and declaration documentation in `/-- ... -/`
+comments. A `#` heading in a module doc comment starts a subsection under
+its section title. Use prose for transitions between modules. For a shared
+utility, explain its role for the caller and point interested readers to the
+Utilities appendix. In `Book.lean`, chapter prose and heading text are
+editable. Imports, options, inclusion directives, examples and proofs belong
+to the implementation pass.
 
-After every major write or rewrite, run the
-[reader-context-review skill](../../skills/reader-context-review/SKILL.md)
-on the revised text in its actual reading order, with the preceding
-sections as context. The review produces a concept map that locates each
-introduction and its rationale in relation to its first use. In the
-literate book, the reading order includes the code, examples, and prose as
-they appear together. The final review also checks that a reader can find
-the implementation, recognize each example's boundaries, and rejoin the
-argument after the example.
+Compare the source diff with the supplied revision. Every changed span in a
+Lean file should be reader-facing text. Send the revised passage and its
+reader-visible context to the orchestrator for independent review, then use
+the returned concept map to repair missing introductions or rationale.
+[Browser preview](../../README.md#read-the-book-in-a-browser) ·
+[Renderer comparison](./lean.md#literate-tutorial-renderers)

@@ -1,9 +1,13 @@
 # Update Log
 
+## 2026-11-28
+
+- Consolidated outline review and prose conventions in the [writer’s guide](./writing-lean-tutorials.md). Moved executable example conventions to the [implementer’s guide](../project/implementation.md#executable-examples-and-proofs).
+
 ## 2026-11-27
 
 - Added a reader-context concept map to the completion criteria for major
-  tutorial writes and rewrites. [Tutorial writing guide](./writing-lean-tutorials.md#making-examples-recognizable-in-the-source)
+  tutorial writes and rewrites. [Writing pass](../project/orchestration.md#writing-pass)
 
 - Removed the imperative-phrasing rule from the [tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project) after review shifted to what the reader knows when each concept appears.
 
@@ -28,7 +32,7 @@
   a language family covers most of SQL's query expressiveness. [Tutorial writing guide](./writing-lean-tutorials.md#writing-an-increment-in-this-project)
 
 - Recorded the rule that `#eval` comments contain only the expected Lean
-  output. [Tutorial writing guide](./writing-lean-tutorials.md#making-examples-recognizable-in-the-source)
+  output. [Example conventions](../project/implementation.md#executable-examples-and-proofs)
 
 - Replaced the chapter-specific recap with [instructions for introducing a concept](./writing-lean-tutorials.md#introducing-a-concept), including how to review a motivation independently of its example.
 
