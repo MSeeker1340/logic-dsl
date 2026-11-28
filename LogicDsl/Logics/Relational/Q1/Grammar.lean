@@ -19,8 +19,6 @@ to distinguish the two.
 
 namespace LogicDsl.Q1
 
-open Lean
-
 declare_syntax_cat q1Term
 syntax str : q1Term
 syntax ident : q1Term
@@ -44,25 +42,18 @@ We used `∧` for conjunction on paper, so we use it in the grammar as
 well. In the schematic chain `t1 ∧ t2 ∧ t3`, each `t` stands for an
 operand. Without parentheses, the chain could group as `(t1 ∧ t2) ∧ t3`
 or `t1 ∧ (t2 ∧ t3)`. We want a single default grouping, with the
-second conjunction inside the first one's right operand. The following
-command supplies these three forms to a category. The category recurs
-inside its own parentheses and on each side of its own conjunction.
+second conjunction inside the first one's right operand.
 -/
 
-local macro "declare_conjunctive_forms " category:ident : command => do
-  let nested ← `(stx| $category:ident)
-  let left ← `(stx| $category:ident:36)
-  let right ← `(stx| $category:ident:35)
-  let atom ← `(syntax q1Atom : $category:ident)
-  let group ← `(syntax "(" $nested:stx ")" : $category:ident)
-  let conj ← `(syntax:35 $left:stx " ∧ " $right:stx : $category:ident)
-  return ⟨mkNullNode #[atom.raw, group.raw, conj.raw]⟩
-
 declare_syntax_cat q1Conjunction
-declare_conjunctive_forms q1Conjunction
+syntax q1Atom : q1Conjunction
+syntax "(" q1Conjunction ")" : q1Conjunction
+syntax:35 q1Conjunction:36 " ∧ " q1Conjunction:35 : q1Conjunction
 
 declare_syntax_cat q1Formula
-declare_conjunctive_forms q1Formula
+syntax (priority := low) q1Conjunction:36 : q1Formula
+syntax "(" q1Formula ")" : q1Formula
+syntax:35 q1Formula:36 " ∧ " q1Formula:35 : q1Formula
 
 /-!
 Lean gives each syntax rule a precedence. The `35` in `syntax:35`
@@ -76,6 +67,11 @@ falls short of `36`. The right grouping puts `t2 ∧ t3` in the right
 operand, where `35` suffices. That leaves `t1 ∧ (t2 ∧ t3)` as the
 grouping of the unparenthesized chain.
 [Precedence in *Metaprogramming in Lean 4*](https://leanprover-community.github.io/lean4-metaprogramming-book/main/05_syntax.html#declaration-helpers)
+
+A `q1Formula` can start with a `q1Conjunction` at precedence `36`.
+This leaves an unparenthesized `∧` for the formula parser, which can
+read an existential on the right. The low priority lets the formula's
+own parentheses rule handle grouped formulas when both parses succeed.
 
 In the staffing formula, the employment and location atoms need the
 same `org`. We therefore want the body after `∃ org,` to include the

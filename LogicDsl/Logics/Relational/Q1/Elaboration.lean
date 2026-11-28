@@ -84,7 +84,8 @@ private def elabConnectives (atom : Atom → α) (conj : α → α → α)
     (quantify : Option (String → α → α)) (context : FormulaContext) (source : Syntax) :
     CoreM α := do
   match source with
-  | `(q1Formula| $node:q1Atom)
+  | `(q1Formula| $body:q1Conjunction) =>
+    elabConnectives atom conj quantify context body.raw
   | `(q1Conjunction| $node:q1Atom) =>
     return atom (← elabAtom context node)
   | `(q1Formula| ($body:q1Formula))
