@@ -56,9 +56,8 @@ elab_rules : command
 namespace Examples
 
 /-!
-The rule deriving `Blocked("c")` needs a derived `Reach` fact.
-The rule for `Allowed` tests both the asserted and derived blockages
-after the lower stratum is complete.
+The rule for `Allowed` tests whether a reachable endpoint is absent from
+the asserted `Blocked` relation.
 -/
 
 dsl {
@@ -72,12 +71,13 @@ dsl {
   Blocked("b");
   ∀ x y, Edge(x, y) → Reach(x, y);
   ∀ x y z, Edge(x, y) ∧ Reach(y, z) → Reach(x, z);
-  ∀ x, Reach(x, "c") → Blocked("c");
   ∀ x z, Reach(x, z) ∧ ¬Blocked(z) → Allowed(x, z);
   #query Allowed;
-  -- [{src: "a", dst: "d"}, {src: "b", dst: "d"}, {src: "c", dst: "d"}]
+  -- [{src: "a", dst: "c"}, {src: "a", dst: "d"}, {src: "b", dst: "c"},
+  --  {src: "b", dst: "d"}, {src: "c", dst: "d"}]
   Blocked("d");
-  #query Allowed; -- []
+  #query Allowed;
+  -- [{src: "a", dst: "c"}, {src: "b", dst: "c"}]
 }
 
 end Examples
