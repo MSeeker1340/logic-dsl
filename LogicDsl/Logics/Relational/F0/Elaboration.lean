@@ -67,18 +67,6 @@ error: relation 'Works' is already declared
   let context ← elabDeclaration {} declaration
   elabDeclaration context declaration
 
--- temporary: The guard consumes the checked diagnostic. This `#eval` returns
--- its text as a value so the InfoView displays it.
-#eval show CoreM String from do
-  let declaration ← `(f0Decl| def Works(person, org))
-  let context ← elabDeclaration {} declaration
-  try
-    let _ ← elabDeclaration context declaration
-    return "accepted"
-  catch error =>
-    error.toMessageData.toString
--- "relation 'Works' is already declared"
-
 /-!
 In the example below the quotation appears to the right of `←`. Used as
 an expression, it builds the parsed declaration that the pattern above takes
