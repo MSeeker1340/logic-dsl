@@ -3,7 +3,7 @@ type: Tooling Guide
 title: "Orchestrating the two development passes"
 description: "Routes work by role and defines what crosses the implementation, writing, and independent review boundaries."
 tags: ["workflow", "agents"]
-timestamp: 2026-11-28T08:34:00Z
+timestamp: 2026-11-28T08:47:00Z
 ---
 
 # Orchestrating the two development passes
@@ -41,12 +41,12 @@ After a change in scope, check incoming links, plans and examples.
    propose the reading order for the user's review before drafting. Route
    technical questions to the implementer for explanation. Record any needed
    code change for a separately authorized implementation round.
-2. After a substantial draft or rewrite, send the **reviewer** a fresh packet.
-   Supply the audience, the actual reader-visible lead-in or assigned
-   prerequisites, and the selected passage in reading order, including
-   headings, code, outputs and captions. Include file/line or section labels.
-   Exclude thread history, private notes, the writer's rationale, suggested
-   findings, and later material outside the selection.
+2. After a substantial draft or rewrite, delegate to the
+   [reviewer](../../.codex/agents/reviewer.toml). Identify the audience, the
+   passage, and where its lead-in begins. The reviewer follows the
+   [reader-context-review skill](../../skills/reader-context-review/SKILL.md)
+   and can consult sources beyond the passage. If its client lacks a file
+   reader, supply the skill and passage and open any references it requests.
 3. Give the reviewer's concept map to the writer. Have the writer address
    material gaps and check the prose diff against the implementation revision.
    Keep the reader review and any remaining questions with the writing record.
@@ -63,11 +63,9 @@ from the [implementer](../../.codex/agents/implementer.toml) or
 [writer](../../.codex/agents/writer.toml) definition with the task.
 Use a specialist's existing thread for follow-ups on the same work.
 
-For independent review, pipe the packet on standard input to
-[scripts/review-passage](../../scripts/review-passage) from the checkout. The launcher opens a separate
-read-only Codex session in an empty directory with the
-[reviewer definition](../../.codex/agents/reviewer.toml) and the
-[reader-context-review skill](../../skills/reader-context-review/SKILL.md).
-The concept map comes back on standard output. A separate session gives the
-reviewer its own filesystem permissions. Ordinary subagents inherit their
-parent's sandbox. [Codex subagent configuration](https://developers.openai.com/codex/subagents/)
+The reviewer works in the same checkout. Codex subagents inherit the parent
+turn’s permissions. Select **Read-only** in the permission picker
+(`/permissions` in the CLI) before delegating review. For a generic spawn,
+pass the reviewer definition and ensure the child has only read-only tools.
+This also applies to any inherited MCP servers, whose tools have their own
+permissions. [Codex subagent permissions](https://developers.openai.com/codex/subagents/)

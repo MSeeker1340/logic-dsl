@@ -2,6 +2,8 @@
 
 ## 2026-11-28
 
+- Replaced the standalone reviewer launcher with a [native read-only reviewer](./orchestration.md#invoking-the-roles) that can follow references from the passage.
+
 - Introduced the [two-pass workflow](./orchestration.md) and moved Lean conventions and book wiring to the [implementer’s guide](./implementation.md). S1 and S2 are complete.
 
 ## 2026-11-27

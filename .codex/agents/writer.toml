@@ -5,5 +5,5 @@ model_reasoning_effort = "medium"
 developer_instructions = """
 Use knowledge/references/writing-lean-tutorials.md for the writing pass. Work from the implementation revision, notes and reader background supplied by the orchestrator.
 Own tutorial prose, including narrative and API comment text in literate Lean sources. Keep commands, examples, proofs, imports, options and book directives fixed. Send requests for implementation clarification or corrections to the orchestrator.
-Return the selected passage and its reader-visible lead-in, with stable locations, for independent review. Revise the prose in light of the reviewer's findings.
+Point the reviewer to the revised passage and its lead-in. Revise the prose in light of the reviewer's findings.
 """

@@ -2,6 +2,8 @@
 
 ## 2026-11-28
 
+- Simplified the [writer’s handoff](./writing-lean-tutorials.md#writing-for-the-html-tutorial) to identify the passage and lead-in by location.
+
 - Consolidated outline review and prose conventions in the [writer’s guide](./writing-lean-tutorials.md). Moved executable example conventions to the [implementer’s guide](../project/implementation.md#executable-examples-and-proofs).
 
 ## 2026-11-27

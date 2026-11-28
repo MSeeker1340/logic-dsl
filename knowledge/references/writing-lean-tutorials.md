@@ -3,7 +3,7 @@ type: Reading Guide
 title: "Writing a Lean Tutorial That Builds a Language"
 description: "Uses worked passages from two official Lean books to guide the progression of ideas, proofs, and examples in the teaching library."
 tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-28T08:34:00Z
+timestamp: 2026-11-28T08:47:00Z
 ---
 
 # Writing a Lean Tutorial That Builds a Language
@@ -145,8 +145,8 @@ editable. Imports, options, inclusion directives, examples and proofs belong
 to the implementation pass.
 
 Compare the source diff with the supplied revision. Every changed span in a
-Lean file should be reader-facing text. Send the revised passage and its
-reader-visible context to the orchestrator for independent review, then use
+Lean file should be reader-facing text. Give the orchestrator the location
+of the revised passage and its lead-in for independent review, then use
 the returned concept map to repair missing introductions or rationale.
 [Browser preview](../../README.md#read-the-book-in-a-browser) ·
 [Renderer comparison](./lean.md#literate-tutorial-renderers)

@@ -2,6 +2,8 @@
 
 ## 2026-11-28
 
+- The [writer](./references/writing-lean-tutorials.md#writing-for-the-html-tutorial) now identifies the passage by location. The [reviewer](./project/orchestration.md#writing-pass) can follow its references in the same checkout.
+
 - Separated [implementation and editorial work](./project/orchestration.md). The implementer supplies evidence for the maintainer’s notes, the [writer](./references/writing-lean-tutorials.md) drafts from that revision, and a fresh reviewer reads the selected passage.
 
 ## 2026-11-27
