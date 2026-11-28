@@ -57,6 +57,9 @@ private theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (
     (first second : Assignment)
     (agree : ∀ name ∈ formula.freeVariables, first[name]? = second[name]?) :
     formula.eval facts domain first = formula.eval facts domain second := by
+  -- temporary: `generalizing` reverts both assignments before induction.
+  -- Each induction hypothesis then quantifies over both, so the existential
+  -- case can instantiate it with the assignments extended by a witness.
   induction formula generalizing first second with
   | «exists» name body ih =>
     simp only [Formula.eval]
