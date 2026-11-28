@@ -83,17 +83,6 @@ command run the `CoreM` computation we wrote above.
 elab_rules : command
   | `(dsl { $[$items:f0Item;]* }) => liftCoreM (elabDocument items)
 
--- temporary: The guard checks Lean's diagnostic and its range over `Works`.
-/--
-@ +2:9...14
-error: unknown relation 'Works'
--/
-#guard_msgs (positions := true) in
-dsl {
-  #check Works("alice", "lab");
-  --     ^^^^^
-}
-
 /-!
 We can now write the whole employment program in F0. What should
 each check on Alice's employment return given the facts recorded so far?

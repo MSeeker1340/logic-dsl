@@ -130,6 +130,17 @@ private def tryIncompleteAtom (context : Context) : CoreM String := do
 #eval tryIncompleteAtom {}
 -- "unknown relation 'Works'"
 
+-- temporary: The quotation uses the current source reference for the syntax
+-- it builds, so Lean locates this error at `#eval`.
+/--
+@ +1:0...5
+error: unknown relation 'Works'
+-/
+#guard_msgs (positions := true) in
+#eval show CoreM GroundAtom from do
+  let source ← `(f0Atom| Works("alice", "lab"))
+  elabAtom {} source
+
 #eval show CoreM String from do
   let context ← employmentContext
   tryIncompleteAtom context
