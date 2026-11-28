@@ -33,16 +33,29 @@ def checkSafety (binders : Array Ident) (positive restricted : List Q1.Atom) : C
     if restrictedVariables.contains name && !positiveVariables.contains name then
       throwErrorAt binder "unsafe variable '{name}': must occur in a positive premise"
 
+private def elabBody (context : Q1.FormulaContext) (source : TSyntax `d1Body) :
+    CoreM (List Q1.Atom) := do
+  match source with
+  | `(d1Body| $atom:q1Atom) => return [← Q1.elabAtom context atom]
+  | `(d1Body| $atom:q1Atom ∧ $rest:d1Body) =>
+    let premise ← Q1.elabAtom context atom
+    return premise :: (← elabBody context rest)
+  | _ => throwErrorAt source "expected a nonempty sequence of atoms"
+termination_by sizeOf source.raw
+decreasing_by
+  all_goals
+    apply Utilities.sizeOf_getArg_lt_of_kind
+    · assumption
+    · decide
+
 /-- Elaborate a positive rule against the signatures visible at this item. -/
 def elabRule (signatures : F0.Context) (source : TSyntax `d1Rule) : CoreM Rule := do
   let `(d1Rule| $[∀ $binders:ident*,]? $body:d1Body → $head:q1Atom) := source
     | throwErrorAt source "expected a positive rule"
-  let `(d1Body| $atoms:q1Atom∧*) := body
-    | throwErrorAt body "expected a nonempty sequence of atoms"
   let binders := binders.getD #[]
   let scope ← elabBinders binders
   let context : Q1.FormulaContext := { signatures, scope }
-  let premises ← atoms.getElems.toList.mapM (Q1.elabAtom context)
+  let premises ← elabBody context body
   let head ← Q1.elabAtom context head
   checkSafety binders premises [head]
   return ⟨premises, head⟩

@@ -15,20 +15,31 @@ namespace LogicDsl.D2
 
 open Lean
 
-private def elabBody (context : Q1.FormulaContext)
-    (source : TSyntax `d2Body) : CoreM (List Q1.Atom × List Q1.Atom) := do
-  let `(d2Body| $literals:d2Literal∧*) := source
-    | throwErrorAt source "expected a nonempty sequence of literals"
-  let mut positive := #[]
-  let mut negative := #[]
-  for literal in literals.getElems do
-    match literal with
-    | `(d2Literal| $atom:q1Atom) =>
-      positive := positive.push (← Q1.elabAtom context atom)
-    | `(d2Literal| ¬$atom:q1Atom) =>
-      negative := negative.push (← Q1.elabAtom context atom)
-    | _ => throwErrorAt literal "expected an atom or a negated atom"
-  return (positive.toList, negative.toList)
+private def elabLiteral (context : Q1.FormulaContext) (source : TSyntax `d2Literal) :
+    CoreM (List Q1.Atom × List Q1.Atom) := do
+  match source with
+  | `(d2Literal| $atom:q1Atom) =>
+    return ([← Q1.elabAtom context atom], [])
+  | `(d2Literal| ¬$atom:q1Atom) =>
+    return ([], [← Q1.elabAtom context atom])
+  | _ => throwErrorAt source "expected an atom or a negated atom"
+
+private def elabBody (context : Q1.FormulaContext) (source : TSyntax `d2Body) :
+    CoreM (List Q1.Atom × List Q1.Atom) := do
+  match source with
+  | `(d2Body| $literal:d2Literal) =>
+    elabLiteral context literal
+  | `(d2Body| $literal:d2Literal ∧ $rest:d2Body) =>
+    let (positive, negative) ← elabLiteral context literal
+    let (remainingPositive, remainingNegative) ← elabBody context rest
+    return (positive ++ remainingPositive, negative ++ remainingNegative)
+  | _ => throwErrorAt source "expected a nonempty sequence of literals"
+termination_by sizeOf source.raw
+decreasing_by
+  all_goals
+    apply Utilities.sizeOf_getArg_lt_of_kind
+    · assumption
+    · decide
 
 /-- Elaborate a rule and check that its positive premises bind the needed variables. -/
 def elabRule (signatures : F0.Context) (source : TSyntax `d2Rule) : CoreM Rule := do

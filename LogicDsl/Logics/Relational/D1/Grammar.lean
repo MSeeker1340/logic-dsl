@@ -14,7 +14,8 @@ The head is a single atom.
 namespace LogicDsl.D1
 
 declare_syntax_cat d1Body
-syntax sepBy1(q1Atom, " ∧ ") : d1Body
+syntax q1Atom : d1Body
+syntax q1Atom " ∧ " d1Body : d1Body
 
 declare_syntax_cat d1Rule
 syntax ("∀ " ident+ ", ")? d1Body " → " q1Atom : d1Rule

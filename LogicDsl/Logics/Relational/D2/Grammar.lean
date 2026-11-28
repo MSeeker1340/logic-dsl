@@ -17,7 +17,8 @@ syntax q1Atom : d2Literal
 syntax "¬" q1Atom : d2Literal
 
 declare_syntax_cat d2Body
-syntax sepBy1(d2Literal, " ∧ ") : d2Body
+syntax d2Literal : d2Body
+syntax d2Literal " ∧ " d2Body : d2Body
 
 declare_syntax_cat d2Rule
 syntax ("∀ " ident+ ", ")? d2Body " → " q1Atom : d2Rule
