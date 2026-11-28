@@ -45,13 +45,8 @@ or `t1 ∧ (t2 ∧ t3)`. We want a single default grouping, with the
 second conjunction inside the first one's right operand.
 -/
 
-declare_syntax_cat q1Conjunction
-syntax q1Atom : q1Conjunction
-syntax "(" q1Conjunction ")" : q1Conjunction
-syntax:35 q1Conjunction:36 " ∧ " q1Conjunction:35 : q1Conjunction
-
 declare_syntax_cat q1Formula
-syntax (priority := low) q1Conjunction:36 : q1Formula
+syntax q1Atom : q1Formula
 syntax "(" q1Formula ")" : q1Formula
 syntax:35 q1Formula:36 " ∧ " q1Formula:35 : q1Formula
 
@@ -68,16 +63,10 @@ operand, where `35` suffices. That leaves `t1 ∧ (t2 ∧ t3)` as the
 grouping of the unparenthesized chain.
 [Precedence in *Metaprogramming in Lean 4*](https://leanprover-community.github.io/lean4-metaprogramming-book/main/05_syntax.html#declaration-helpers)
 
-A `q1Formula` can start with a `q1Conjunction` at precedence `36`.
-This leaves an unparenthesized `∧` for the formula parser, which can
-read an existential on the right. The low priority lets the formula's
-own parentheses rule handle grouped formulas when both parses succeed.
-
 In the staffing formula, the employment and location atoms need the
 same `org`. We therefore want the body after `∃ org,` to include the
 whole conjunction.
-Only `q1Formula` adds the existential rule. When a formula needs both an
-organization and a country as witnesses,
+When a formula needs both an organization and a country as witnesses,
 we can combine the binders in one prefix. The shorter spelling
 `∃ org country, Located(org, country)` stands for
 `∃ org, ∃ country, Located(org, country)`.

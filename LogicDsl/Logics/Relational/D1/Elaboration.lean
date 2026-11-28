@@ -35,14 +35,14 @@ def checkSafety (binders : Array Ident) (positive restricted : List Q1.Atom) : C
 
 /-- Elaborate a positive rule against the signatures visible at this item. -/
 def elabRule (signatures : F0.Context) (source : TSyntax `d1Rule) : CoreM Rule := do
-  let `(d1Rule| $[∀ $binders:ident*,]? $body:q1Conjunction → $head:q1Atom) := source
+  let `(d1Rule| $[∀ $binders:ident*,]? $body:d1Body → $head:q1Atom) := source
     | throwErrorAt source "expected a positive rule"
+  let `(d1Body| $atoms:q1Atom∧*) := body
+    | throwErrorAt body "expected a nonempty sequence of atoms"
   let binders := binders.getD #[]
   let scope ← elabBinders binders
   let context : Q1.FormulaContext := { signatures, scope }
-  let formula ← Q1.elabConjunction context body
-  let some premises := formula.toConjuncts?
-    | throwErrorAt body "a positive rule body cannot contain existential quantifiers"
+  let premises ← atoms.getElems.toList.mapM (Q1.elabAtom context)
   let head ← Q1.elabAtom context head
   checkSafety binders premises [head]
   return ⟨premises, head⟩

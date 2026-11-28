@@ -17,21 +17,18 @@ open Lean
 
 private def elabBody (context : Q1.FormulaContext)
     (source : TSyntax `d2Body) : CoreM (List Q1.Atom × List Q1.Atom) := do
-  match source with
-  | `(d2Body| $atom:q1Atom) => return ([← Q1.elabAtom context atom], [])
-  | `(d2Body| ¬$atom:q1Atom) => return ([], [← Q1.elabAtom context atom])
-  | `(d2Body| ($body:d2Body)) => elabBody context body
-  | `(d2Body| $left:d2Body ∧ $right:d2Body) =>
-    let (leftPositive, leftNegative) ← elabBody context left
-    let (rightPositive, rightNegative) ← elabBody context right
-    return (leftPositive ++ rightPositive, leftNegative ++ rightNegative)
-  | _ => throwErrorAt source "expected a conjunction of premises"
-termination_by sizeOf source.raw
-decreasing_by
-  all_goals
-    apply Utilities.sizeOf_getArg_lt_of_kind
-    · assumption
-    · decide
+  let `(d2Body| $literals:d2Literal∧*) := source
+    | throwErrorAt source "expected a nonempty sequence of literals"
+  let mut positive := #[]
+  let mut negative := #[]
+  for literal in literals.getElems do
+    match literal with
+    | `(d2Literal| $atom:q1Atom) =>
+      positive := positive.push (← Q1.elabAtom context atom)
+    | `(d2Literal| ¬$atom:q1Atom) =>
+      negative := negative.push (← Q1.elabAtom context atom)
+    | _ => throwErrorAt literal "expected an atom or a negated atom"
+  return (positive.toList, negative.toList)
 
 /-- Elaborate a rule and check that its positive premises bind the needed variables. -/
 def elabRule (signatures : F0.Context) (source : TSyntax `d2Rule) : CoreM Rule := do
