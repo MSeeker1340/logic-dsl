@@ -64,6 +64,8 @@ private theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (
   -- while keeping `facts` and `domain` fixed.
   induction formula generalizing first second with
   | «exists» name body ih =>
+    -- temporary: Use the same candidate witness on both sides and show that
+    -- the updated assignments agree on every free name in the body.
     simp only [Formula.eval]
     apply List.any_congr rfl
     intro value
@@ -76,14 +78,20 @@ private theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (
       apply agree
       exact List.mem_filter.mpr ⟨present, by simpa using bound⟩
   | conj left right leftIH rightIH =>
+    -- temporary: Restrict agreement to each conjunct's free names, then
+    -- apply the corresponding induction hypothesis to each side.
     simp only [Formula.eval]
     rw [leftIH first second (fun name present => agree name (List.mem_append_left _ present))]
     rw [rightIH first second (fun name present => agree name (List.mem_append_right _ present))]
   | atom a =>
+    -- temporary: The relation and facts are fixed, so it suffices to show
+    -- that the argument list evaluates to the same optional tuple.
     simp only [Formula.eval]
     congr 1
     simp only [Formula.freeVariables] at agree
     generalize a.arguments = arguments at agree ⊢
+    -- temporary: Compare one term at a time. Constants supply their own
+    -- values, and agreement gives equal lookups for variables.
     induction arguments with
     | nil => rfl
     | cons term rest ih =>
