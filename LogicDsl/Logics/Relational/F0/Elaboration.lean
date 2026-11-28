@@ -57,6 +57,7 @@ def elabDeclaration (context : Context) (source : TSyntax `f0Decl) : CoreM Conte
 
 -- temporary: The quotation gives the identifier the current source reference,
 -- so Lean locates the duplicate-declaration error at `#eval`.
+-- Open `examples/ThrowErrorAtInfoView.lean` to see the unguarded diagnostic.
 /--
 @ +1:0...5
 error: relation 'Works' is already declared
