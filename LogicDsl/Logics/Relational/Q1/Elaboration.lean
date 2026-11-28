@@ -75,39 +75,21 @@ def elabAtom (context : FormulaContext) (source : TSyntax `q1Atom) : CoreM Atom 
   return ⟨signature.name, terms⟩
 
 /-!
-Both formula categories use the same walk. Q1 keeps the tree by building
-a `Formula` at each step. For a rule body, an atom supplies a one element
-list, and conjunction appends the lists in source order.
+When a `q1Conjunction` occurs inside a formula, elaboration keeps its
+grouping in the `Formula` tree.
 -/
 
-private def elabConnectives (atom : Atom → α) (conj : α → α → α)
-    (quantify : Option (String → α → α)) (context : FormulaContext) (source : Syntax) :
-    CoreM α := do
+private def elabConjunctionFormula (context : FormulaContext)
+    (source : TSyntax `q1Conjunction) : CoreM Formula := do
   match source with
-  | `(q1Formula| $body:q1Conjunction) =>
-    elabConnectives atom conj quantify context body.raw
   | `(q1Conjunction| $node:q1Atom) =>
-    return atom (← elabAtom context node)
-  | `(q1Formula| ($body:q1Formula))
+    return .atom (← elabAtom context node)
   | `(q1Conjunction| ($body:q1Conjunction)) =>
-    elabConnectives atom conj quantify context body.raw
-  | `(q1Formula| $left:q1Formula ∧ $right:q1Formula)
+    elabConjunctionFormula context body
   | `(q1Conjunction| $left:q1Conjunction ∧ $right:q1Conjunction) =>
-    let leftResult ← elabConnectives atom conj quantify context left.raw
-    let rightResult ← elabConnectives atom conj quantify context right.raw
-    return conj leftResult rightResult
-  -- The grammar's ident+ requires one or more names. The splice captures
-  -- the sequence the parser found.
-  | `(q1Formula| ∃ $binders:ident*, $body:q1Formula) =>
-    let some bind := quantify
-      | throwErrorAt source "expected a conjunction of atoms"
-    let names := binders.toList.map identifierName
-    let bodyContext := { context with scope := names ++ context.scope }
-    let formula ← elabConnectives atom conj quantify bodyContext body.raw
-    -- The last name wraps the body first, leaving the first name outermost.
-    return names.foldr bind formula
-  | _ => throwErrorAt source "expected a conjunctive formula"
-termination_by sizeOf source
+    return .conj (← elabConjunctionFormula context left) (← elabConjunctionFormula context right)
+  | _ => throwErrorAt source "expected a conjunction of atoms"
+termination_by sizeOf source.raw
 decreasing_by
   all_goals
     apply Utilities.sizeOf_getArg_lt_of_kind
@@ -115,13 +97,52 @@ decreasing_by
     · decide
 
 /-- The formula denoted by the input in the given relation and variable contexts. -/
-def elabFormula (context : FormulaContext) (source : TSyntax `q1Formula) : CoreM Formula :=
-  elabConnectives Formula.atom Formula.conj (some Formula.exists) context source.raw
+def elabFormula (context : FormulaContext) (source : TSyntax `q1Formula) : CoreM Formula := do
+  match source with
+  | `(q1Formula| $body:q1Conjunction) =>
+    elabConjunctionFormula context body
+  | `(q1Formula| ($body:q1Formula)) =>
+    elabFormula context body
+  | `(q1Formula| $left:q1Formula ∧ $right:q1Formula) =>
+    let leftFormula ← elabFormula context left
+    let rightFormula ← elabFormula context right
+    return .conj leftFormula rightFormula
+  -- The grammar's ident+ requires one or more names. The splice captures
+  -- the sequence the parser found.
+  | `(q1Formula| ∃ $binders:ident*, $body:q1Formula) =>
+    let names := binders.toList.map identifierName
+    let bodyContext := { context with scope := names ++ context.scope }
+    let formula ← elabFormula bodyContext body
+    -- The last name wraps the body first, leaving the first name outermost.
+    return names.foldr Formula.exists formula
+  | _ => throwErrorAt source "expected a conjunctive formula"
+termination_by sizeOf source.raw
+decreasing_by
+  all_goals
+    apply Utilities.sizeOf_getArg_lt_of_kind
+    · assumption
+    · decide
+
+/-!
+A D1 rule body uses the same atom checks. An atom supplies a singleton
+list, and conjunction appends its operands' lists in source order.
+-/
 
 /-- Elaborate the atoms of a binder free conjunction in source order. -/
 def elabConjunction (context : FormulaContext) (source : TSyntax `q1Conjunction) :
-    CoreM (List Atom) :=
-  elabConnectives List.singleton List.append none context source.raw
+    CoreM (List Atom) := do
+  match source with
+  | `(q1Conjunction| $atom:q1Atom) => return [← elabAtom context atom]
+  | `(q1Conjunction| ($body:q1Conjunction)) => elabConjunction context body
+  | `(q1Conjunction| $left:q1Conjunction ∧ $right:q1Conjunction) =>
+    return (← elabConjunction context left) ++ (← elabConjunction context right)
+  | _ => throwErrorAt source "expected a conjunction of atoms"
+termination_by sizeOf source.raw
+decreasing_by
+  all_goals
+    apply Utilities.sizeOf_getArg_lt_of_kind
+    · assumption
+    · decide
 
 /-!
 # How the context reaches each term
@@ -147,7 +168,7 @@ requires ordinary recursive definitions to terminate.
 
 Each recursive call follows a child of the parsed syntax. The
 `context` can grow when we enter a binder, so it is the size of the
-syntax, `sizeOf source`, that decreases. The `termination_by`
+syntax, `sizeOf source.raw`, that decreases. The `termination_by`
 clause names this measure.
 
 The proof uses the kind check that a quotation pattern performs
