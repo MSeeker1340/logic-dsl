@@ -5,6 +5,8 @@ import LogicDsl.Utilities.Syntax
 import LogicDsl.Logics.Relational.F0
 import LogicDsl.Logics.Relational.Q1
 import LogicDsl.Logics.Relational.Q1S
+import LogicDsl.Logics.Relational.D1
+import LogicDsl.Logics.Relational.D2
 
 open Verso.Genre Manual
 
@@ -54,6 +56,34 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 {includeLiterate "." LogicDsl.Logics.Relational.Q1S.Evaluation "Evaluating over sorted domains" (level := 2)}
 
 {includeLiterate "." LogicDsl.Logics.Relational.Q1S.Document "Running a sorted document" (level := 2)}
+
+# Datalog
+
+## Positive rules
+
+{includeLiterate "." LogicDsl.Logics.Relational.D1.AbstractSyntax "Rule syntax trees" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.D1.Grammar "Writing rules" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.D1.Elaboration "Checking rule variables" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.D1.Evaluation "Computing a least fixed point" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.D1.Document "Running a reachability program" (level := 3)}
+
+## Stratified negation
+
+{includeLiterate "." LogicDsl.Logics.Relational.D2.AbstractSyntax "Negative premises" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.D2.Grammar "Writing negated atoms" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.D2.Elaboration "Checking safe negation" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.D2.Stratification "Checking dependencies" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.D2.Evaluation "Evaluating by stratum" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.D2.Document "Running a program with negation" (level := 3)}
 
 # Utilities
 %%%

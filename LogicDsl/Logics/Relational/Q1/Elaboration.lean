@@ -46,7 +46,7 @@ fallback reports an error if neither pattern matches the syntax.
 -/
 
 /-- The term denoted by a literal or by a variable in scope. -/
-private def elabTerm (scope : List String) (source : TSyntax `q1Term) : CoreM Term := do
+def elabTerm (scope : List String) (source : TSyntax `q1Term) : CoreM Term := do
   match source with
   | `(q1Term| $literal:str) => return .constant literal.getString
   | `(q1Term| $identifier:ident) =>
