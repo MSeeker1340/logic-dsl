@@ -106,9 +106,9 @@ private def constrain (name : String) (expected : SortName) :
     return { binding with sort := some expected } :: outer
 
 private def elabTerm (context : Context) (scope : List Binding) (expected : SortName)
-    (source : TSyntax `q1Term) : CoreM (Q1.Term × List Binding) := do
+    (source : TSyntax `q1sTerm) : CoreM (Q1.Term × List Binding) := do
   match source with
-  | `(q1Term| $identifier:ident) =>
+  | `(q1sTerm| $identifier:ident) =>
     let name := identifierName identifier
     if scope.any (·.label == name) then
       match constrain name expected scope with
@@ -118,8 +118,7 @@ private def elabTerm (context : Context) (scope : List Binding) (expected : Sort
       return (.constant (← elabConstantTerm context expected identifier), scope)
     else
       throwErrorAt identifier "unbound variable or undeclared constant '{name}'"
-  | `(q1Term| $literal:str) => throwErrorAt literal "use a declared constant name instead of a quoted string"
-  | _ => throwErrorAt source "expected a constant or variable"
+  | _ => throwErrorAt source "expected a name"
 
 private def checkArity (signature : Signature) (source : Syntax) (count : Nat) : CoreM Unit :=
   F0.checkArity ⟨signature.name, signature.labels⟩ source count
@@ -127,7 +126,7 @@ private def checkArity (signature : Signature) (source : Syntax) (count : Nat) :
 private def elabFormula (context : Context) (scope : List Binding)
     (source : TSyntax `q1sFormula) : CoreM (Formula × List Binding) := do
   match source with
-  | `(q1sFormula| $relation:ident ($arguments:q1Term,*)) =>
+  | `(q1sFormula| $relation:ident ($arguments:q1sTerm,*)) =>
     let signature ← lookupFactSignature context relation
     let arguments := arguments.getElems
     checkArity signature source arguments.size

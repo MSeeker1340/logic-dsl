@@ -1,5 +1,4 @@
 import LogicDsl.Logics.Relational.F0.Grammar
-import LogicDsl.Logics.Relational.Q1.Grammar
 
 set_option doc.verso true
 set_option doc.verso.suggestions false
@@ -21,8 +20,11 @@ declare_syntax_cat q1sBinder
 syntax ident : q1sBinder
 syntax "(" ident ":" ident ")" : q1sBinder
 
+declare_syntax_cat q1sTerm
+syntax ident : q1sTerm
+
 declare_syntax_cat q1sFormula
-syntax ident "(" q1Term,* ")" : q1sFormula
+syntax ident "(" q1sTerm,* ")" : q1sFormula
 syntax "(" q1sFormula ")" : q1sFormula
 syntax:35 q1sFormula:36 " ∧ " q1sFormula:35 : q1sFormula
 syntax "∃ " q1sBinder+ ", " q1sFormula:0 : q1sFormula
