@@ -69,10 +69,14 @@ private def elabDocument (items : Array (TSyntax `f0Item)) : CoreM Unit := do
       facts := facts.insert atom
     | `(f0Item| #check $source:f0Atom) =>
       let atom ← elabAtom context source
+      -- temporary: The whole check item supplies the range of this information
+      -- message. VS Code marks that range with a blue squiggle.
       logInfoAt item (toString (facts.contains atom))
     | `(f0Item| #query $relation:ident) =>
       let signature ← lookupRelation context relation
       let tuples := facts.tuples signature.name
+      -- temporary: The whole query item supplies the range for its answer.
+      -- Logging returns `()` and elaboration continues with the next item.
       logInfoAt item (Utilities.formatAssignments signature.labels tuples)
     | _ => throwErrorAt item "unrecognized F0 item"
 
