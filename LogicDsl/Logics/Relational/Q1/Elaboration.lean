@@ -72,6 +72,12 @@ def elabFormula (context : FormulaContext)
     F0.checkArity signature source arguments.getElems.size
     -- Each term can fail its scope check. mapM collects the terms in order
     -- or propagates the first error.
+    -- temporary: `List.mapM` fixes the `List` shape and is generic in the
+    -- effect monad. Here it traverses a `List (TSyntax `q1Term)` with
+    -- `elabTerm context.scope : TSyntax `q1Term → CoreM Term`. The resulting
+    -- `CoreM (List Term)` action runs each term action from left to right.
+    -- The tail-recursive loop prepends results to `bs : List Term` and
+    -- reverses `bs` once at the end.
     let terms ← arguments.getElems.toList.mapM (elabTerm context.scope)
     return .atom ⟨signature.name, terms⟩
   | `(q1Formula| ($body:q1Formula)) =>
