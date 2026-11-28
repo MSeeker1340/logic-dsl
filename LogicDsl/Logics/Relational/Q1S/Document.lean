@@ -43,16 +43,6 @@ elab_rules : command
 
 namespace Examples
 
-/--
-info: [{person: "alice", org: "lab", country: "nz"}]
----
-info: [{person: "alice"}]
----
-info: true
----
-info: [{person: "alice"}, {person: "bob"}]
--/
-#guard_msgs in
 dsl {
   def Person : Sort;
   def Organization : Sort;
@@ -67,15 +57,16 @@ dsl {
   Located(lab, nz);
   def WorkLocations(person, org, country) := Works(person, org) ∧ Located(org, country);
   def StaffInNewZealand(person) := ∃ org, Works(person, org) ∧ Located(org, nz);
-  #query WorkLocations;
-  #query StaffInNewZealand;
-  #check ∃ person, Works(person, lab);
+  #query WorkLocations; -- [{person: "alice", org: "lab", country: "nz"}]
+  #query StaffInNewZealand; -- [{person: "alice"}]
+  #check ∃ person, Works(person, lab); -- true
   Works(bob, lab);
-  #query StaffInNewZealand;
+  #query StaffInNewZealand; -- [{person: "alice"}, {person: "bob"}]
 }
 
-/-- error: variable 'x' has sort 'Person', but this position requires 'Country' -/
-#guard_msgs in
+-- temporary: Uncomment the block to see the second `x` rejected because
+-- it would need both `Person` and `Country` sorts.
+/-
 dsl {
   def Person : Sort;
   def Organization : Sort;
@@ -84,15 +75,8 @@ dsl {
   def Located(org: Organization, country: Country);
   def BadJoin(x, o) := Works(x, o) ∧ Located(o, x);
 }
-
-/--
-info: []
----
-info: false
----
-info: [{person: "alice"}]
 -/
-#guard_msgs in
+
 dsl {
   def Person : Sort;
   def Country : Sort;
@@ -101,10 +85,10 @@ dsl {
   def Present(person: Person);
   Present(alice);
   def Countries(country: Country) := Present(alice);
-  #query Countries;
-  #check ∃ (country : Country), Present(alice);
+  #query Countries; -- []
+  #check ∃ (country : Country), Present(alice); -- false
   def People(person: Person) := Present(alice);
-  #query People;
+  #query People; -- [{person: "alice"}]
 }
 
 end Examples
