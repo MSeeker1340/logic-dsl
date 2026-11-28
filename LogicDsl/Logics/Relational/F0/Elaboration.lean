@@ -62,6 +62,9 @@ def employmentContext : CoreM Context := do
   let declaration ← `(f0Decl| def Works(person, org))
   elabDeclaration {} declaration
 
+-- temporary: `#eval` runs this `CoreM` action in Lean's current environment.
+-- `←` binds the resulting context. `return` wraps the optional lookup result
+-- in `CoreM` for `#eval` to display.
 #eval show CoreM (Option Signature) from do
   let context ← employmentContext
   return context["Works"]?

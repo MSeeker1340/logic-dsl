@@ -172,6 +172,9 @@ def Context.declare (context : Context) (signature : Signature) : Except String 
 namespace Examples
 
 -- Can we find the relation named by the atom before and after the declaration?
+-- temporary: `show T from` gives the `do` block the expected type `T`. Here
+-- `←` continues on `Except.ok` and propagates `Except.error`. `return` wraps
+-- the pair in `Except.ok`, and `#eval` displays the whole `Except` value.
 #eval show Except String (Bool × Bool) from do
   let before : Context := {}
   let after ← before.declare worksSignature

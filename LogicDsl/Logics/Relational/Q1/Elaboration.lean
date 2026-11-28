@@ -153,6 +153,9 @@ has one `Formula.exists` around a `Formula.conj`, the same shape we
 built by hand in §2.1.
 -/
 
+-- temporary: The inline `←` builds the quoted syntax in `CoreM` before
+-- passing it to `readStaffFormula`. `#eval` runs the action and displays
+-- the inner `Except` value, including any diagnostic caught by the helper.
 #eval show CoreM (Except String Formula) from do
   readStaffFormula (← `(q1Formula| ∃ org, Works(person, org) ∧ Located(org, "nz")))
 
