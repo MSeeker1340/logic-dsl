@@ -1,13 +1,14 @@
 ---
-type: Module Plan
+type: Project Reference
 title: "Conjunctive Queries"
-description: "Records the second chapter's reading order, query contract, and verified examples and proofs."
+description: "Records the completed S2 chapter, its query contract, executable results, and scope law."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-27T13:53:44Z
+timestamp: 2026-11-28T08:57:00Z
 ---
 
 # Conjunctive queries
 
+**S2 is complete.** All six sections are included in the [Verso book](../../Book.lean).
 S1 checks whether a ground atom has been asserted. S2 introduces
 formulas for conditions that combine several atoms and bind a variable
 across them. The running example is the
@@ -44,93 +45,59 @@ field and keeps the matching organization local to its formula.
 The [executable document](../../LogicDsl/Logics/Relational/Q1/Document.lean)
 reports the answers shown above.
 
-## Approved book structure
-
-As in S1, each section is the prose and executable examples from one Lean
-file. The chapter lives in `LogicDsl/Logics/Relational/Q1/` and follows
-S1's sequence of representation, grammar, elaboration, meaning, and
-document execution. A sixth section uses the completed evaluator to
-prove a law about formulas.
+## Published chapter
 
 ### 1. From ground atoms to formulas — `AbstractSyntax.lean`
 
-Motivate formulas by the need to combine atomic tests and bind local
-variables. The staffing query illustrates both requirements through its
-two atoms and their shared workplace. Use the same query to illustrate
-how terms mix fixed and assigned arguments and how the formula tree
-captures the shared witness.
-Inspect the free names before and after binding. Use nested quantifiers
-with the same name to show which occurrences each binds. The next
-section gives these trees a grammar.
+The staffing query combines two atoms with a shared workplace. The formula
+tree distinguishes constants from variables and records where a binder takes
+scope. Before binding `org`, the free occurrences are
+`["person", "org", "org"]`. Binding it leaves `["person"]`. A nested
+quantifier illustrates how an inner binding can shadow an outer one.
 
 ### 2. Writing terms and formulas — `Grammar.lean`
 
-Give terms, atom applications, conjunction, grouping, and existential
-binding their syntax rules. Start from the tree in section 1 and predict
-how the parser groups `∃ org, Works(person, org) ∧ Located(org, "nz")`.
-Compare it with a parenthesized variant where the binder reaches only the
-first atom. Check that both formulas parse, and show how a missing comma
-or operand breaks the syntax. How can we tell whether an occurrence of
-`org` in a parsed formula has a binder?
+The grammar accepts both `∃ org, Works(person, org) ∧ Located(org, "nz")`
+and the variant with parentheses around the existential and its first atom.
+The two parses give the binder different scopes. A missing comma after the
+bound name or a missing operand after `∧` prevents parsing.
 
 ### 3. Elaborating terms and formulas — `Elaboration.lean`
 
-Start from F0's interface for elaborating an atom. Use the two parses
-from section 2 to motivate a formula context that adds variable scope
-to F0's signature context. Build term and formula elaborators with the
-same context-and-syntax interface. Then trace the recursive calls that
-carry scope and explain why syntax size decreases. The Utilities
-appendix gives the proof behind the syntax-size lemma. Compare
-the two parses with `person` supplied explicitly, and demonstrate an
-arity error separately. An elaborated formula can now be checked
-against a particular set of facts.
+Elaboration uses F0's relation signatures and a list of names in scope.
+With `person` supplied, the first parse elaborates to the staffing tree.
+The narrower binder leaves `org` unbound in `Located`. A separate example
+reports an arity error for `Works(person)`.
 
 ### 4. Finding witnesses and answers — `Evaluation.lean`
 
-Try Alice and Ben by hand using the same facts as the final program.
-Build an assignment from variables to values and take candidate values
-from the constants in the visible facts. Resolve each atom argument to
-an object name, then use S1's membership test on the resulting ground
-atom. For a conjunction, pass the same assignment to both sides. For
-an existential, evaluate the body with the assignment updated for each
-candidate in turn. Use that evaluator to keep the output tuples that
-satisfy the body. Give Alice two qualifying workplaces in
-an executable example and predict one answer. Ask how to give the
-staffing formula a name so a document can query it.
+An assignment supplies object names for variables. The evaluator checks
+ground tuples against the visible facts, uses the same assignment on both
+sides of a conjunction, and tries active-domain values for an existential.
+In the two-workplace example, both workplaces witness the staffing formula
+for Alice. Projecting onto `person` returns the single tuple `["alice"]`.
 
 ### 5. Defining and querying relations — `Document.lean`
 
-Extend S1's document loop with relation definitions and formula checks.
-In a definition, the signature labels name the output parameters and put
-them in scope for the formula. A closed check starts with no names in scope.
-Register every signature and store each elaborated formula body under its
-signature name. Evaluate that body with the facts visible at each request.
-Run the complete program above and account for the two answer sets and
-the closed check. Return to the parentheses from section 2 and ask when
-moving them changes what a formula says.
+A definition's signature labels bring its output parameters into scope.
+The document stores the elaborated body under the relation's name and
+evaluates it against the facts visible at each request. The
+[final program](#the-chapters-final-program) shows how adding Bob's fact
+changes the answer to the same named query.
 
 ### 6. When can a binder move? — `Laws.lean`
 
-Compare `(∃ org, Works(person, org)) ∧ Located("lab", "nz")` with
-`∃ org, Works(person, org) ∧ Located("lab", "nz")`. The location test
-has the same truth value for every choice of `org`. Define formula
-equivalence as equality of truth values for every choice of facts,
-domain, and assignment. The scope law says the two formulas are
-equivalent when the bound variable has no free occurrence in the
-other conjunct. A private lemma shows that agreement on a formula's
-free variables preserves its truth. Use the lemma to carry the same
-witness in both directions.
+`Formula.move_exists` proves that `(∃ x, A) ∧ B` and `∃ x, (A ∧ B)`
+have the same truth value for every fact set, domain and assignment when
+`x` has no free occurrence in `B`. A private lemma about agreement on free
+variables lets the proof reuse the same witness in both directions.
 
-Show why the condition matters by replacing the location test with
-`Located(org, "nz")`. With Alice at the lab, the clinic in New Zealand,
-and the outer `org` set to the clinic, the formula with the smaller
-scope holds. After moving the binder, the two atoms require the same
-workplace, and the formula fails. Run both evaluations on those facts.
-The law is one step toward putting conjunctive queries into a form with
-the existential binders up front, which connects to later rule bodies.
-Close with the S3 question of whether a variable in both the person
-position of `Works` and the country position of `Located` should pass
-formation checks.
+The counterexample gives the outer `org` the value `"clinic"`. Alice works at
+the lab, and only the clinic is in New Zealand. Moving the binder over
+`Located(org, "nz")` captures that occurrence and changes the result from
+true to false. The chapter closes by asking whether a single variable can
+fill both a person position and a country position. That sort check belongs
+to [S3](./surface-language-specification.md#q1s).
 
 ## Query contract
 
@@ -158,7 +125,7 @@ formation checks.
   visible at the request. Variables range over that domain and literal
   terms denote themselves. A literal in a formula leaves the domain
   unchanged. An existential formula is false over an empty active
-  domain. Report each satisfying output tuple once, in lexicographic
+  domain. A query reports each satisfying output tuple once, in lexicographic
   order and with labels in header order. Each document starts with
   empty declarations and facts.
 

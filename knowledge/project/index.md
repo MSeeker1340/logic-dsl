@@ -6,5 +6,5 @@
 - [Orchestrating the two development passes](./orchestration.md) - Routes specialist work and records implementation and writing handoffs.
 - [Implementing a Lean fragment](./implementation.md) - The implementer's source conventions, checks and literate book wiring.
 - [A Language for Recording Facts](./s1-progress.md) - Records the first chapter's reading order and verified example.
-- [Conjunctive Queries](./s2-progress.md) - Records the second chapter's reading order, query contract, and verified examples and proofs.
+- [Conjunctive Queries](./s2-progress.md) - Records the completed S2 chapter, its query contract, executable results, and scope law.
 - [Update log](./log.md) - Newest-first changes in this scope.

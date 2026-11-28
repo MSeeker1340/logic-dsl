@@ -3,7 +3,7 @@ type: Project Plan
 title: "Logic DSL Roadmap"
 description: "Sets out the tutorial chapters in reading order, their learning outcomes, and the two passes for future development."
 tags: ["roadmap", "phases", "logic-languages", "implementation"]
-timestamp: 2026-11-28T08:34:00Z
+timestamp: 2026-11-28T08:57:00Z
 ---
 
 # Logic DSL Roadmap
@@ -16,8 +16,8 @@ chapter starts from what the reader can already explain and do.
 
 | Phase | Development | What the example should establish |
 |---|---|---|
-| S1 · [A language for recording facts](./s1-progress.md) | Represent signatures and ground atoms, then give them a surface grammar. | Declare a relation, check an atom before and after inserting it, and report the relation's tuples with labels in signature order. |
-| S2 · [Conjunctive queries (Q1)](./s2-progress.md) | Extend ground atoms with variables and build formula trees for conjunction and existential binding. Give those trees a surface notation in relation definitions. | Query the same defined relation before and after adding a fact. Explain the projected answer set at each position and check a closed formula against the visible facts. [Relation definitions](./surface-language-specification.md#facts-and-conjunctive-queries) |
+| S1 (complete) · [A language for recording facts](./s1-progress.md) | Represent signatures and ground atoms, then give them a surface grammar. | Declare a relation, check an atom before and after inserting it, and report the relation's tuples with labels in signature order. |
+| S2 (complete) · [Conjunctive queries (Q1)](./s2-progress.md) | Q1 extends ground atoms with variables, conjunction, and existential binding. Relation definitions give these formulas a surface notation. | The staffing query returns Alice before the insertion and Alice and Bob afterward. The closed employment check returns true. [Relation definitions](./surface-language-specification.md#facts-and-conjunctive-queries) |
 | S3 · Many-sorted facts and queries (Q1S) | Extend Q1 relation signatures with argument sorts. A definition keeps its signature and formula body. | Use the signatures to explain why one join is well-sorted and why another would require a variable to have incompatible sorts. [Sorted signatures](./surface-language-specification.md#q1s) |
 | S4 · Datalog (D1, D2) | Add universally quantified rule sentences to the relational vocabulary. Develop positive recursion first, then safe, stratified negation. | Explain a named query result by deriving reachable pairs to a least fixed point, then show how a negated premise tests absence once the relevant lower stratum is complete. [Rules and queries](./surface-language-specification.md#d1-and-d2) |
 | S5 · Horn programming (P1) | Extend clause terms with declared constructors. Use unification and goal search to answer a named query. | Trace a substitution back to the clauses that justify it and explain how search order or a resource limit affects which answers are found. [Horn example](./surface-language-specification.md#p1) |

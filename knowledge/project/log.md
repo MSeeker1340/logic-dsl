@@ -2,6 +2,8 @@
 
 ## 2026-11-28
 
+- Closed the [S2 chapter record](./s2-progress.md) against the six published modules. Rechecked the staffing document and the binder-movement counterexample.
+
 - Replaced the standalone reviewer launcher with a [native read-only reviewer](./orchestration.md#invoking-the-roles) that can follow references from the passage.
 
 - Introduced the [two-pass workflow](./orchestration.md) and moved Lean conventions and book wiring to the [implementer’s guide](./implementation.md). S1 and S2 are complete.
@@ -154,7 +156,7 @@
   on moving an existential binder across a conjunction. The plan includes
   a proof of the scope condition and a counterexample when it fails.
 
-- Expanded the [S2 outline](./s2-progress.md#approved-book-structure) into
+- Expanded the [S2 outline](./s2-progress.md#published-chapter) into
   five book sections with Lean file names, worked checkpoints, and the
   complete program that the reader will build.
 

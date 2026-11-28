@@ -3,7 +3,7 @@ type: Language Design
 title: "Logic DSL Surface Language Specification"
 description: "Specifies conventions shared across the language family and illustrates them with examples from individual fragments."
 tags: ["surface-syntax", "language-lineage", "examples"]
-timestamp: 2026-11-27T13:30:21Z
+timestamp: 2026-11-28T08:57:00Z
 ---
 
 # Surface language specification
@@ -156,6 +156,10 @@ diagnostic about the form or names of the sentence.
 
 ## Open language choices
 
+These choices concern future increments. Q1 requires a fresh name for each
+declaration or definition, writes conjunction explicitly, and queries a
+relation by name within its document. [Completed Q1 contract](./s2-progress.md#query-contract)
+
 - **Definition completion:** decide whether a later item can complete a
   signature-only `def` with a body. If supported, specify signature compatibility
   and the context available before and after completion.
@@ -170,8 +174,8 @@ diagnostic about the form or names of the sentence.
 
 # Surface examples
 
-These are design sketches for the [language lineage](./overview.md#language-lineage).
-The first table shows a complete document. Later tables show selected items and
+The first table shows a complete document in the implemented Q1 language.
+Later tables sketch fragments in the [language lineage](./overview.md#language-lineage) and
 assume supporting vocabulary, data, or prefixes where needed. The DSL column
 follows the [identifier conventions](#identifier-conventions) and uses
 [Unicode logical notation](#logical-notation). The right column gives the
