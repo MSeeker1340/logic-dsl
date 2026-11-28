@@ -4,6 +4,7 @@ import LogicDsl.Utilities.Names
 import LogicDsl.Utilities.Syntax
 import LogicDsl.Logics.Relational.F0
 import LogicDsl.Logics.Relational.Q1
+import LogicDsl.Logics.Relational.Q1S
 
 open Verso.Genre Manual
 
@@ -41,6 +42,18 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 {includeLiterate "." LogicDsl.Logics.Relational.Q1.Document "Defining and querying relations" (level := 2)}
 
 {includeLiterate "." LogicDsl.Logics.Relational.Q1.Laws "When can a binder move?" (level := 2)}
+
+# Many-sorted facts and queries
+
+{includeLiterate "." LogicDsl.Logics.Relational.Q1S.AbstractSyntax "Sorted signatures and formulas" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.Q1S.Grammar "Writing declarations and formulas" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.Q1S.Elaboration "Checking sorts" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.Q1S.Evaluation "Evaluating over sorted domains" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.Q1S.Document "Running a sorted document" (level := 2)}
 
 # Utilities
 %%%
