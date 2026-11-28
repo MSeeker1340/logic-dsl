@@ -8,4 +8,5 @@
 - [Writing a Lean Tutorial That Builds a Language](./writing-lean-tutorials.md) - Guides the writer through planning, introducing concepts, and revising tutorial prose.
 - [A Language for Recording Facts](./s1-progress.md) - Records the first chapter's reading order and verified example.
 - [Conjunctive Queries](./s2-progress.md) - Records the completed S2 chapter, its query contract, executable results, and scope law.
+- [Many-sorted Facts and Queries](./s3-progress.md) - Records the completed S3 Q1S implementation, surface choices, executable examples and verification.
 - [Update log](./log.md) - Newest-first changes in this scope.

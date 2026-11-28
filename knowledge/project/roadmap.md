@@ -18,7 +18,7 @@ chapter starts from what the reader can already explain and do.
 |---|---|---|
 | S1 (complete) · [A language for recording facts](./s1-progress.md) | Represent signatures and ground atoms, then give them a surface grammar. | Declare a relation, check an atom before and after inserting it, and report the relation's tuples with labels in signature order. |
 | S2 (complete) · [Conjunctive queries (Q1)](./s2-progress.md) | Q1 extends ground atoms with variables, conjunction, and existential binding. Relation definitions give these formulas a surface notation. | The staffing query returns Alice before the insertion and Alice and Bob afterward. The closed employment check returns true. [Relation definitions](./surface-language-specification.md#facts-and-conjunctive-queries) |
-| S3 · Many-sorted facts and queries (Q1S) | Extend Q1 relation signatures with argument sorts. A definition keeps its signature and formula body. | Use the signatures to explain why one join is well-sorted and why another would require a variable to have incompatible sorts. [Sorted signatures](./surface-language-specification.md#q1s) |
+| S3 (complete) · [Many-sorted facts and queries (Q1S)](./s3-progress.md) | Extend Q1 relation signatures with argument sorts. A definition keeps its signature and formula body. | Use the signatures to explain why one join is well-sorted and why another would require a variable to have incompatible sorts. [Sorted signatures](./surface-language-specification.md#q1s) |
 | S4 · Datalog (D1, D2) | Add universally quantified rule sentences to the relational vocabulary. Develop positive recursion first, then safe, stratified negation. | Explain a named query result by deriving reachable pairs to a least fixed point, then show how a negated premise tests absence once the relevant lower stratum is complete. [Rules and queries](./surface-language-specification.md#d1-and-d2) |
 | S5 · Horn programming (P1) | Extend clause terms with declared constructors. Use unification and goal search to answer a named query. | Trace a substitution back to the clauses that justify it and explain how search order or a resource limit affects which answers are found. [Horn example](./surface-language-specification.md#p1) |
 | S6 · Relational modeling (R1, M1) | Give `def` a relation-valued body in R1. In M1, add constraint sentences and a bounded model request. | Evaluate a relation expression over supplied relations, then explain which relations a solver may choose for `#query model for 3;` and what the chosen scope bounds. [Expressions and model finding](./surface-language-specification.md#r1-and-m1) |
@@ -27,8 +27,6 @@ chapter starts from what the reader can already explain and do.
 
 ## Open questions for later chapters
 
-- **S3.** How are sorts declared, how do constants acquire sorts, and
-  when do binders need annotations?
 - **S5.** How does P1 distinguish predicate declarations from term
   constructor declarations?
 - **S6.** What does the numeric scope in an M1 model request bound?
