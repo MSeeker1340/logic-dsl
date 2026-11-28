@@ -50,8 +50,22 @@ def elabDeclaration (context : Context) (source : TSyntax `f0Decl) : CoreM Conte
     match context.declare signature with
     | .ok extended => return extended
     -- The duplicate-name error points to the offending identifier.
+    -- temporary: `throwErrorAt` takes the source range from the identifier's
+    -- syntax and the diagnostic text from `message`.
     | .error message => throwErrorAt relation message
   | _ => throwErrorAt source "expected a relation declaration"
+
+-- temporary: The quotation gives the identifier the current source reference,
+-- so Lean locates the duplicate-declaration error at `#eval`.
+/--
+@ +1:0...5
+error: relation 'Works' is already declared
+-/
+#guard_msgs (positions := true) in
+#eval show CoreM Context from do
+  let declaration ← `(f0Decl| def Works(person, org))
+  let context ← elabDeclaration {} declaration
+  elabDeclaration context declaration
 
 /-!
 In the example below the quotation appears to the right of `←`. Used as
@@ -82,8 +96,6 @@ end Examples
 def lookupRelation (context : Context) (relation : Ident) : CoreM Signature := do
   let name := identifierName relation
   -- A missing signature produces a diagnostic at the relation name.
-  -- temporary: `throwErrorAt` records the identifier's syntax as the
-  -- diagnostic reference. Lean uses its source range when reporting the error.
   let some signature := context[name]?
     | throwErrorAt relation "unknown relation '{name}'"
   return signature
@@ -129,17 +141,6 @@ private def tryIncompleteAtom (context : Context) : CoreM String := do
 
 #eval tryIncompleteAtom {}
 -- "unknown relation 'Works'"
-
--- temporary: The quotation uses the current source reference for the syntax
--- it builds, so Lean locates this error at `#eval`.
-/--
-@ +1:0...5
-error: unknown relation 'Works'
--/
-#guard_msgs (positions := true) in
-#eval show CoreM GroundAtom from do
-  let source ← `(f0Atom| Works("alice", "lab"))
-  elabAtom {} source
 
 #eval show CoreM String from do
   let context ← employmentContext
