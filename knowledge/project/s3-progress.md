@@ -8,7 +8,7 @@ timestamp: 2026-11-28T00:00:00Z
 
 # Many-sorted facts and queries
 
-**S3 is complete.** The Q1S implementation extends the Q1 conjunctive-query
+**The S3 implementation pass is complete.** Q1S extends the Q1 conjunctive-query
 language with sorts on relation arguments and variable assignments. The
 [specification](./surface-language-specification.md#q1s) motivates this with
 employment and location relations: a join can share an organization variable,
@@ -42,8 +42,8 @@ shared organization with `x` in `Works(x, o) ∧ Located(o, x)` reports that
 The [Q1S entry point](../../LogicDsl/Logics/Relational/Q1S.lean) imports five
 teaching modules in book order: abstract syntax, grammar, elaboration,
 evaluation and documents. The [document module](../../LogicDsl/Logics/Relational/Q1S/Document.lean)
-contains the full executable program, incompatibility diagnostic, and sorted
-active-domain checks.
+contains the executable program and sorted active-domain checks. It also
+includes the ill-sorted join as a commented example with its diagnostic noted.
 
 - `def Person : Sort;` declares a sort; `def alice : Person;` declares a
   constant. Constants and variables are identifiers in atoms; a name in
@@ -63,6 +63,29 @@ active-domain checks.
   Formula assignments range over names of that sort that occur in visible
   facts. Thus a declared sort with no fact names has an empty active domain.
 
+## Sort constraints during elaboration
+
+Earlier fragments also use syntax-directed elaboration and a context. F0
+looks up relation signatures and checks arity; Q1 additionally tracks variable
+scope. Q1S adds sort constraints to that process.
+
+For each atom, its relation signature supplies the expected sort at every
+argument position. Elaboration passes that known sort down to the term. A
+bound variable's first occurrence records it; later occurrences must agree.
+For `Works(x, o) ∧ Located(o, x)`, the first atom gives `x` sort `Person` and
+`o` sort `Organization`. The second confirms `o` and rejects `x` because the
+position requires `Country`. Conjunction passes updated bindings from left to
+right. An unconstrained binder needs an annotation because no occurrence
+supplies its sort.
+
+This is a small, syntax-directed form of type inference and unification:
+Q1S compares named sorts for equality and fills missing variable sorts. It is
+not a general unification algorithm. The broader design lesson applies to
+typed DSLs: a context records known information, elaboration checks uses and
+can accumulate constraints. Languages with compound or polymorphic types,
+overloading, or order-independent inference may need richer constraints and a
+general solver. The particular inference strategy depends on the language.
+
 ## Verification and limits
 
 The document checks that `WorkLocations` produces the tuple above; the
@@ -70,13 +93,14 @@ Q1-style staffing query returns Alice, then Alice and Bob after Bob's fact is
 inserted; and a closed employment check is true. It also checks that a
 Country-only output has no answers when no Country name occurs in facts, and
 that an annotated Country existential is false over that empty active domain.
-The bad join produces the expected sort diagnostic at the conflicting `x`.
+When enabled during implementation, the bad join produced the expected sort
+diagnostic at the conflicting `x`.
+Q1S assumes well-sorted records from elaboration; no separate soundness theorem
+for the sort checker has been proved. No unresolved implementation choice
+blocks the S3 contract.
 
 `lake --quiet build` and the repository pre-commit hook passed. The hook
 validated OKF, built Lean and regenerated the book. Import checks passed with
 the aggregate `LogicDsl` import and with direct F0/Q1S imports in both orders.
 The only proof obligation specific to this implementation is structural
-recursion termination via the existing syntax-child size lemma. The evaluator
-assumes well-sorted records from elaboration; no separate soundness theorem
-for the sort checker has been proved. No unresolved implementation choice
-blocks the S3 contract.
+recursion termination via the existing syntax-child size lemma.

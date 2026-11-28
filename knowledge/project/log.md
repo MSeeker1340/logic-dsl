@@ -8,6 +8,8 @@
 
 - Completed the [S3 Q1S implementation record](./s3-progress.md). Sorts annotate base relation arguments; definitions and existential binders infer sorts from use or accept annotations, and evaluation uses sort-specific fact active domains.
 
+- Closed the S3 implementation pass with an account of sort constraints during elaboration and how Q1S's simple inference relates to typed DSL design. The [phase record](./s3-progress.md) distinguishes this syntax-directed equality checking from general unification.
+
 - Moved the [writer’s guide](./writing-lean-tutorials.md) into the project scope and made the orchestrator arbitrate [every writing turn](./orchestration.md#writing-pass).
 
 - Closed the [S2 chapter record](./s2-progress.md) against the six published modules. Rechecked the staffing document and the binder-movement counterexample.
