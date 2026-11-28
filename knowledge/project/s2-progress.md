@@ -71,6 +71,9 @@ Elaboration uses F0's relation signatures and a list of names in scope.
 With `person` supplied, the first parse elaborates to the staffing tree.
 The narrower binder leaves `org` unbound in `Located`. A separate example
 reports an arity error for `Works(person)`.
+Q1's shared `elabConjunction` elaborates its binder-free grammar category to
+the same `Formula` tree used by `elabFormula`; downstream rule languages can
+reuse this traversal rather than implement a second conjunction elaborator.
 
 ### 4. Finding witnesses and answers — `Evaluation.lean`
 

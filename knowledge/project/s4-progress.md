@@ -54,11 +54,13 @@ stratified negation. D1 reuses F0 signatures and facts and Q1 atoms, terms,
 assignments, and answer formatting. Q1 owns the public `q1Atom` category and
 the `elabAtom` helper, which checks the declaration signature, arity, and
 variable scope. Its `q1Conjunction` category is the binder-free atom and
-conjunction subset; `elabConjunction` returns those atoms in source order.
-`q1Formula` also uses the shared atom grammar and adds existential binding.
-D1 consumes `q1Atom` for its head and `q1Conjunction` for its positive body.
-D2 consumes `q1Atom` on positive and negative premises while retaining its
-own signed-body grammar.
+conjunction subset. The single `elabConjunction` walk builds the existing Q1
+`Formula` tree and preserves grouping; `q1Formula` reuses it and adds
+existential binding. D1 consumes `q1Atom` for its head and
+`q1Conjunction` for its positive body, then uses `Formula.toConjuncts?` to
+lower that tree to an ordered premise list. The lowering returns `none` for
+existential formulas, which D1 syntax already excludes. D2 consumes `q1Atom`
+on positive and negative premises while retaining its own signed-body grammar.
 
 - Rule variables are introduced by an optional `∀` prefix. Identifiers in
   scope elaborate to variables; other identifiers and quoted strings are
@@ -110,13 +112,15 @@ pre-commit hook passed OKF validation and the full Lean build, then regenerated
 the Verso book. The revised example returns five and then two `Allowed` rows,
 as recorded above.
 
-Revision `23d99bb` extracted the Q1 atom and binder-free conjunction syntax and
-their elaborators for reuse in D1 and D2. Focused checks passed for Q1, D1, D2,
-and Book, followed by the default `lake --quiet build`. Guarded documents
-checked Q1 grouping, existential scope, shadowing, staffing answers and
-diagnostics; D1/D2 outputs and parse rejection of existential D1 bodies; and
-direct, aggregate, reverse-order and earlier-language imports. The source
-commit hook also passed OKF validation, rebuilt Lean, and generated the book.
+Revision `23d99bb` extracted the Q1 atom and binder-free conjunction syntax for
+reuse in D1 and D2. Revision `9f94ee1` made Q1's conjunction elaborator the
+single typed syntax walk and added the explicit Formula-to-premises lowering
+for D1. Focused Q1/D1/D2/Book builds and the default `lake --quiet build`
+passed. Guarded documents checked Q1 grouping, existential scope, shadowing,
+staffing answers and diagnostics; D1 atom order, D1/D2 outputs and parse
+rejection of existential D1 bodies; and direct, aggregate, reverse-order and
+earlier-language imports. The source commit hook also passed OKF validation,
+rebuilt Lean, and generated the book.
 
 Lean verifies termination of recursive syntax traversal using the existing
 syntax-child size lemma. The finite closure bound and stratification test have
