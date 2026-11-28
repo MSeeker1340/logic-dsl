@@ -79,15 +79,16 @@ When a `q1Conjunction` occurs inside a formula, elaboration keeps its
 grouping in the `Formula` tree.
 -/
 
-private def elabConjunctionFormula (context : FormulaContext)
+/-- Elaborate a conjunction of atoms and preserve its grouping. -/
+def elabConjunction (context : FormulaContext)
     (source : TSyntax `q1Conjunction) : CoreM Formula := do
   match source with
   | `(q1Conjunction| $node:q1Atom) =>
     return .atom (← elabAtom context node)
   | `(q1Conjunction| ($body:q1Conjunction)) =>
-    elabConjunctionFormula context body
+    elabConjunction context body
   | `(q1Conjunction| $left:q1Conjunction ∧ $right:q1Conjunction) =>
-    return .conj (← elabConjunctionFormula context left) (← elabConjunctionFormula context right)
+    return .conj (← elabConjunction context left) (← elabConjunction context right)
   | _ => throwErrorAt source "expected a conjunction of atoms"
 termination_by sizeOf source.raw
 decreasing_by
@@ -100,7 +101,7 @@ decreasing_by
 def elabFormula (context : FormulaContext) (source : TSyntax `q1Formula) : CoreM Formula := do
   match source with
   | `(q1Formula| $body:q1Conjunction) =>
-    elabConjunctionFormula context body
+    elabConjunction context body
   | `(q1Formula| ($body:q1Formula)) =>
     elabFormula context body
   | `(q1Formula| $left:q1Formula ∧ $right:q1Formula) =>
@@ -116,27 +117,6 @@ def elabFormula (context : FormulaContext) (source : TSyntax `q1Formula) : CoreM
     -- The last name wraps the body first, leaving the first name outermost.
     return names.foldr Formula.exists formula
   | _ => throwErrorAt source "expected a conjunctive formula"
-termination_by sizeOf source.raw
-decreasing_by
-  all_goals
-    apply Utilities.sizeOf_getArg_lt_of_kind
-    · assumption
-    · decide
-
-/-!
-A D1 rule body uses the same atom checks. An atom supplies a singleton
-list, and conjunction appends its operands' lists in source order.
--/
-
-/-- Elaborate the atoms of a binder free conjunction in source order. -/
-def elabConjunction (context : FormulaContext) (source : TSyntax `q1Conjunction) :
-    CoreM (List Atom) := do
-  match source with
-  | `(q1Conjunction| $atom:q1Atom) => return [← elabAtom context atom]
-  | `(q1Conjunction| ($body:q1Conjunction)) => elabConjunction context body
-  | `(q1Conjunction| $left:q1Conjunction ∧ $right:q1Conjunction) =>
-    return (← elabConjunction context left) ++ (← elabConjunction context right)
-  | _ => throwErrorAt source "expected a conjunction of atoms"
 termination_by sizeOf source.raw
 decreasing_by
   all_goals

@@ -7,7 +7,8 @@ set_option doc.verso.suggestions false
 
 /-!
 Elaboration looks up relation signatures and checks the scope of the
-variables. A head variable needs a positive premise to give it a value.
+variables. The checked body becomes a list of premises in source order.
+A head variable needs a positive premise to give it a value.
 -/
 
 namespace LogicDsl.D1
@@ -39,7 +40,9 @@ def elabRule (signatures : F0.Context) (source : TSyntax `d1Rule) : CoreM Rule :
   let binders := binders.getD #[]
   let scope ← elabBinders binders
   let context : Q1.FormulaContext := { signatures, scope }
-  let premises ← Q1.elabConjunction context body
+  let formula ← Q1.elabConjunction context body
+  let some premises := formula.toConjuncts?
+    | throwErrorAt body "a positive rule body cannot contain existential quantifiers"
   let head ← Q1.elabAtom context head
   checkSafety binders premises [head]
   return ⟨premises, head⟩

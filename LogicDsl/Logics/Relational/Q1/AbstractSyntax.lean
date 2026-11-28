@@ -146,6 +146,15 @@ def staffBody : Formula := .exists "org" staffConditions
 
 end Examples
 
+/-- Collect the atoms from left to right, failing if the formula contains a quantifier. -/
+def Formula.toConjuncts? : Formula → Option (List Atom)
+  | .atom premise => some [premise]
+  | .conj left right => do
+    let leftAtoms ← left.toConjuncts?
+    let rightAtoms ← right.toConjuncts?
+    return leftAtoms ++ rightAtoms
+  | .exists _ _ => none
+
 /-!
 We have been writing formulas on paper and building them by hand in
 Lean. Next we give the written notation a grammar so Lean can recover
