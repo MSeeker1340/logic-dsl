@@ -51,8 +51,14 @@ The [D1 entry point](../../LogicDsl/Logics/Relational/D1.lean) and
 abstract syntax, grammar, elaboration, evaluation and document modules. The
 Verso book includes the modules in that order under positive rules and
 stratified negation. D1 reuses F0 signatures and facts and Q1 atoms, terms,
-assignments, and answer formatting. A small shared Q1 elaborator, `elabTerm`,
-is now public so D1 can resolve rule terms against its explicit binder scope.
+assignments, and answer formatting. Q1 owns the public `q1Atom` category and
+the `elabAtom` helper, which checks the declaration signature, arity, and
+variable scope. Its `q1Conjunction` category is the binder-free atom and
+conjunction subset; `elabConjunction` returns those atoms in source order.
+`q1Formula` also uses the shared atom grammar and adds existential binding.
+D1 consumes `q1Atom` for its head and `q1Conjunction` for its positive body.
+D2 consumes `q1Atom` on positive and negative premises while retaining its
+own signed-body grammar.
 
 - Rule variables are introduced by an optional `∀` prefix. Identifiers in
   scope elaborate to variables; other identifiers and quoted strings are
@@ -103,6 +109,14 @@ Revision `93e39fe` removes the derived blockage from the D2 example; its
 pre-commit hook passed OKF validation and the full Lean build, then regenerated
 the Verso book. The revised example returns five and then two `Allowed` rows,
 as recorded above.
+
+Revision `23d99bb` extracted the Q1 atom and binder-free conjunction syntax and
+their elaborators for reuse in D1 and D2. Focused checks passed for Q1, D1, D2,
+and Book, followed by the default `lake --quiet build`. Guarded documents
+checked Q1 grouping, existential scope, shadowing, staffing answers and
+diagnostics; D1/D2 outputs and parse rejection of existential D1 bodies; and
+direct, aggregate, reverse-order and earlier-language imports. The source
+commit hook also passed OKF validation, rebuilt Lean, and generated the book.
 
 Lean verifies termination of recursive syntax traversal using the existing
 syntax-child size lemma. The finite closure bound and stratification test have

@@ -60,7 +60,10 @@ quantifier illustrates how an inner binding can shadow an outer one.
 The grammar accepts both `∃ org, Works(person, org) ∧ Located(org, "nz")`
 and the variant with parentheses around the existential and its first atom.
 The two parses give the binder different scopes. A missing comma after the
-bound name or a missing operand after `∧` prevents parsing.
+bound name or a missing operand after `∧` prevents parsing. Q1 now gives atom
+syntax its own `q1Atom` category and exposes the binder-free atom/conjunction
+fragment as `q1Conjunction`; `q1Formula` adds existential binding. D1 and D2
+reuse these shared categories and the Q1 atom elaborator.
 
 ### 3. Elaborating terms and formulas — `Elaboration.lean`
 

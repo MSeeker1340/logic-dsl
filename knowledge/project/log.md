@@ -10,6 +10,9 @@
   to use only the asserted blockage. The phase record and
   [Datalog theory](../theory/datalog.md) now give its five-answer and
   two-answer results at revision `93e39fe`.
+- Extracted Q1's shared `q1Atom` and binder-free `q1Conjunction` syntax and
+  elaborators for use in D1/D2. The [S2 record](./s2-progress.md) and
+  [S4 record](./s4-progress.md) describe the reuse at revision `23d99bb`.
 
 ## 2026-11-28
 
