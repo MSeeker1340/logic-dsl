@@ -130,19 +130,6 @@ private def tryIncompleteAtom (context : Context) : CoreM String := do
 #eval tryIncompleteAtom {}
 -- "unknown relation 'Works'"
 
--- temporary: The reported byte offsets are relative to the parsed string.
-#eval show CoreM (String × Option (Nat × Nat)) from do
-  let text := r#"Works("alice", "lab")"#
-  let source ← ofExcept (Parser.runParserCategory (← getEnv) `f0Atom text)
-  try
-    let _ ← elabAtom {} ⟨source⟩
-    return ("accepted", none)
-  catch error =>
-    let range := error.getRef.getRange?.map fun range =>
-      (range.start.byteIdx, range.stop.byteIdx)
-    return (← error.toMessageData.toString, range)
--- ("unknown relation 'Works'", some (0, 5))
-
 #eval show CoreM String from do
   let context ← employmentContext
   tryIncompleteAtom context
