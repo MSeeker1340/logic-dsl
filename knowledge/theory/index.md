@@ -6,6 +6,7 @@ the active phase.
 
 - [Finite Relational Instances](./finite-relational-instances.md) - Explains truth in a finite instance as tuple membership and characterizes ground checks after a sequence of assertions and requests.
 - [Conjunctive Queries](./conjunctive-queries.md) - Develops satisfaction, projection, and existential scope for conjunctive formulas over finite facts.
+- [Positive and stratified Datalog](./datalog.md) - Explains recursive rule closure over finite relations and absence tests evaluated by dependency strata.
 - [Designing Embedded Languages](./embedded-language-design.md) - Develops the distinction between concrete syntax, abstract syntax, elaboration, and meaning in an embedded language.
 - [Scope, Sequential Contexts, and Continuations](./scope-and-continuations.md) - Develops declaration visibility, context threading, continuation-based elaboration, and object-language binding as distinct design questions.
 - [Static Semantics and Diagnostic Boundaries](./static-semantics.md) - Explains when grammatical structure suffices and when a DSL needs a declaration context and static checks.

@@ -2,6 +2,13 @@
 
 ## 2026-11-28
 
+- Completed the S4 implementation handoff for positive and stratified
+  Datalog. The [phase record](./s4-progress.md) documents closure, safety and
+  stratification at revision `47cecbb`; the [surface contract](./surface-language-specification.md#closed-sentence-checks)
+  now limits D1/D2 `#check` to ground atoms.
+
+## 2026-11-28
+
 - Standardized elaborator naming: declaration state is `Context`, and parsed constructs are translated through `elabX` functions, following F0's `elabDeclaration` and `elabAtom`. Applied the convention to Q1S and recorded it in the [implementer guide](./implementation.md).
 
 - Renamed Q1S's `elabBindings` to `resolveBindings`: it operates on extracted values rather than consuming a syntax node. Clarified the distinction in the [implementer guide](./implementation.md).

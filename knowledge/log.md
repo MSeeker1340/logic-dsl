@@ -2,6 +2,12 @@
 
 ## 2026-11-28
 
+- Added the S4 Datalog implementation record and its theory account, linked
+  from the [roadmap](./project/roadmap.md) and
+  [semantic contract](./project/overview.md#semantic-contracts).
+
+## 2026-11-28
+
 - Moved the [writer’s guide](./project/writing-lean-tutorials.md) from references to project guidance and linked it to the [adversarial review loop](./project/orchestration.md#writing-pass).
 
 - The [writer](./project/writing-lean-tutorials.md#writing-for-the-html-tutorial) now identifies the passage by location. The [reviewer](./project/orchestration.md#writing-pass) can follow its references in the same checkout.

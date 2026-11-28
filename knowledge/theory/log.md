@@ -1,5 +1,11 @@
 # Update Log
 
+## 2026-11-28
+
+- Added an account of positive Datalog closure, finite fixed-point iteration,
+  range restriction, and stratified negation alongside the [S4 implementation
+  record](../project/s4-progress.md).
+
 ## 2026-11-27
 
 - Made the quantification over facts, domains, and assignments explicit in

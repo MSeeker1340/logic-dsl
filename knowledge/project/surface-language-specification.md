@@ -142,8 +142,8 @@ model and has its own result contract.
 `#check sentence;` asks whether a closed sentence holds under the
 reasoning contract of the current context. A ground atom holds when its
 tuple has been asserted for its relation. A closed conjunctive formula is
-evaluated over the visible facts. D1/D2
-can check admitted sentences against their selected rule interpretation. A P1
+evaluated over the visible facts. D1/D2 support `#check` for ground atoms
+against their computed rule closure. A P1
 check would search for a proof of a closed goal and report a resource limit
 as an inconclusive result. R1's relation-valued expressions serve as inputs
 to the constraints introduced by M1.
