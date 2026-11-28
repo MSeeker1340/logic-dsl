@@ -19,44 +19,44 @@ namespace LogicDsl.Q1S
 open Lean
 open LogicDsl.Utilities (distinctNames identifierName)
 
-/-- Add a sort to the document vocabulary. -/
-def declareSort (vocabulary : Vocabulary) (source : Ident) : CoreM Vocabulary := do
+/-- Add a sort to the document context. -/
+def declareSort (context : Context) (source : Ident) : CoreM Context := do
   let sort := identifierName source
-  if vocabulary.sorts.contains sort then
+  if context.sorts.contains sort then
     throwErrorAt source "sort '{sort}' is already declared"
-  return { vocabulary with sorts := vocabulary.sorts.insert sort }
+  return { context with sorts := context.sorts.insert sort }
 
-private def lookupSort (vocabulary : Vocabulary) (source : Ident) : CoreM SortName := do
+private def lookupSort (context : Context) (source : Ident) : CoreM SortName := do
   let sort := identifierName source
-  unless vocabulary.sorts.contains sort do
+  unless context.sorts.contains sort do
     throwErrorAt source "unknown sort '{sort}'"
   return sort
 
 /-- Give a named constant its sort for the rest of the document. -/
-def declareConstant (vocabulary : Vocabulary) (source : Ident)
-    (annotation : Ident) : CoreM Vocabulary := do
+def declareConstant (context : Context) (source : Ident)
+    (annotation : Ident) : CoreM Context := do
   let name := identifierName source
-  if vocabulary.constants.contains name then
+  if context.constants.contains name then
     throwErrorAt source "constant '{name}' is already declared"
-  let sort ← lookupSort vocabulary annotation
-  return { vocabulary with constants := vocabulary.constants.insert name sort }
+  let sort ← lookupSort context annotation
+  return { context with constants := context.constants.insert name sort }
 
-def lookupRelation (vocabulary : Vocabulary) (source : Ident) : CoreM Relation := do
+def lookupRelation (context : Context) (source : Ident) : CoreM Relation := do
   let name := identifierName source
-  let some relation := vocabulary.relations[name]?
+  let some relation := context.relations[name]?
     | throwErrorAt source "unknown relation '{name}'"
   return relation
 
-private def lookupFactSignature (vocabulary : Vocabulary) (source : Ident) : CoreM Signature := do
-  let relation ← lookupRelation vocabulary source
+private def lookupFactSignature (context : Context) (source : Ident) : CoreM Signature := do
+  let relation ← lookupRelation context source
   if relation.body.isSome then
     throwErrorAt source "relation '{relation.signature.name}' has a formula body; atoms require a fact relation"
   return relation.signature
 
-private def elabConstant (vocabulary : Vocabulary) (expected : SortName)
+private def elabConstant (context : Context) (expected : SortName)
     (source : Ident) : CoreM String := do
   let name := identifierName source
-  let some actual := vocabulary.constants[name]?
+  let some actual := context.constants[name]?
     | throwErrorAt source "undeclared constant '{name}'"
   unless actual == expected do
     throwErrorAt source "constant '{name}' has sort '{actual}', but this position requires '{expected}'"
@@ -86,11 +86,11 @@ private def readBinder (source : TSyntax `q1sBinder) : CoreM (Ident × Option Id
   | `(q1sBinder| ($name:ident : $sort:ident)) => return (name, some sort)
   | _ => throwErrorAt source "expected an existential binder"
 
-private def elabBindings (vocabulary : Vocabulary) (binders : Array (Ident × Option Ident)) :
+private def elabBindings (context : Context) (binders : Array (Ident × Option Ident)) :
     CoreM (List Binding) := do
   let _ ← distinctNames (binders.map Prod.fst) fun name => m!"duplicate binder '{name}'"
   binders.toList.mapM fun (source, annotation) => do
-    let sort ← annotation.mapM (lookupSort vocabulary)
+    let sort ← annotation.mapM (lookupSort context)
     return { source, sort }
 
 /-- Constrain the first visible binding for this name. -/
@@ -105,7 +105,7 @@ private def constrain (name : String) (expected : SortName) :
         throw s!"variable '{name}' has sort '{actual}', but this position requires '{expected}'"
     return { binding with sort := some expected } :: outer
 
-private def elabTerm (vocabulary : Vocabulary) (scope : List Binding) (expected : SortName)
+private def elabTerm (context : Context) (scope : List Binding) (expected : SortName)
     (source : TSyntax `q1Term) : CoreM (Q1.Term × List Binding) := do
   match source with
   | `(q1Term| $identifier:ident) =>
@@ -114,8 +114,8 @@ private def elabTerm (vocabulary : Vocabulary) (scope : List Binding) (expected 
       match constrain name expected scope with
       | .ok scope => return (.variable name, scope)
       | .error message => throwErrorAt identifier message
-    else if vocabulary.constants.contains name then
-      return (.constant (← elabConstant vocabulary expected identifier), scope)
+    else if context.constants.contains name then
+      return (.constant (← elabConstant context expected identifier), scope)
     else
       throwErrorAt identifier "unbound variable or undeclared constant '{name}'"
   | `(q1Term| $literal:str) => throwErrorAt literal "use a declared constant name instead of a quoted string"
@@ -124,29 +124,29 @@ private def elabTerm (vocabulary : Vocabulary) (scope : List Binding) (expected 
 private def checkArity (signature : Signature) (source : Syntax) (count : Nat) : CoreM Unit :=
   F0.checkArity ⟨signature.name, signature.labels⟩ source count
 
-private def elabFormula (vocabulary : Vocabulary) (scope : List Binding)
+private def elabFormula (context : Context) (scope : List Binding)
     (source : TSyntax `q1sFormula) : CoreM (Formula × List Binding) := do
   match source with
   | `(q1sFormula| $relation:ident ($arguments:q1Term,*)) =>
-    let signature ← lookupFactSignature vocabulary relation
+    let signature ← lookupFactSignature context relation
     let arguments := arguments.getElems
     checkArity signature source arguments.size
     let mut terms := #[]
     let mut scope := scope
     for (argument, parameter) in arguments.toList.zip signature.parameters do
-      let (term, updatedScope) ← elabTerm vocabulary scope parameter.sort argument
+      let (term, updatedScope) ← elabTerm context scope parameter.sort argument
       terms := terms.push term
       scope := updatedScope
     return (.atom ⟨signature.name, terms.toList⟩, scope)
   | `(q1sFormula| ($body:q1sFormula)) =>
-    elabFormula vocabulary scope body
+    elabFormula context scope body
   | `(q1sFormula| $left:q1sFormula ∧ $right:q1sFormula) =>
-    let (left, scope) ← elabFormula vocabulary scope left
-    let (right, scope) ← elabFormula vocabulary scope right
+    let (left, scope) ← elabFormula context scope left
+    let (right, scope) ← elabFormula context scope right
     return (.conj left right, scope)
   | `(q1sFormula| ∃ $binders:q1sBinder*, $body:q1sFormula) =>
-    let bindings ← elabBindings vocabulary (← binders.mapM readBinder)
-    let (body, scope) ← elabFormula vocabulary (bindings ++ scope) body
+    let bindings ← elabBindings context (← binders.mapM readBinder)
+    let (body, scope) ← elabFormula context (bindings ++ scope) body
     let parameters ← (scope.take bindings.length).mapM Binding.toParameter
     return (parameters.foldr Formula.exists body, scope.drop bindings.length)
   | _ => throwErrorAt source "expected a conjunctive formula"
@@ -158,36 +158,36 @@ decreasing_by
     · decide
 
 /-- Elaborate a formula with no free variables. -/
-def elabClosedFormula (vocabulary : Vocabulary) (source : TSyntax `q1sFormula) : CoreM Formula := do
-  let (formula, _) ← elabFormula vocabulary [] source
+def elabClosedFormula (context : Context) (source : TSyntax `q1sFormula) : CoreM Formula := do
+  let (formula, _) ← elabFormula context [] source
   return formula
 
 /-- Check a header and its optional body before making the relation visible. -/
-def elabRelation (vocabulary : Vocabulary) (source : TSyntax `q1sRelationDecl) : CoreM Vocabulary := do
+def elabRelation (context : Context) (source : TSyntax `q1sRelationDecl) : CoreM Context := do
   let `(q1sRelationDecl| def $relation:ident ($parameters:q1sParameter,*) $[:= $body:q1sFormula]?) := source
     | throwErrorAt source "expected a relation declaration"
   let name := identifierName relation
-  if vocabulary.relations.contains name then
+  if context.relations.contains name then
     throwErrorAt relation "relation '{name}' is already declared"
-  let scope ← elabBindings vocabulary (← parameters.getElems.mapM readParameter)
+  let scope ← elabBindings context (← parameters.getElems.mapM readParameter)
   let (body, scope) ← match body with
     | none => pure (none, scope)
     | some source => do
-      let (body, scope) ← elabFormula vocabulary scope source
+      let (body, scope) ← elabFormula context scope source
       pure (some body, scope)
   let parameters ← scope.mapM Binding.toParameter
   let declaration : Relation := { signature := ⟨name, parameters⟩, body }
-  return { vocabulary with relations := vocabulary.relations.insert name declaration }
+  return { context with relations := context.relations.insert name declaration }
 
 /-- Check a ground fact before handing it to the shared fact store. -/
-def elabFact (vocabulary : Vocabulary) (source : TSyntax `q1sFact) : CoreM F0.GroundAtom := do
+def elabFact (context : Context) (source : TSyntax `q1sFact) : CoreM F0.GroundAtom := do
   let `(q1sFact| $relation:ident ($arguments:ident,*)) := source
     | throwErrorAt source "expected a ground atom"
-  let signature ← lookupFactSignature vocabulary relation
+  let signature ← lookupFactSignature context relation
   let arguments := arguments.getElems
   checkArity signature source arguments.size
   let values ← (arguments.toList.zip signature.parameters).mapM fun (argument, parameter) =>
-    elabConstant vocabulary parameter.sort argument
+    elabConstant context parameter.sort argument
   return ⟨signature.name, values⟩
 
 end LogicDsl.Q1S

@@ -18,10 +18,10 @@ open LogicDsl.Q1 (Assignment)
 abbrev ActiveDomains := Std.HashMap SortName (List String)
 
 /-- Collect the names appearing in facts, grouped by their declared sorts. -/
-def activeDomains (vocabulary : Vocabulary) (facts : FactSet) : ActiveDomains := Id.run do
+def activeDomains (context : Context) (facts : FactSet) : ActiveDomains := Id.run do
   let mut domains : ActiveDomains := {}
   for name in Q1.activeDomain facts do
-    if let some sort := vocabulary.constants[name]? then
+    if let some sort := context.constants[name]? then
       let values := domains[sort]?.getD []
       domains := domains.insert sort (name :: values)
   return domains
@@ -37,8 +37,8 @@ def Formula.eval (facts : FactSet) (domains : ActiveDomains) : Formula → Assig
     values.any fun value => body.eval facts domains (assignment.insert parameter.label value)
 
 /-- Test a closed formula against the current facts. -/
-def Formula.holds (formula : Formula) (vocabulary : Vocabulary) (facts : FactSet) : Bool :=
-  formula.eval facts (activeDomains vocabulary facts) Assignment.empty
+def Formula.holds (formula : Formula) (context : Context) (facts : FactSet) : Bool :=
+  formula.eval facts (activeDomains context facts) Assignment.empty
 
 /-- Enumerate tuples satisfying the formula in output parameter order. -/
 def Formula.answers (body : Formula) (outputs : List Parameter) (facts : FactSet)
@@ -53,10 +53,10 @@ def Formula.answers (body : Formula) (outputs : List Parameter) (facts : FactSet
   collect outputs Assignment.empty
 
 /-- Retrieve recorded or derived tuples for a named relation. -/
-def Relation.answers (relation : Relation) (vocabulary : Vocabulary) (facts : FactSet) :
+def Relation.answers (relation : Relation) (context : Context) (facts : FactSet) :
     List (List String) :=
   match relation.body with
   | none => facts.tuples relation.signature.name
-  | some body => body.answers relation.signature.parameters facts (activeDomains vocabulary facts)
+  | some body => body.answers relation.signature.parameters facts (activeDomains context facts)
 
 end LogicDsl.Q1S

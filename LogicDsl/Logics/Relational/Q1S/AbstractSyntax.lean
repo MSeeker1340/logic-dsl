@@ -41,7 +41,7 @@ structure Relation where
   deriving Repr
 
 /-- The sorts, constant sorts, and relations available at a document item. -/
-structure Vocabulary where
+structure Context where
   sorts : Std.HashSet SortName := {}
   constants : Std.HashMap String SortName := {}
   relations : Std.HashMap String Relation := {}

@@ -5,7 +5,7 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-The document vocabulary includes declarations such as `def Person : Sort;`
+The document context includes declarations such as `def Person : Sort;`
 and `def alice : Person;`. A relation header or existential may supply
 a variable's sort. The grammar also admits unannotated binders whose sorts
 can be inferred from the formula.

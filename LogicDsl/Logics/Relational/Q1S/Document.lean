@@ -6,7 +6,7 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-A `dsl` block starts with an empty vocabulary and fact set. Declarations
+A `dsl` block starts with an empty context and fact set. Declarations
 and facts enter the context in document order. Each request sees the facts
 recorded at its position.
 -/
@@ -17,24 +17,24 @@ open Lean Elab Command
 open LogicDsl.Utilities (formatAssignments)
 
 private def elabDocument (items : Array (TSyntax `q1sItem)) : CoreM Unit := do
-  let mut vocabulary : Vocabulary := {}
+  let mut context : Context := {}
   let mut facts : F0.FactSet := {}
   for item in items do
     match item with
     | `(q1sItem| def $sort:ident : Sort) =>
-      vocabulary ← declareSort vocabulary sort
+      context ← declareSort context sort
     | `(q1sItem| def $name:ident : $sort:ident) =>
-      vocabulary ← declareConstant vocabulary name sort
+      context ← declareConstant context name sort
     | `(q1sItem| $declaration:q1sRelationDecl) =>
-      vocabulary ← elabRelation vocabulary declaration
+      context ← elabRelation context declaration
     | `(q1sItem| $source:q1sFact) =>
-      facts := facts.insert (← elabFact vocabulary source)
+      facts := facts.insert (← elabFact context source)
     | `(q1sItem| #check $source:q1sFormula) =>
-      let formula ← elabClosedFormula vocabulary source
-      logInfoAt item (toString (formula.holds vocabulary facts))
+      let formula ← elabClosedFormula context source
+      logInfoAt item (toString (formula.holds context facts))
     | `(q1sItem| #query $name:ident) =>
-      let relation ← lookupRelation vocabulary name
-      let answers := relation.answers vocabulary facts
+      let relation ← lookupRelation context name
+      let answers := relation.answers context facts
       logInfoAt item (formatAssignments relation.signature.labels answers)
     | _ => throwErrorAt item "unrecognized Q1S item"
 
