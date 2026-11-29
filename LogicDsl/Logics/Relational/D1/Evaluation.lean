@@ -61,7 +61,7 @@ def groundAtom (assignment : Assignment) (atom : Q1.Atom) : Option GroundAtom :=
   return ⟨atom.relation, arguments⟩
 
 /-- Heads derived in one round from the given fact set over the fixed domain. -/
-def Rule.consequences (rule : Rule) (facts : FactSet) (domain : List String) : List GroundAtom :=
+def Rule.oneStepConsequences (rule : Rule) (facts : FactSet) (domain : List String) : List GroundAtom :=
   let partialAssignments := joinAtoms facts rule.premises
   let assignments := partialAssignments.flatMap (completeAssignment rule.binders domain)
   assignments.filterMap fun assignment => groundAtom assignment rule.head
@@ -93,6 +93,6 @@ def materialize (facts : FactSet) (rules : List Rule) : FactSet :=
   let domain := programDomain facts (rules.flatMap Rule.atoms)
   let bound := headTupleBound domain (rules.map Rule.head)
   saturate facts bound fun current =>
-    rules.flatMap (·.consequences current domain)
+    rules.flatMap (·.oneStepConsequences current domain)
 
 end LogicDsl.D1

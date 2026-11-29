@@ -23,7 +23,7 @@ private def Rule.negativesHold (rule : Rule) (complete : FactSet)
     | some ground => !complete.contains ground
     | none => false
 
-private def Rule.consequences (rule : Rule) (current complete : FactSet)
+private def Rule.oneStepConsequences (rule : Rule) (current complete : FactSet)
     (domain : List String) : List GroundAtom :=
   let partialAssignments := D1.joinAtoms current rule.premises
   let assignments := partialAssignments.flatMap (D1.completeAssignment rule.binders domain)
@@ -34,7 +34,7 @@ private def closeStratum (complete : FactSet) (domain : List String)
     (rules : List Rule) : FactSet :=
   let bound := D1.headTupleBound domain (rules.map (·.head))
   D1.saturate complete bound fun current =>
-    rules.flatMap (·.consequences current complete domain)
+    rules.flatMap (·.oneStepConsequences current complete domain)
 
 /-- Close each stratum with the negated relations fixed at earlier levels. -/
 def materialize (facts : FactSet) (program : StratifiedProgram) : FactSet :=
