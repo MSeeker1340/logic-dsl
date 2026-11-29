@@ -300,7 +300,8 @@ private theorem facts_inProgramDomain (facts : FactSet) (atoms : List Q1.Atom) :
 private theorem deriveHeads_supported (rules : List Rule) (initial facts : FactSet)
     (valid : FactsInDomain (programDomain initial (rules.flatMap Rule.atoms)) facts) :
     let domain := programDomain initial (rules.flatMap Rule.atoms)
-    deriveHeads rules domain facts ⊆ candidateHeads domain (rules.map Rule.head) := by
+    ∀ head ∈ deriveHeads rules domain facts,
+      head ∈ candidateHeads domain (rules.map Rule.head) ∧ head.arguments ⊆ domain := by
   intro domain head derived
   simp only [deriveHeads, Rule.oneStepConsequences, List.mem_flatMap, List.mem_filterMap] at derived
   obtain ⟨rule, present, assignment, ⟨before, joined, extended⟩, grounded⟩ := derived
@@ -310,9 +311,9 @@ private theorem deriveHeads_supported (rules : List Rule) (initial facts : FactS
     List.mem_flatMap.mpr ⟨rule, present, by simp [Rule.atoms]⟩
   obtain ⟨relation, arity, names⟩ := groundAtom_shape assigned
     (fun _ constant => constants_inProgramDomain headInProgram constant) grounded
-  exact List.mem_flatMap.mpr ⟨rule.head, List.mem_map_of_mem present,
+  exact ⟨List.mem_flatMap.mpr ⟨rule.head, List.mem_map_of_mem present,
     List.mem_map.mpr ⟨head.arguments, mem_domainTuples.mpr ⟨arity, names⟩,
-      by cases head; simp_all⟩⟩
+      by cases head; simp_all⟩⟩, names⟩
 
 private theorem mem_insertMany_iff {facts : FactSet} {heads : List GroundAtom} {head : GroundAtom} :
     head ∈ facts.insertMany heads ↔ head ∈ facts ∨ head ∈ heads := by
@@ -335,17 +336,13 @@ private theorem close_closed (rules : List Rule) (initial : FactSet) :
   intro domain candidates facts bound valid enough
   have supported (current : FactSet) (inDomain : FactsInDomain domain current) :
       deriveHeads rules domain current ⊆ candidates :=
-    deriveHeads_supported rules initial current inDomain
+    fun head derived => (deriveHeads_supported rules initial current inDomain head derived).1
   induction bound generalizing facts with
   | zero =>
     intro head derived
     have empty : missingHeads candidates facts = [] :=
       List.eq_nil_of_length_eq_zero (Nat.eq_zero_of_le_zero enough)
-    by_cases member : head ∈ facts
-    · exact member
-    · have pending : head ∈ missingHeads candidates facts := by
-        simp [missingHeads, member, supported facts valid derived]
-      simp [empty] at pending
+    simpa [materialize.close] using List.filter_eq_nil_iff.mp empty head (supported facts valid derived)
   | succ bound ih =>
     by_cases stable : (deriveHeads rules domain facts).all facts.contains = true
     · simpa [materialize.close, stable, ClosedUnder, Std.HashSet.contains_iff_mem] using
@@ -355,10 +352,7 @@ private theorem close_closed (rules : List Rule) (initial : FactSet) :
         intro head present
         rcases mem_insertMany_iff.mp present with known | derived
         · exact valid head known
-        · have candidate := supported facts valid derived
-          simp only [candidates, candidateHeads, List.mem_flatMap, List.mem_map] at candidate
-          obtain ⟨_, _, _, tuple, rfl⟩ := candidate
-          exact (mem_domainTuples.mp tuple).2
+        · exact (deriveHeads_supported rules initial facts valid head derived).2
       have decrease := missingHeads_decrease (supported facts valid) (Bool.eq_false_of_ne_true stable)
       -- Inserting a head spends one round and removes at least one missing candidate.
       have nextEnough : (missingHeads candidates next).length ≤ bound := by
