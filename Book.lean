@@ -7,6 +7,7 @@ import LogicDsl.Logics.Relational.Q1
 import LogicDsl.Logics.Relational.Q1S
 import LogicDsl.Logics.Relational.D1
 import LogicDsl.Logics.Relational.D2
+import LogicDsl.Logics.Relational.P1
 
 open Verso.Genre Manual
 
@@ -84,6 +85,20 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 {includeLiterate "." LogicDsl.Logics.Relational.D2.Evaluation "Evaluating by stratum" (level := 3)}
 
 {includeLiterate "." LogicDsl.Logics.Relational.D2.Document "Running a program with negation" (level := 3)}
+
+# Horn programming
+
+{includeLiterate "." LogicDsl.Logics.Relational.P1.AbstractSyntax "Finite terms and definite clauses" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.P1.Grammar "Writing terms and clauses" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.P1.Elaboration "Checking vocabulary and scope" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.P1.Unification "Unifying finite terms" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.P1.Search "Searching for proofs" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.P1.Document "Querying list membership" (level := 2)}
 
 # Utilities
 %%%
