@@ -26,8 +26,14 @@ logic’s definitions without importing syntax extensions.
 |---|---|
 | `LogicDsl/Logics/<Family>/<Language>/` | The fragment's AST, semantics, parser, elaborator, and any execution or example modules |
 | Sibling `<Language>.lean` | Public entry point for the fragment |
-| `LogicDsl/Core/` | Place for semantic interfaces once multiple implementations need them |
 | `LogicDsl/Utilities/` | Logic-independent frontend helpers for reading names, formatting answers, and proving syntax-size decreases |
+
+This is a global source-layout rule: keep each language's definitions in its
+own source directory. Do not create common semantic modules elsewhere in the
+logic tree. `LogicDsl/Utilities/` is for genuinely language-independent
+utilities, not for moving core language definitions out of their language.
+When a later language builds on an earlier one, it can import that language's
+module and compose the smaller operations it needs.
 
 <a id="query-result-metadata"></a>
 
@@ -39,9 +45,26 @@ and the reporter uses those labels to identify the role of each value.
 
 Use project imports only from earlier increments. Follow the
 [identifier conventions](./surface-language-specification.md#identifier-conventions).
-Share an interface or frontend helper once multiple implementations need it.
-Keep API details beside their declarations and limit pass-one comments to what
-helps the maintainer understand the implementation.
+Keep API details beside their declarations and limit pass-one comments to
+what helps the maintainer understand the implementation.
+
+## Compositional reuse across language stages
+
+Design each language's operations for its own semantics. Do not add callbacks,
+flags, or extra parameters to an earlier language's operation only to make it
+serve a later language. Instead, keep smaller operations in the earlier
+language's module where they belong and let a later language import and compose
+them with its own behavior. For example, D2 can import D1's atom matching,
+assignment completion, and grounding operations, then add its stratified
+absence checks in D2's evaluator. D1 still exposes its own positive-rule
+consequence generation and closure.
+
+The teaching sequence should introduce each operation in the language whose
+semantics it expresses. A later increment can then show how its new behavior
+composes the earlier operations. Extract an abstraction when reuse is real,
+not as a prediction about what the next language might need. Review an API
+change by asking whether it models the current language directly or makes that
+language carry a future language's policy.
 
 Call the declaration state a `Context`, matching the F0 elaborator. Name
 functions that consume a parsed construct and translate it into checked syntax

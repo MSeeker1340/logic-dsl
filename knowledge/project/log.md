@@ -2,6 +2,10 @@
 
 ## 2026-11-29
 
+- Kept rule-evaluation semantics in the language modules. D2 imports D1's
+  smaller matching and grounding operations, then composes them with its own
+  negation and stratum closure. The [implementer guide](./implementation.md)
+  records the global layout and the rule against forward-facing APIs.
 - Removed D1/D2 range restriction. Rule variables now range over the finite
   domain of values in visible facts and rules; D2 shares that domain across
   strata. See the [S4 record](./s4-progress.md#finite-domain-rule-variables)

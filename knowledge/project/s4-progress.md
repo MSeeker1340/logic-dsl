@@ -63,6 +63,13 @@ uses a flat sequence of positive or negated `q1Atom` literals, then partitions
 them into positive and negative premises. Neither Datalog grammar adds a
 second conjunction tree or accepts existential rule bodies.
 
+D1's evaluator keeps its positive-rule operations together: premise matching,
+assignment completion, grounding, the finite growth bound, and positive
+consequence generation. D2 imports that module and composes the smaller
+matching and grounding operations with its own negative-premise test and
+stratum closure. D1's consequence operation remains positive-only; D2 owns its
+negation behavior.
+
 - Rule variables are introduced by an optional `∀` prefix. Identifiers in
   scope elaborate to variables, quoted strings are constants, and an
   identifier outside the scope is rejected. Variables not written in the

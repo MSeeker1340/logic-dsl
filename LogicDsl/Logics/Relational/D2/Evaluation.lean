@@ -14,13 +14,27 @@ in later strata.
 
 namespace LogicDsl.D2
 
-open LogicDsl.F0 (FactSet)
+open LogicDsl.F0 (FactSet GroundAtom)
 
-private def Rule.accepts (rule : Rule) (complete : FactSet) (assignment : Q1.Assignment) : Bool :=
+private def Rule.negativesHold (rule : Rule) (complete : FactSet)
+    (assignment : Q1.Assignment) : Bool :=
   rule.negative.all fun premise =>
     match D1.groundAtom assignment premise with
     | some ground => !complete.contains ground
     | none => false
+
+private def Rule.consequences (rule : Rule) (current complete : FactSet)
+    (domain : List String) : List GroundAtom :=
+  let partialAssignments := D1.joinAtoms current rule.premises
+  let assignments := partialAssignments.flatMap (D1.completeAssignment rule.binders domain)
+  assignments.filterMap fun assignment =>
+    if rule.negativesHold complete assignment then D1.groundAtom assignment rule.head else none
+
+private def closeStratum (complete : FactSet) (domain : List String)
+    (rules : List Rule) : FactSet :=
+  let bound := D1.headTupleBound domain (rules.map (·.head))
+  D1.saturate complete bound fun current =>
+    rules.flatMap (·.consequences current complete domain)
 
 /-- Close each stratum with the negated relations fixed at earlier levels. -/
 def materialize (facts : FactSet) (program : StratifiedProgram) : FactSet :=
@@ -30,7 +44,6 @@ def materialize (facts : FactSet) (program : StratifiedProgram) : FactSet :=
   let highest := program.rules.foldl (fun highest rule => max highest (level rule)) 0
   (List.range (highest + 1)).foldl (init := facts) fun complete current =>
     let rules := program.rules.filter (fun rule => level rule == current)
-    let filteredRules := rules.map fun rule => (rule.toRule, rule.accepts complete)
-    D1.materializeWhere complete domain filteredRules
+    closeStratum complete domain rules
 
 end LogicDsl.D2
