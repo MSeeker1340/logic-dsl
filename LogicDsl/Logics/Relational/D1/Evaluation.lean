@@ -116,7 +116,7 @@ contains the result of every round.
 
 /-- Each fact in the first set also belongs to the second set. -/
 def FactSubset (first second : FactSet) : Prop :=
-  ∀ ⦃atom : GroundAtom⦄, atom ∈ first → atom ∈ second
+  ∀ {atom : GroundAtom}, atom ∈ first → atom ∈ second
 
 /-- Every one-step rule consequence over the given domain already belongs to the facts. -/
 def ClosedUnder (rules : List Rule) (domain : List String) (facts : FactSet) : Prop :=
@@ -191,7 +191,7 @@ condition when started with an empty assignment or one that already meets it.
 -/
 
 private def AssignmentInDomain (domain : List String) (assignment : Assignment) : Prop :=
-  ∀ ⦃name value : String⦄, assignment[name]? = some value → value ∈ domain
+  ∀ {name value : String}, assignment[name]? = some value → value ∈ domain
 
 private def FactsInDomain (domain : List String) (facts : FactSet) : Prop :=
   ∀ fact ∈ facts, fact.arguments ⊆ domain
@@ -245,7 +245,9 @@ private theorem completeAssignment_inDomain {domain binders : List String} {befo
     ∀ assignment ∈ completeAssignment binders domain before, AssignmentInDomain domain assignment := by
   unfold completeAssignment
   apply foldl_preserves (invariant := fun assignments => ∀ a ∈ assignments, AssignmentInDomain domain a)
-  · simpa using valid
+  · intro assignment present
+    obtain rfl := List.mem_singleton.mp present
+    exact valid
   · simp only [List.forall_mem_flatMap, List.forall_mem_map]
     exact fun _ _ _ assigned candidate present _ fromDomain =>
       insertAssignment_inDomain (assigned candidate present) fromDomain
@@ -302,7 +304,8 @@ private theorem deriveHeads_supported (rules : List Rule) (initial facts : FactS
   intro domain head derived
   simp only [deriveHeads, Rule.oneStepConsequences, List.mem_flatMap, List.mem_filterMap] at derived
   obtain ⟨rule, present, assignment, ⟨before, joined, extended⟩, grounded⟩ := derived
-  have assigned := completeAssignment_inDomain (joinAtoms_inDomain valid before joined) assignment extended
+  have assigned : AssignmentInDomain domain assignment :=
+    completeAssignment_inDomain (joinAtoms_inDomain valid before joined) assignment extended
   have headInProgram : rule.head ∈ rules.flatMap Rule.atoms :=
     List.mem_flatMap.mpr ⟨rule, present, by simp [Rule.atoms]⟩
   obtain ⟨relation, arity, names⟩ := groundAtom_shape assigned
