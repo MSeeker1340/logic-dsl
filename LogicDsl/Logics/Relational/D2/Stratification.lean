@@ -9,10 +9,11 @@ D1 can close all its positive rules together. D2 uses stratification because
 a negated premise tests for absence and must wait until the referenced
 relation is complete.
 
-A stratum is a level assigned to a relation. Each premise gives a dependency
-edge from its relation to the rule's head relation. The gap on that edge is
-`0` for a positive premise and `1` for a negated premise. The head's level
-must be at least the premise's level plus the gap.
+The dependency graph has a directed edge from each premise relation to its
+rule's head relation. A positive premise gives an edge of weight `0`, and a
+negated premise gives an edge of weight `1`. A stratum is a relation's level.
+Along each edge, the head's level must be at least the premise's level plus
+the edge weight.
 -/
 
 namespace LogicDsl.D2
@@ -39,46 +40,34 @@ def StratifiedProgram.level (program : StratifiedProgram) (relation : String) : 
   program.levels[relation]?.getD 0
 
 /-!
-Start every relation at level zero. Each round calculates the required levels
-from the previous round's premise levels. Each head keeps the maximum of its
-previous level and the levels its incoming edges require. After `k` rounds,
-a relation's level is the greatest sum of gaps along a sequence of at most
-`k` consecutive edges ending at that relation.
+Start every vertex at level zero and use longest-path relaxation. To relax an
+edge, add its weight to the premise's previous level and raise the head's
+level if the sum is larger. After `k` rounds, a vertex's level is the maximum
+weight of a walk of at most `k` edges ending there.
 
-Without a cycle through negation, every cycle has total gap zero. Removing
-cycles from a sequence preserves its total gap and leaves at most `n - 1`
-edges, where `n` is the number of relations in the dependency graph. All
-lower bounds would then have propagated after `n - 1` rounds, so a remaining
-violated inequality implies a cycle through negation. Along such a cycle,
-the inequalities would require a relation to be strictly above itself.
-An empty dependency graph needs zero rounds.
+If every cycle has weight zero, removing cycles from any walk preserves its
+weight and leaves a path of at most `n - 1` edges in a graph with `n` vertices.
+If an edge can still raise its head's level after `n - 1` rounds, the graph
+therefore has a positive-weight cycle, which must go through a negated
+premise. Summing the inequalities around that cycle would require a vertex's
+level to be strictly above itself.
 -/
 
 /-- Compute the least levels or reject a dependency cycle through negation. -/
 def stratify (rules : List Rule) : Except String StratifiedProgram := do
-  -- Combine the dependency edges from all rules into one list.
   let dependencies := rules.flatMap Rule.dependencies
-  -- Collect the distinct relation names at both ends of the edges for the round bound.
   let predicates := (dependencies.flatMap fun dep => [dep.premise, dep.head]).eraseDups
-  -- The minimum head level is the premise's level plus the gap. A missing
-  -- premise level defaults to zero.
   let required (levels : Std.HashMap String Nat) (dep : Dependency) : Nat :=
     levels[dep.premise]?.getD 0 + dep.gap
-  -- Read requirements from the previous round's `levels`, so each bound
-  -- travels one edge per round. In `next`, keep each head's previous level
-  -- or the largest requirement seen so far, whichever is higher.
   let raise (levels : Std.HashMap String Nat) : Std.HashMap String Nat :=
+    -- Read from the previous round's levels and accumulate head maxima in next.
     dependencies.foldl (init := levels) fun next dep =>
       let level := max (next[dep.head]?.getD 0) (required levels dep)
       next.insert dep.head level
-  -- Start with an empty map, representing level zero everywhere. Run one
-  -- fewer round than there are relations, with zero rounds for an empty graph.
+  -- Nat.pred gives zero rounds for an empty graph.
   let levels := Nat.repeat raise predicates.length.pred {}
-  -- After these rounds, an edge that still requires a higher head level
-  -- signals a cycle through negation.
   if dependencies.any (fun dep => required levels dep > levels[dep.head]?.getD 0) then
     throw "program is not stratified: a dependency cycle goes through negation"
-  -- The levels satisfy every inequality. Package them with the original rules.
   return ⟨rules, levels⟩
 
 end LogicDsl.D2
