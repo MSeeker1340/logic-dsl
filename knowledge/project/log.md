@@ -2,6 +2,10 @@
 
 ## 2026-11-29
 
+- Recorded the deferred concern about D1 proof complexity and the current
+  suspects in the [S4 phase record](./s4-progress.md#deferred-review-d1-proof-complexity).
+  Updated its evaluator summary to describe the full program-universe measure
+  rather than the retired candidate-head fuel bound.
 - Added the `materialize_isLeastClosed` theorem to D1/Evaluation.lean. It
   proves input inclusion, closure under one-step consequences, and leastness
   among closed supersets; see the [theory account](../theory/datalog.md#scope-of-the-implementation)

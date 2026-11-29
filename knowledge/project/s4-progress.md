@@ -3,7 +3,7 @@ type: Project Reference
 title: "Positive and Stratified Datalog"
 description: "Records the implemented S4 Datalog contract, evaluated examples, design choices, and proof coverage."
 tags: ["datalog", "d1", "d2", "tutorial"]
-timestamp: 2026-11-28T00:00:00Z
+timestamp: 2026-11-29T00:00:00Z
 ---
 
 # Positive and stratified Datalog
@@ -64,8 +64,8 @@ them into positive and negative premises. Neither Datalog grammar adds a
 second conjunction tree or accepts existential rule bodies.
 
 D1's evaluator keeps its positive-rule operations together: premise matching,
-assignment completion, grounding, the finite growth bound, and positive
-consequence generation. D2 imports that module and composes the smaller
+assignment completion, grounding, positive consequence generation, and
+materialization. D2 imports that module and composes the smaller
 matching and grounding operations with its own negative-premise test and
 stratum closure. D1's consequence operation remains positive-only; D2 owns its
 negation behavior.
@@ -93,10 +93,13 @@ negation behavior.
   current program before it enters the document context.
 - D1 joins positive premises against the facts known in the current round,
   extends the partial matches with values for remaining binders from the
-  fixed program domain, and repeats until no tuples are added. The round
-  bound is the sum, over rule heads, of the domain size raised to the head
-  arity. The domain includes constants from all rule atoms, even constants
-  that occur only in a body.
+  fixed program domain, and repeats until no tuples are added. Its Lean
+  termination measure counts the complement of the finite program universe:
+  relation/arity pairs from input facts and rule atoms, crossed with tuples
+  over the fixed domain. This measure is proof-only and erased from the
+  compiled loop. D2 still uses `headTupleBound` for its stratum loop. The
+  domain includes constants from all rule atoms, even constants that occur
+  only in a body.
 - D2 evaluates levels in order. A negative relation is completed at a lower
   level before its absence is tested; same-level positive rules are closed
   together. Each request recomputes results from the facts and rules visible
@@ -138,9 +141,10 @@ Lean verifies termination of recursive syntax traversal using the existing
 syntax-child size lemma. In D1/Evaluation.lean,
 `materialize_isLeastClosed` proves that materialization contains the input,
 is closed under every rule's one-step consequences, and is least among closed
-fact sets containing the input. Its proof justifies the finite candidate-head
-bound and uses monotonicity of positive premise matching. The theorem is stated
-against the implemented one-step rule semantics over the fixed program domain.
+fact sets containing the input. Its proof justifies termination using the
+finite program universe and uses monotonicity of positive premise matching
+for leastness. The theorem is stated against the implemented one-step rule
+semantics over the fixed program domain.
 D2's stratification check still has executable checks and an explanatory
 argument, but no separate theorem for its agreement with a declarative
 stratification semantics. The evaluator uses straightforward joins and
@@ -167,3 +171,21 @@ ground and quantified nullary rules, and the existing five-then-two `Allowed`
 results. The focused D1/D2/Book and default Lean builds passed. Direct and
 aggregate checks covered these cases; the current source revision records the
 checked implementation.
+
+## Deferred review: D1 proof complexity
+
+The user remains suspicious that the proof of `materialize_isLeastClosed` is
+too complex for this small language and has chosen to move on from this review
+for now. This is an open concern, not an accepted claim that the current proof
+is necessary or optimal.
+
+The leading suspected contributor is the implementation-level support
+argument: the proof follows list-based premise joins, assignment-map updates,
+completion of binders not assigned by positive premises, and grounding to
+show every derived fact stays in the finite program universe. Allowing
+unmatched binders adds a domain-support obligation because `completeAssignment`
+enumerates their values. The `HashSet` representation adds proof friction
+around finite complements and cardinality because its API has no subset
+relation, but that appears secondary to connecting matching and grounding to
+the finite universe. Revisit these contributors in a later phase; the concern
+does not block moving on from the current implementation phase.

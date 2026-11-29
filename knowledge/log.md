@@ -1,5 +1,12 @@
 # Update Log
 
+## 2026-11-29
+
+- Recorded the user's deferred concern about D1 proof complexity, the current
+  suspected contributors, and the full program-universe termination account
+  in the [S4 project record](./project/s4-progress.md#deferred-review-d1-proof-complexity)
+  and [Datalog theory](./theory/datalog.md#scope-of-the-implementation).
+
 ## 2026-11-28
 
 - Added the S4 Datalog implementation record and its theory account, linked

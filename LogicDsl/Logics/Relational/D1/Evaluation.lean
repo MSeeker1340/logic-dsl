@@ -108,33 +108,30 @@ def ClosedUnder (rules : List Rule) (domain : List String) (facts : FactSet) : P
   ∀ head ∈ deriveHeads rules domain facts, head ∈ facts
 
 /-!
-Inserting derived heads can only shrink the complement of the current
-facts. In a growing round, one head belongs to the old complement and
-disappears from the new one, so the complement's size strictly decreases.
+A round can only shrink the set of facts still absent from its universe.
+In a growing round, one derived head also disappears from the complement,
+so its size strictly decreases.
 -/
 
-private theorem subset_size_le {first second : FactSet} (included : FactSubset first second) :
-    first.size ≤ second.size := by
-  rw [← Std.HashSet.size_inter_eq_size_left (fun _ => included)]
-  exact Std.HashSet.size_inter_le_size_right
-
-private theorem complement_decrease {space facts : FactSet} {heads : List GroundAtom}
-    (supported : ∀ head ∈ heads, head ∈ space) (grows : heads.all facts.contains = false) :
-    (space \ facts.insertMany heads).size < (space \ facts).size := by
+private theorem complement_decrease {space nextSpace facts : FactSet} {heads : List GroundAtom}
+    (spaceShrinks : FactSubset nextSpace space) (supported : ∀ head ∈ heads, head ∈ space)
+    (grows : heads.all facts.contains = false) :
+    (nextSpace \ facts.insertMany heads).size < (space \ facts).size := by
   obtain ⟨head, derived, absent⟩ := List.all_eq_false.mp grows
-  have goesAway : head ∉ space \ facts.insertMany heads := by
+  have goesAway : head ∉ nextSpace \ facts.insertMany heads := by
     simp [Std.HashSet.mem_insertMany_list, derived]
   -- Restoring the removed head still gives a subset of the old complement.
-  have fits : FactSubset ((space \ facts.insertMany heads).insert head) (space \ facts) := by
+  have fits : FactSubset ((nextSpace \ facts.insertMany heads).insert head) (space \ facts) := by
     grind [FactSubset, Std.HashSet.mem_diff_iff, Std.HashSet.mem_iff_contains]
-  have smaller := subset_size_le fits
-  rw [Std.HashSet.size_insert, ite_eq_right goesAway] at smaller
-  exact Nat.lt_of_succ_le smaller
+  have smaller : ((nextSpace \ facts.insertMany heads).insert head).size ≤ (space \ facts).size := by
+    rw [← Std.HashSet.size_inter_eq_size_left (fun _ => fits)]
+    exact Std.HashSet.size_inter_le_size_right
+  rwa [Std.HashSet.size_insert, ite_eq_right goesAway, ← Nat.lt_iff_add_one_le] at smaller
 
 /-!
 The universe includes each relation and arity pair appearing in the
-input facts or in any rule atom. For each pair it contains every tuple
-of that arity over the fixed domain. Arity zero contributes the empty
+known facts or in any rule atom. For each pair it contains every tuple
+of that arity over the supplied domain. Arity zero contributes the empty
 tuple. A set keeps just one copy of each ground fact.
 -/
 
@@ -179,14 +176,6 @@ condition when started with an empty assignment or one that already meets it.
 private def AssignmentInDomain (domain : List String) (assignment : Assignment) : Prop :=
   ∀ {name value : String}, assignment[name]? = some value → value ∈ domain
 
-private def FactsInDomain (domain : List String) (facts : FactSet) : Prop :=
-  ∀ fact ∈ facts, fact.arguments ⊆ domain
-
-private theorem insertAssignment_inDomain {domain : List String} {assignment : Assignment}
-    {name value : String} (valid : AssignmentInDomain domain assignment) (inDomain : value ∈ domain) :
-    AssignmentInDomain domain (assignment.insert name value) := by
-  grind [AssignmentInDomain]
-
 private theorem matchArguments_inDomain {domain values : List String} {terms : List Term}
     {before after : Assignment} (valid : AssignmentInDomain domain before)
     (valuesInDomain : values ⊆ domain) (success : matchArguments before terms values = some after) :
@@ -198,52 +187,36 @@ private theorem matchArguments_inDomain {domain values : List String} {terms : L
     | nil => simp [matchArguments] at success
     | cons value values =>
       have ⟨valueInDomain, restInDomain⟩ := List.cons_subset.mp valuesInDomain
-      cases term <;> grind [matchArguments, insertAssignment_inDomain]
-
-private theorem foldl_preserves {α β : Type} {step : β → α → β} {invariant : β → Prop}
-    (items : List α) {initial : β} (valid : invariant initial)
-    (preserved : ∀ item ∈ items, ∀ accum, invariant accum → invariant (step accum item)) :
-    invariant (items.foldl step initial) :=
-  -- Relate the accumulator to Unit so the relation asserts only its invariant.
-  List.foldl_rel (r := fun accum (_ : Unit) => invariant accum) (g := fun _ _ => ()) (b := ())
-    valid (fun item present accum _ => preserved item present accum)
+      cases term <;> grind [matchArguments, AssignmentInDomain]
 
 private theorem mem_tuples {facts : FactSet} {relation : String} {values : List String} :
     values ∈ facts.tuples relation ↔ (⟨relation, values⟩ : GroundAtom) ∈ facts := by
   simp only [F0.FactSet.tuples, List.mem_map, List.mem_filter, Std.HashSet.mem_toList, beq_iff_eq]
-  constructor
-  · rintro ⟨⟨_, _⟩, ⟨present, rfl⟩, rfl⟩
-    exact present
-  · exact fun present => ⟨_, ⟨present, rfl⟩, rfl⟩
+  grind [cases GroundAtom]
 
 private theorem joinAtoms_inDomain {facts : FactSet} {domain : List String} {atoms : List Q1.Atom}
-    (valid : FactsInDomain domain facts) :
+    (valid : ∀ atom ∈ facts, atom.arguments ⊆ domain) :
     ∀ assignment ∈ joinAtoms facts atoms, AssignmentInDomain domain assignment := by
   unfold joinAtoms
-  apply foldl_preserves (invariant := fun assignments => ∀ a ∈ assignments, AssignmentInDomain domain a)
+  apply List.foldlRecOn (motive := fun assignments => ∀ a ∈ assignments, AssignmentInDomain domain a)
   · simp [AssignmentInDomain, Assignment.empty]
   · simp only [List.forall_mem_flatMap, List.forall_mem_filterMap]
-    exact fun _ _ _ assigned before present values tuple _ matched =>
-      matchArguments_inDomain (assigned before present) (valid _ (mem_tuples.mp tuple)) matched
+    grind only [mem_tuples, matchArguments_inDomain]
 
-private theorem completeAssignment_inDomain {domain binders : List String} {before : Assignment}
-    (valid : AssignmentInDomain domain before) :
-    ∀ assignment ∈ completeAssignment binders domain before, AssignmentInDomain domain assignment := by
+private theorem completeAssignment_inDomain {domain choices binders : List String} {before : Assignment}
+    (included : choices ⊆ domain) (valid : AssignmentInDomain domain before) :
+    ∀ assignment ∈ completeAssignment binders choices before, AssignmentInDomain domain assignment := by
   unfold completeAssignment
-  apply foldl_preserves (invariant := fun assignments => ∀ a ∈ assignments, AssignmentInDomain domain a)
-  · intro assignment present
-    obtain rfl := List.mem_singleton.mp present
-    exact valid
+  apply List.foldlRecOn (motive := fun assignments => ∀ a ∈ assignments, AssignmentInDomain domain a)
+  · simpa only [List.forall_mem_singleton, AssignmentInDomain] using @valid
   · simp only [List.forall_mem_flatMap, List.forall_mem_map]
-    exact fun _ _ _ assigned candidate present _ fromDomain =>
-      insertAssignment_inDomain (assigned candidate present) fromDomain
+    grind [AssignmentInDomain]
 
 /-!
 Grounding a head keeps its relation name and gives one value per argument.
 Variables get those values from the completed assignment. Constants get
 them from the head itself, and `programDomain` includes names in rule atoms.
-Together these facts give the relation, arity, and domain membership needed
-to find each derived head in `candidateHeads`.
+Together these facts place each derived head in the program universe.
 -/
 
 private theorem mapM_shape {α β : Type} {f : α → Option β} {domain values : List β}
@@ -252,9 +225,8 @@ private theorem mapM_shape {α β : Type} {f : α → Option β} {domain values 
   induction terms generalizing values with
   | nil => simp_all
   | cons term rest ih =>
-    simp only [List.mapM_cons] at success
-    obtain ⟨value, first, left⟩ := Option.bind_eq_some_iff.mp success
-    obtain ⟨tail, remaining, result⟩ := Option.bind_eq_some_iff.mp left
+    simp only [List.mapM_cons, Bind.bind, Option.bind_eq_some_iff] at success
+    obtain ⟨value, first, tail, remaining, result⟩ := success
     have tailShape := ih (fun item present => supported item (List.mem_cons_of_mem _ present)) remaining
     simpa [← Option.some.inj result, tailShape.1, tailShape.2] using
       supported term (by simp) value first
@@ -271,38 +243,31 @@ private theorem groundAtom_shape {domain : List String} {assignment : Assignment
   intro term
   cases term <;> grind [Q1.Term.value, AssignmentInDomain]
 
-private theorem constants_inProgramDomain {facts : FactSet} {atoms : List Q1.Atom}
-    {atom : Q1.Atom} {name : String} (present : atom ∈ atoms)
-    (constant : Term.constant name ∈ atom.arguments) : name ∈ programDomain facts atoms :=
-  List.mem_eraseDups.mpr (List.mem_append_right _ (List.mem_flatMap.mpr
-    ⟨atom, present, List.mem_filterMap.mpr ⟨Term.constant name, constant, rfl⟩⟩))
+private theorem mem_programDomain {facts : FactSet} {atoms : List Q1.Atom} {name : String} :
+    name ∈ programDomain facts atoms ↔
+      (∃ fact ∈ facts, name ∈ fact.arguments) ∨ ∃ atom ∈ atoms, Term.constant name ∈ atom.arguments := by
+  simp only [programDomain, Q1.activeDomain, List.mem_eraseDups, List.mem_append, List.mem_flatMap,
+    Std.HashSet.mem_toList, List.mem_filterMap]
+  grind [cases Term]
 
-private theorem facts_inProgramDomain (facts : FactSet) (atoms : List Q1.Atom) :
-    FactsInDomain (programDomain facts atoms) facts :=
-  fun fact known _ present =>
-    List.mem_eraseDups.mpr (List.mem_append_left _ (List.mem_eraseDups.mpr
-      (List.mem_flatMap.mpr ⟨fact, Std.HashSet.mem_toList.mpr known, present⟩)))
-
-private theorem facts_inProgramUniverse (facts : FactSet) (rules : List Rule) :
-    FactSubset facts (programUniverse facts rules (programDomain facts (rules.flatMap Rule.atoms))) :=
-  fun {atom} present => mem_programUniverse.mpr
-    ⟨List.mem_append_left _ (List.mem_map_of_mem (Std.HashSet.mem_toList.mpr present)),
-      facts_inProgramDomain facts _ atom present⟩
-
-private theorem deriveHeads_supported (rules : List Rule) (initial facts : FactSet)
-    (valid : FactsInDomain (programDomain initial (rules.flatMap Rule.atoms)) facts) :
-    let domain := programDomain initial (rules.flatMap Rule.atoms)
-    ∀ head ∈ deriveHeads rules domain facts, head ∈ programUniverse initial rules domain := by
-  intro domain head derived
+private theorem deriveHeads_supported (rules : List Rule) (facts : FactSet)
+    (domain : List String) :
+    let names := domain ++ programDomain facts (rules.flatMap Rule.atoms)
+    ∀ head ∈ deriveHeads rules domain facts, head ∈ programUniverse facts rules names := by
+  intro names head derived
   simp only [deriveHeads, Rule.oneStepConsequences, List.mem_flatMap, List.mem_filterMap] at derived
   obtain ⟨rule, present, assignment, ⟨before, joined, extended⟩, grounded⟩ := derived
-  have assigned : AssignmentInDomain domain assignment :=
-    completeAssignment_inDomain (joinAtoms_inDomain valid before joined) assignment extended
+  have tupleNames : ∀ fact ∈ facts, fact.arguments ⊆ names := fun fact known _ member =>
+    List.mem_append_right _ (mem_programDomain.mpr (Or.inl ⟨fact, known, member⟩))
+  have assigned : AssignmentInDomain names assignment :=
+    completeAssignment_inDomain (fun _ member => List.mem_append_left _ member)
+      (joinAtoms_inDomain tupleNames before joined) assignment extended
   have headInProgram : rule.head ∈ rules.flatMap Rule.atoms :=
     List.mem_flatMap.mpr ⟨rule, present, by simp [Rule.atoms]⟩
-  obtain ⟨relation, arity, names⟩ := groundAtom_shape assigned
-    (fun _ constant => constants_inProgramDomain headInProgram constant) grounded
-  refine mem_programUniverse.mpr ⟨?_, names⟩
+  obtain ⟨relation, arity, namesInDomain⟩ := groundAtom_shape assigned
+    (fun _ constant => List.mem_append_right _
+      (mem_programDomain.mpr (Or.inr ⟨rule.head, headInProgram, constant⟩))) grounded
+  refine mem_programUniverse.mpr ⟨?_, namesInDomain⟩
   rw [relation, arity]
   exact List.mem_append_right _ (List.mem_map_of_mem headInProgram)
 
@@ -324,11 +289,8 @@ private theorem joinAtoms_mono {first second : FactSet} (included : FactSubset f
   -- After each premise, the assignments from the first fold are in the second.
   apply List.foldl_rel (r := fun left right => left ⊆ right)
   · exact List.Subset.refl _
-  · exact fun atom _ _ _ includedAssignments _ joined =>
-      let ⟨assignment, assigned, matched⟩ := List.mem_flatMap.mp joined
-      let ⟨values, tuple, success⟩ := List.mem_filterMap.mp matched
-      List.mem_flatMap.mpr ⟨assignment, includedAssignments assigned,
-        List.mem_filterMap.mpr ⟨values, mem_tuples.mpr (included (mem_tuples.mp tuple)), success⟩⟩
+  · simp only [FactSubset, List.subset_def, List.mem_flatMap, List.mem_filterMap, mem_tuples] at *
+    grind only
 
 private theorem deriveHeads_mono {first second : FactSet} (included : FactSubset first second)
     (rules : List Rule) (domain : List String) :
@@ -340,33 +302,40 @@ private theorem deriveHeads_mono {first second : FactSet} (included : FactSubset
   exact ⟨rule, inProgram, assignment, ⟨before, stillJoined, completed⟩, grounded⟩
 
 /-!
-At a stable round the current set already contains its own consequences.
-In a growing round every new head belongs to the program universe, and
-insertion removes at least one fact from the complement.
+The termination measure includes the names and signatures of the current
+facts so the bound applies to any input to the loop. A round adds only facts
+already in this universe. Starting from the input facts, the universe
+therefore stays the one determined by the program's signatures and fixed
+domain.
 -/
+
+private def programRemainder (rules : List Rule) (domain : List String) (facts : FactSet) : Nat :=
+  (programUniverse facts rules (domain ++ programDomain facts (rules.flatMap Rule.atoms)) \ facts).size
+
+private theorem programRemainder_decreases (rules : List Rule) (domain : List String)
+    (current : FactSet) (grows : ¬ (deriveHeads rules domain current).all current.contains = true) :
+    programRemainder rules domain (current.insertMany (deriveHeads rules domain current)) <
+      programRemainder rules domain current := by
+  have supported := deriveHeads_supported rules current domain
+  apply complement_decrease _ supported (Bool.eq_false_of_ne_true grows)
+  -- The old facts and the derived heads use only signatures and names already in the universe.
+  intro atom contained
+  simp only [mem_programUniverse, programSignatures, List.mem_append, List.mem_map,
+    Std.HashSet.mem_toList, mem_programDomain, mem_insertMany_iff, List.subset_def] at supported contained ⊢
+  grind only [= Prod.mk.injEq]
 
 /-- The least fact set containing the inputs and closed under the positive rules. -/
 def materialize (facts : FactSet) (rules : List Rule) : FactSet :=
   let domain := programDomain facts (rules.flatMap Rule.atoms)
-  let rec close (domain : List String)
-      (isProgramDomain : domain = programDomain facts (rules.flatMap Rule.atoms))
-      (current : FactSet) (valid : FactSubset current (programUniverse facts rules domain)) : FactSet :=
+  let rec close (domain : List String) (current : FactSet) : FactSet :=
     let heads := deriveHeads rules domain current
-    if stable : heads.all current.contains = true then
+    if heads.all current.contains then
       current
     else
-      let next := current.insertMany heads
-      have supported : ∀ head ∈ heads, head ∈ programUniverse facts rules domain := by
-        subst domain
-        exact deriveHeads_supported rules facts current (fun _ present =>
-          (mem_programUniverse.mp (valid present)).2)
-      have nextValid : FactSubset next (programUniverse facts rules domain) :=
-        fun {head} present => (mem_insertMany_iff.mp present).elim valid (supported head)
-      close domain isProgramDomain next nextValid
-  termination_by (programUniverse facts rules domain \ current).size
-  decreasing_by
-    exact complement_decrease supported (Bool.eq_false_of_ne_true stable)
-  close domain rfl facts (facts_inProgramUniverse facts rules)
+      close domain (current.insertMany heads)
+  termination_by programRemainder rules domain current
+  decreasing_by exact programRemainder_decreases rules domain current (by assumption)
+  close domain facts
 
 /-- Materialization is the least closed fact set extending the input over its program domain. -/
 theorem materialize_isLeastClosed (facts : FactSet) (rules : List Rule) :
@@ -374,19 +343,14 @@ theorem materialize_isLeastClosed (facts : FactSet) (rules : List Rule) :
     let result := materialize facts rules
     FactSubset facts result ∧ ClosedUnder rules domain result ∧
       ∀ other, FactSubset facts other → ClosedUnder rules domain other → FactSubset result other := by
-  intro domain result
-  refine materialize.close.induct facts rules domain rfl (fun current valid =>
-    let final := materialize.close facts rules domain rfl current valid
-    FactSubset current final ∧ ClosedUnder rules domain final ∧
-      ∀ other, FactSubset current other → ClosedUnder rules domain other → FactSubset final other)
-    ?_ ?_ facts (facts_inProgramUniverse facts rules)
-  · intro current valid heads stable
-    erw [materialize.close.eq_def, dite_eq_left stable]
+  intro domain
+  simp only [materialize]
+  fun_induction materialize.close rules domain facts
+  · rename_i current heads stable
     exact ⟨fun known => known,
       fun head derived => Std.HashSet.mem_iff_contains.mpr (List.all_eq_true.mp stable head derived),
       fun _ included _ => included⟩
-  · intro current valid heads grows next _ nextValid ih
-    erw [materialize.close.eq_def, dite_eq_right grows]
+  · rename_i current heads grows ih
     obtain ⟨keepsNext, isClosed, leastNext⟩ := ih
     refine ⟨fun known => keepsNext (mem_insertMany_iff.mpr (Or.inl known)), isClosed, ?_⟩
     intro other included closed

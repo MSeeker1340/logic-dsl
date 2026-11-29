@@ -2,6 +2,9 @@
 
 ## 2026-11-29
 
+- Updated the [Datalog implementation account](./datalog.md#scope-of-the-implementation)
+  to describe saturation until stable and the finite program-universe
+  termination argument.
 - Added the formal `materialize_isLeastClosed` theorem to the [S4 D1
   evaluator](../../LogicDsl/Logics/Relational/D1/Evaluation.lean), proving
   closure and leastness under the implemented positive one-step semantics.

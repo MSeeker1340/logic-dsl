@@ -3,7 +3,7 @@ type: Theory Article
 title: "Positive and Stratified Datalog"
 description: "Explains recursive rule closure over finite relations and absence tests evaluated by dependency strata."
 tags: ["datalog", "fixed-points", "recursion", "negation"]
-timestamp: 2026-11-28T00:00:00Z
+timestamp: 2026-11-29T00:00:00Z
 ---
 
 # Positive and stratified Datalog
@@ -122,8 +122,10 @@ other.
 
 The [S4 implementation](../project/s4-progress.md) recomputes each request
 from the facts and rules visible at that document position. D1 joins positive
-premises against the current fact set and repeats saturation up to a finite
-bound based on candidate tuples for rule heads. D2 checks dependency levels,
+premises against the current fact set and repeats until no new facts are
+derived. Its termination argument uses the finite universe of relation/arity
+pairs from the input facts and rule atoms, crossed with tuples over the program
+domain. D2 checks dependency levels,
 rejects a remaining violated constraint, then evaluates strata in order. The
 checker supports ground-atom `#check`; `#query Name` reports all tuples of the
 named relation in signature order.
@@ -131,11 +133,12 @@ named relation in signature order.
 In [D1 evaluation](../../LogicDsl/Logics/Relational/D1/Evaluation.lean),
 `materialize_isLeastClosed` proves that the computed result contains the input,
 is closed under every rule's one-step consequences, and is contained in every
-closed fact set that contains the input. The proof shows the finite
-candidate-head bound suffices for saturation and uses monotonicity of positive
-premise matching for leastness. This is a theorem about the implemented
-one-step rule semantics and its fixed program domain. The stratification
-algorithm still has executable checks and an explanatory argument, without a
-separate theorem connecting its result to a declarative stratification
-semantics. The intentionally direct joins and repeated saturation favor an
-inspectable first implementation over a production evaluation strategy.
+closed fact set that contains the input. The proof establishes termination by
+counting the finite program-universe facts still absent, and uses monotonicity
+of positive premise matching for leastness. This is a theorem about the
+implemented one-step rule semantics and its fixed program domain. The
+stratification algorithm still has executable checks and an explanatory
+argument, without a separate theorem connecting its result to a declarative
+stratification semantics. The intentionally direct joins and repeated
+saturation favor an inspectable first implementation over a production
+evaluation strategy.
