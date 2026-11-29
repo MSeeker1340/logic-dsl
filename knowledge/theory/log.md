@@ -2,6 +2,9 @@
 
 ## 2026-11-29
 
+- Added the formal `materialize_isLeastClosed` theorem to the [S4 D1
+  evaluator](../../LogicDsl/Logics/Relational/D1/Evaluation.lean), proving
+  closure and leastness under the implemented positive one-step semantics.
 - Replaced range restriction with finite-domain universal assignment in the
   [Datalog account](./datalog.md), matching the S4 evaluator's rule-variable
   semantics.

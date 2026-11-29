@@ -123,14 +123,19 @@ other.
 The [S4 implementation](../project/s4-progress.md) recomputes each request
 from the facts and rules visible at that document position. D1 joins positive
 premises against the current fact set and repeats saturation up to a finite
-bound based on the candidate tuples for rule heads. D2 relaxes dependency-level
-constraints, rejects a remaining violated constraint, then evaluates strata
-in order. The checker supports ground-atom `#check`; `#query Name` reports all
-tuples of the named relation in signature order.
+bound based on candidate tuples for rule heads. D2 checks dependency levels,
+rejects a remaining violated constraint, then evaluates strata in order. The
+checker supports ground-atom `#check`; `#query Name` reports all tuples of the
+named relation in signature order.
 
-Lean verifies termination of recursive syntax traversals. The fixed-point
-bound and stratification algorithm have executable checks and explanatory
-arguments, but this increment does not prove separate semantic-correctness
-theorems for those evaluators. The intentionally direct joins and repeated
-saturation favor an inspectable first implementation over a production
-evaluation strategy.
+In [D1 evaluation](../../LogicDsl/Logics/Relational/D1/Evaluation.lean),
+`materialize_isLeastClosed` proves that the computed result contains the input,
+is closed under every rule's one-step consequences, and is contained in every
+closed fact set that contains the input. The proof shows the finite
+candidate-head bound suffices for saturation and uses monotonicity of positive
+premise matching for leastness. This is a theorem about the implemented
+one-step rule semantics and its fixed program domain. The stratification
+algorithm still has executable checks and an explanatory argument, without a
+separate theorem connecting its result to a declarative stratification
+semantics. The intentionally direct joins and repeated saturation favor an
+inspectable first implementation over a production evaluation strategy.

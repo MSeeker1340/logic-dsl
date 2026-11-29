@@ -2,6 +2,10 @@
 
 ## 2026-11-29
 
+- Added the `materialize_isLeastClosed` theorem to D1/Evaluation.lean. It
+  proves input inclusion, closure under one-step consequences, and leastness
+  among closed supersets; see the [theory account](../theory/datalog.md#scope-of-the-implementation)
+  and [S4 proof record](./s4-progress.md#verification-and-limits).
 - Kept rule-evaluation semantics in the language modules. D2 imports D1's
   smaller matching and grounding operations, then composes them with its own
   negation and stratum closure. The [implementer guide](./implementation.md)

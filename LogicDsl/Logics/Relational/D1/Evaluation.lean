@@ -1,5 +1,7 @@
 import LogicDsl.Logics.Relational.D1.AbstractSyntax
 import LogicDsl.Logics.Relational.Q1.Evaluation
+import Std.Data.HashSet.Lemmas
+import Std.Data.ExtHashMap.Lemmas
 
 set_option doc.verso true
 set_option doc.verso.suggestions false
@@ -24,16 +26,20 @@ def programDomain (facts : FactSet) (atoms : List Q1.Atom) : List String :=
       | .variable _ => none
   (Q1.activeDomain facts ++ ruleConstants).eraseDups
 
+private def matchArgument (assignment : Assignment) (argument : Term × String) : Option Assignment :=
+  let (term, value) := argument
+  match term with
+  | .constant name => if name == value then some assignment else none
+  | .variable name =>
+    match assignment[name]? with
+    | some previous => if previous == value then some assignment else none
+    | none => some (assignment.insert name value)
+
 private def matchArguments (assignment : Assignment) (terms : List Term)
-    (values : List String) : Option Assignment := do
-  guard (terms.length == values.length)
-  (terms.zip values).foldlM (init := assignment) fun assignment (term, value) =>
-    match term with
-    | .constant name => if name == value then some assignment else none
-    | .variable name =>
-      match assignment[name]? with
-      | some previous => if previous == value then some assignment else none
-      | none => some (assignment.insert name value)
+    (values : List String) : Option Assignment :=
+  if terms.length == values.length then
+    (terms.zip values).foldlM matchArgument assignment
+  else none
 
 /-- The partial assignments that match every atom against the given facts. -/
 def joinAtoms (facts : FactSet) (atoms : List Q1.Atom) : List Assignment :=
@@ -80,19 +86,349 @@ def headTupleBound (domain : List String) (heads : List Q1.Atom) : Nat :=
 
 /-- Add derived facts in rounds until the set stops growing or the bound is reached. -/
 def saturate (facts : FactSet) (bound : Nat) (derive : FactSet → List GroundAtom) : FactSet :=
-  let rec close (rounds : Nat) (current : FactSet) : FactSet :=
-    match rounds with
-    | 0 => current
-    | rounds + 1 =>
-      let next := (derive current).foldl (·.insert ·) current
-      if next.size == current.size then current else close rounds next
-  close bound facts
+  match bound with
+  | 0 => facts
+  | rounds + 1 =>
+    let heads := derive facts
+    if heads.all facts.contains then facts
+    else saturate (facts.insertMany heads) rounds derive
+termination_by structural bound
+
+private def deriveHeads (rules : List Rule) (domain : List String) (facts : FactSet) :
+    List GroundAtom :=
+  rules.flatMap (·.oneStepConsequences facts domain)
 
 /-- The least fact set containing the inputs and closed under the positive rules. -/
 def materialize (facts : FactSet) (rules : List Rule) : FactSet :=
   let domain := programDomain facts (rules.flatMap Rule.atoms)
   let bound := headTupleBound domain (rules.map Rule.head)
-  saturate facts bound fun current =>
-    rules.flatMap (·.oneStepConsequences current domain)
+  saturate facts bound (deriveHeads rules domain)
+
+/-!
+# Why materialization reaches the least fixed point
+
+Fix the rules and the domain computed from the input. One round preserves
+the current facts and adds the heads it derives. A fact set is closed when
+every such head already belongs to it. Another round then leaves its
+membership unchanged, so it is a fixed point.
+
+To show that the round bound suffices, count the possible heads that are
+still absent. Every round that adds a fact decreases this count. To show
+leastness, take any closed set containing the input. Positive premises
+that match the current facts also match that larger set. Since it is
+closed, it contains the derived heads too. Induction shows that it
+contains the result of every round.
+-/
+
+/-- Each fact in the first set also belongs to the second set. -/
+def FactSubset (first second : FactSet) : Prop :=
+  ∀ ⦃atom : GroundAtom⦄, atom ∈ first → atom ∈ second
+
+/-- Every one-step rule consequence over the given domain already belongs to the facts. -/
+def ClosedUnder (rules : List Rule) (domain : List String) (facts : FactSet) : Prop :=
+  ∀ rule ∈ rules, ∀ head ∈ rule.oneStepConsequences facts domain, head ∈ facts
+
+private def missingHeads (candidates : List GroundAtom) (facts : FactSet) : List GroundAtom :=
+  candidates.filter fun head => !facts.contains head
+
+private theorem missingHeads_decrease {candidates heads : List GroundAtom} {facts : FactSet}
+    (supported : heads ⊆ candidates) (grows : heads.all facts.contains = false) :
+    (missingHeads candidates (facts.insertMany heads)).length < (missingHeads candidates facts).length := by
+  obtain ⟨head, derived, absent⟩ := List.all_eq_false.mp grows
+  have pending : head ∈ missingHeads candidates facts := by
+    simp [missingHeads, supported derived, absent]
+  have filterAgain : missingHeads candidates (facts.insertMany heads) =
+      (missingHeads candidates facts).filter (fun atom => !(facts.insertMany heads).contains atom) := by
+    simp only [missingHeads, List.filter_filter]
+    apply List.filter_congr
+    grind
+  rw [filterAgain]
+  apply Nat.lt_of_le_of_ne (List.length_filter_le _ _)
+  intro sameLength
+  simpa [derived] using (List.length_filter_eq_length_iff.mp sameLength) head pending
+
+private theorem saturate_closed {derive : FactSet → List GroundAtom}
+    {candidates : List GroundAtom} {invariant : FactSet → Prop}
+    (supported : ∀ facts, invariant facts → derive facts ⊆ candidates)
+    (preserved : ∀ facts, invariant facts → invariant (facts.insertMany (derive facts)))
+    {facts : FactSet} {bound : Nat} (valid : invariant facts)
+    (enough : (missingHeads candidates facts).length ≤ bound) :
+    ∀ head ∈ derive (saturate facts bound derive), head ∈ saturate facts bound derive := by
+  induction bound generalizing facts with
+  | zero =>
+    intro head derived
+    have empty : missingHeads candidates facts = [] :=
+      List.eq_nil_of_length_eq_zero (Nat.eq_zero_of_le_zero enough)
+    by_cases member : head ∈ facts
+    · exact member
+    · have pending : head ∈ missingHeads candidates facts := by
+        simp [missingHeads, member, supported facts valid derived]
+      simp [empty] at pending
+  | succ bound ih =>
+    by_cases stable : (derive facts).all facts.contains = true
+    · simpa [saturate, stable, Std.HashSet.contains_iff_mem] using List.all_eq_true.mp stable
+    · have decrease := missingHeads_decrease (supported facts valid)
+        (Bool.eq_false_of_ne_true stable)
+      have nextEnough : (missingHeads candidates (facts.insertMany (derive facts))).length ≤ bound := by omega
+      simpa [saturate, stable] using ih (preserved facts valid) nextEnough
+
+private def domainTuples (domain : List String) : Nat → List (List String)
+  | 0 => [[]]
+  | arity + 1 => domain.flatMap fun value => (domainTuples domain arity).map (value :: ·)
+
+private theorem domainTuples_length (domain : List String) (arity : Nat) :
+    (domainTuples domain arity).length = domain.length ^ arity := by
+  induction arity with
+  | zero => rfl
+  | succ arity ih =>
+    simp [domainTuples, List.length_flatMap, List.map_const', ih, Nat.pow_succ, Nat.mul_comm]
+
+private theorem mem_domainTuples {domain values : List String} (inDomain : values ⊆ domain) :
+    values ∈ domainTuples domain values.length := by
+  induction values with
+  | nil => simp [domainTuples]
+  | cons value rest ih =>
+    exact List.mem_flatMap.mpr ⟨value, inDomain (by simp),
+      List.mem_map.mpr ⟨rest, ih ((List.subset_cons_self value rest).trans inDomain), rfl⟩⟩
+
+private def candidateHeads (domain : List String) (heads : List Q1.Atom) : List GroundAtom :=
+  heads.flatMap fun head =>
+    (domainTuples domain head.arguments.length).map (fun values => ⟨head.relation, values⟩)
+
+private theorem candidateHeads_length (domain : List String) (heads : List Q1.Atom) :
+    (candidateHeads domain heads).length = headTupleBound domain heads := by
+  simp [candidateHeads, headTupleBound, List.length_flatMap, domainTuples_length]
+
+private def AssignmentInDomain (domain : List String) (assignment : Assignment) : Prop :=
+  ∀ ⦃name value : String⦄, assignment[name]? = some value → value ∈ domain
+
+private def FactsInDomain (domain : List String) (facts : FactSet) : Prop :=
+  ∀ fact ∈ facts, fact.arguments ⊆ domain
+
+private theorem emptyAssignment_inDomain (domain : List String) :
+    AssignmentInDomain domain Assignment.empty := by
+  simp [AssignmentInDomain, Assignment.empty]
+
+private theorem insertAssignment_inDomain {domain : List String} {assignment : Assignment}
+    {name value : String} (valid : AssignmentInDomain domain assignment) (inDomain : value ∈ domain) :
+    AssignmentInDomain domain (assignment.insert name value) := by
+  grind [AssignmentInDomain]
+
+private theorem matchArgument_inDomain {domain : List String} {before after : Assignment}
+    {argument : Term × String} (valid : AssignmentInDomain domain before)
+    (valueInDomain : argument.2 ∈ domain) (success : matchArgument before argument = some after) :
+    AssignmentInDomain domain after := by
+  rcases argument with ⟨term, value⟩
+  cases term <;> grind [matchArgument, insertAssignment_inDomain]
+
+private theorem foldMatches_inDomain {domain : List String} {arguments : List (Term × String)}
+    {before after : Assignment} (valid : AssignmentInDomain domain before)
+    (valuesInDomain : ∀ argument ∈ arguments, argument.2 ∈ domain)
+    (success : arguments.foldlM matchArgument before = some after) :
+    AssignmentInDomain domain after := by
+  induction arguments generalizing before with
+  | nil => grind
+  | cons arg rest ih =>
+    simp only [List.foldlM_cons] at success
+    obtain ⟨next, matched, remaining⟩ := Option.bind_eq_some_iff.mp success
+    exact ih (matchArgument_inDomain valid (valuesInDomain arg (by simp)) matched)
+      (fun argument present => valuesInDomain argument (List.mem_cons_of_mem _ present)) remaining
+
+private theorem matchArguments_inDomain {domain values : List String} {terms : List Term}
+    {before after : Assignment} (valid : AssignmentInDomain domain before)
+    (valuesInDomain : values ⊆ domain) (success : matchArguments before terms values = some after) :
+    AssignmentInDomain domain after := by
+  unfold matchArguments at success
+  split at success
+  · exact foldMatches_inDomain valid (fun argument present =>
+      valuesInDomain (List.of_mem_zip present).2) success
+  · contradiction
+
+private theorem foldl_preserves {α β : Type} {step : β → α → β} {invariant : β → Prop}
+    (items : List α) {initial : β} (valid : invariant initial)
+    (preserved : ∀ item ∈ items, ∀ accum, invariant accum → invariant (step accum item)) :
+    invariant (items.foldl step initial) :=
+  List.foldl_rel (r := fun accum (_ : Unit) => invariant accum) (g := fun _ _ => ()) (b := ())
+    valid (fun item present accum _ => preserved item present accum)
+
+private theorem tuple_inDomain {facts : FactSet} {domain values : List String} {relation : String}
+    (valid : FactsInDomain domain facts) (present : values ∈ facts.tuples relation) :
+    values ⊆ domain := by
+  unfold F0.FactSet.tuples at present
+  obtain ⟨fact, member, rfl⟩ := List.mem_map.mp present
+  exact valid fact (Std.HashSet.mem_toList.mp (List.mem_filter.mp member).1)
+
+private theorem joinAtoms_inDomain {facts : FactSet} {domain : List String} {atoms : List Q1.Atom}
+    (valid : FactsInDomain domain facts) :
+    ∀ assignment ∈ joinAtoms facts atoms, AssignmentInDomain domain assignment := by
+  unfold joinAtoms
+  apply foldl_preserves (invariant := fun assignments => ∀ a ∈ assignments, AssignmentInDomain domain a)
+  · simp [emptyAssignment_inDomain]
+  · simp only [List.forall_mem_flatMap, List.forall_mem_filterMap]
+    exact fun _ _ _ assigned before present values tuple _ matched =>
+      matchArguments_inDomain (assigned before present) (tuple_inDomain valid tuple) matched
+
+private theorem completeAssignment_inDomain {domain binders : List String} {before : Assignment}
+    (valid : AssignmentInDomain domain before) :
+    ∀ assignment ∈ completeAssignment binders domain before, AssignmentInDomain domain assignment := by
+  unfold completeAssignment
+  apply foldl_preserves (invariant := fun assignments => ∀ a ∈ assignments, AssignmentInDomain domain a)
+  · simpa using valid
+  · simp only [List.forall_mem_flatMap, List.forall_mem_map]
+    exact fun _ _ _ assigned candidate present _ fromDomain =>
+      insertAssignment_inDomain (assigned candidate present) fromDomain
+
+private theorem mapM_shape {α β : Type} {f : α → Option β} {domain values : List β}
+    {terms : List α} (supported : ∀ term ∈ terms, ∀ value, f term = some value → value ∈ domain)
+    (success : terms.mapM f = some values) : values.length = terms.length ∧ values ⊆ domain := by
+  induction terms generalizing values with
+  | nil => simp_all
+  | cons term rest ih =>
+    simp only [List.mapM_cons] at success
+    obtain ⟨value, first, left⟩ := Option.bind_eq_some_iff.mp success
+    obtain ⟨tail, remaining, result⟩ := Option.bind_eq_some_iff.mp left
+    have tailShape := ih (fun item present => supported item (List.mem_cons_of_mem _ present)) remaining
+    simpa [← Option.some.inj result, tailShape.1, tailShape.2] using
+      supported term (by simp) value first
+
+private theorem groundAtom_shape {domain : List String} {assignment : Assignment}
+    {atom : Q1.Atom} {ground : GroundAtom} (valid : AssignmentInDomain domain assignment)
+    (constants : ∀ name, .constant name ∈ atom.arguments → name ∈ domain)
+    (success : groundAtom assignment atom = some ground) :
+    ground.relation = atom.relation ∧ ground.arguments.length = atom.arguments.length ∧
+      ground.arguments ⊆ domain := by
+  obtain ⟨values, evaluated, result⟩ := Option.bind_eq_some_iff.mp success
+  rw [← Option.some.inj result]
+  refine ⟨rfl, mapM_shape ?_ evaluated⟩
+  intro term
+  cases term <;> grind [Q1.Term.value, AssignmentInDomain]
+
+private theorem oneStepConsequences_shape {rule : Rule} {facts : FactSet} {domain : List String}
+    {head : GroundAtom} (valid : FactsInDomain domain facts)
+    (constants : ∀ name, Term.constant name ∈ rule.head.arguments → name ∈ domain)
+    (derived : head ∈ rule.oneStepConsequences facts domain) :
+    head.relation = rule.head.relation ∧ head.arguments.length = rule.head.arguments.length ∧
+      head.arguments ⊆ domain := by
+  unfold Rule.oneStepConsequences at derived
+  obtain ⟨assignment, completed, grounded⟩ := List.mem_filterMap.mp derived
+  obtain ⟨before, joined, extended⟩ := List.mem_flatMap.mp completed
+  exact groundAtom_shape
+    (completeAssignment_inDomain (joinAtoms_inDomain valid before joined) assignment extended)
+    constants grounded
+
+private theorem constants_inProgramDomain {facts : FactSet} {atoms : List Q1.Atom}
+    {atom : Q1.Atom} {name : String} (present : atom ∈ atoms)
+    (constant : Term.constant name ∈ atom.arguments) : name ∈ programDomain facts atoms :=
+  List.mem_eraseDups.mpr (List.mem_append_right _ (List.mem_flatMap.mpr
+    ⟨atom, present, List.mem_filterMap.mpr ⟨Term.constant name, constant, rfl⟩⟩))
+
+private theorem facts_inProgramDomain (facts : FactSet) (atoms : List Q1.Atom) :
+    FactsInDomain (programDomain facts atoms) facts :=
+  fun fact known _ present =>
+    List.mem_eraseDups.mpr (List.mem_append_left _ (List.mem_eraseDups.mpr
+      (List.mem_flatMap.mpr ⟨fact, Std.HashSet.mem_toList.mpr known, present⟩)))
+
+private theorem deriveHeads_shape {rules : List Rule} {initial facts : FactSet} {head : GroundAtom}
+    (valid : FactsInDomain (programDomain initial (rules.flatMap Rule.atoms)) facts)
+    (derived : head ∈ deriveHeads rules (programDomain initial (rules.flatMap Rule.atoms)) facts) :
+    ∃ rule ∈ rules, head.relation = rule.head.relation ∧
+      head.arguments.length = rule.head.arguments.length ∧
+      head.arguments ⊆ programDomain initial (rules.flatMap Rule.atoms) := by
+  obtain ⟨rule, present, fired⟩ := List.mem_flatMap.mp derived
+  exact ⟨rule, present, oneStepConsequences_shape valid
+    (fun _ constant => constants_inProgramDomain
+      (List.mem_flatMap.mpr ⟨rule, present, by simp [Rule.atoms]⟩) constant) fired⟩
+
+private theorem deriveHeads_supported (rules : List Rule) (initial facts : FactSet)
+    (valid : FactsInDomain (programDomain initial (rules.flatMap Rule.atoms)) facts) :
+    let domain := programDomain initial (rules.flatMap Rule.atoms)
+    deriveHeads rules domain facts ⊆ candidateHeads domain (rules.map Rule.head) := by
+  intro domain head derived
+  obtain ⟨rule, present, relation, arity, names⟩ := deriveHeads_shape valid derived
+  exact List.mem_flatMap.mpr ⟨rule.head, List.mem_map_of_mem present,
+    List.mem_map.mpr ⟨head.arguments, by simpa only [arity] using mem_domainTuples names,
+      by cases head; simp_all⟩⟩
+
+private theorem mem_insertMany_iff {facts : FactSet} {heads : List GroundAtom} {head : GroundAtom} :
+    head ∈ facts.insertMany heads ↔ head ∈ facts ∨ head ∈ heads := by
+  simp [Std.HashSet.mem_insertMany_list]
+
+private theorem deriveHeads_preserves (rules : List Rule) (initial facts : FactSet)
+    (valid : FactsInDomain (programDomain initial (rules.flatMap Rule.atoms)) facts) :
+    let domain := programDomain initial (rules.flatMap Rule.atoms)
+    FactsInDomain domain (facts.insertMany (deriveHeads rules domain facts)) := by
+  intro domain fact known
+  exact (mem_insertMany_iff.mp known).elim (valid fact) fun derived =>
+    match deriveHeads_shape valid derived with
+    | ⟨_, _, _, _, names⟩ => names
+
+private theorem closedUnder_iff {rules : List Rule} {domain : List String} {facts : FactSet} :
+    ClosedUnder rules domain facts ↔ ∀ head ∈ deriveHeads rules domain facts, head ∈ facts := by
+  grind [ClosedUnder, deriveHeads]
+
+private theorem materialize_closed (facts : FactSet) (rules : List Rule) :
+    let domain := programDomain facts (rules.flatMap Rule.atoms)
+    ClosedUnder rules domain (materialize facts rules) := by
+  intro domain
+  apply closedUnder_iff.mpr
+  apply saturate_closed (candidates := candidateHeads domain (rules.map Rule.head))
+    (invariant := FactsInDomain domain)
+    (deriveHeads_supported rules facts) (deriveHeads_preserves rules facts)
+    (facts_inProgramDomain facts _)
+  simpa only [missingHeads, candidateHeads_length] using
+    List.length_filter_le (fun head => !facts.contains head) (candidateHeads domain (rules.map Rule.head))
+
+private theorem tuples_mono {first second : FactSet} (included : FactSubset first second)
+    (relation : String) : first.tuples relation ⊆ second.tuples relation := by
+  grind [F0.FactSet.tuples, FactSubset]
+
+private theorem joinAtoms_mono {first second : FactSet} (included : FactSubset first second)
+    (atoms : List Q1.Atom) : joinAtoms first atoms ⊆ joinAtoms second atoms := by
+  unfold joinAtoms
+  apply List.foldl_rel (r := fun left right => left ⊆ right)
+  · exact List.Subset.refl _
+  · exact fun atom _ _ _ includedAssignments _ joined =>
+      let ⟨assignment, assigned, matched⟩ := List.mem_flatMap.mp joined
+      let ⟨values, tuple, success⟩ := List.mem_filterMap.mp matched
+      List.mem_flatMap.mpr ⟨assignment, includedAssignments assigned,
+        List.mem_filterMap.mpr ⟨values, tuples_mono included atom.relation tuple, success⟩⟩
+
+private theorem deriveHeads_mono {first second : FactSet} (included : FactSubset first second)
+    (rules : List Rule) (domain : List String) :
+    deriveHeads rules domain first ⊆ deriveHeads rules domain second := by
+  simp only [deriveHeads, List.subset_def, List.mem_flatMap, Rule.oneStepConsequences,
+    List.mem_filterMap]
+  rintro _ ⟨rule, inProgram, assignment, ⟨before, joined, completed⟩, grounded⟩
+  have stillJoined := joinAtoms_mono included rule.premises joined
+  exact ⟨rule, inProgram, assignment, ⟨before, stillJoined, completed⟩, grounded⟩
+
+private theorem saturate_preserves {derive : FactSet → List GroundAtom} {invariant : FactSet → Prop}
+    (preserved : ∀ facts, invariant facts → invariant (facts.insertMany (derive facts)))
+    {facts : FactSet} {bound : Nat} (valid : invariant facts) :
+    invariant (saturate facts bound derive) := by
+  induction bound generalizing facts with
+  | zero => exact valid
+  | succ bound ih =>
+    by_cases stable : (derive facts).all facts.contains = true
+    · simpa [saturate, stable] using valid
+    · simpa [saturate, stable] using ih (preserved facts valid)
+
+/-- Materialization is the least closed fact set extending the input over its program domain. -/
+theorem materialize_isLeastClosed (facts : FactSet) (rules : List Rule) :
+    let domain := programDomain facts (rules.flatMap Rule.atoms)
+    let result := materialize facts rules
+    FactSubset facts result ∧ ClosedUnder rules domain result ∧
+      ∀ other, FactSubset facts other → ClosedUnder rules domain other → FactSubset result other := by
+  intro domain result
+  refine ⟨?_, materialize_closed facts rules, ?_⟩
+  · apply saturate_preserves (invariant := FactSubset facts)
+    · exact fun _ included _ present => mem_insertMany_iff.mpr (Or.inl (included present))
+    · exact fun _ present => present
+  · intro other includesInputs closed
+    apply saturate_preserves (invariant := fun current => FactSubset current other) ?_ includesInputs
+    intro current included atom present
+    rcases mem_insertMany_iff.mp present with known | derived
+    · exact included known
+    · exact closedUnder_iff.mp closed atom (deriveHeads_mono included rules domain derived)
 
 end LogicDsl.D1

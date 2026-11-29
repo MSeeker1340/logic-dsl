@@ -135,11 +135,17 @@ and direct, aggregate, reverse-order and earlier-language imports. The source
 commit hook also passed OKF validation, rebuilt Lean, and generated the book.
 
 Lean verifies termination of recursive syntax traversal using the existing
-syntax-child size lemma. The finite closure bound and stratification test have
-executable checks and explanatory arguments, but no separate theorem proves
-that their results coincide with an independently defined Datalog semantics.
-The evaluator uses straightforward joins and recomputes each request; efficient
-semi-naive evaluation and incremental maintenance remain outside S4.
+syntax-child size lemma. In D1/Evaluation.lean,
+`materialize_isLeastClosed` proves that materialization contains the input,
+is closed under every rule's one-step consequences, and is least among closed
+fact sets containing the input. Its proof justifies the finite candidate-head
+bound and uses monotonicity of positive premise matching. The theorem is stated
+against the implemented one-step rule semantics over the fixed program domain.
+D2's stratification check still has executable checks and an explanatory
+argument, but no separate theorem for its agreement with a declarative
+stratification semantics. The evaluator uses straightforward joins and
+recomputes each request; efficient semi-naive evaluation and incremental
+maintenance remain outside S4.
 
 ## Finite-domain rule variables
 
