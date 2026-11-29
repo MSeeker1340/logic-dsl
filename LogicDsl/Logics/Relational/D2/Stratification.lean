@@ -5,6 +5,10 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
+D1 can close all its positive rules together. D2 uses stratification because
+a negated premise tests for absence and must wait until the referenced
+relation is complete.
+
 A stratum is a level assigned to a relation. The head has to be at or
 above each positive premise's level and strictly above each negated
 premise's level. We can satisfy these inequalities exactly when no
