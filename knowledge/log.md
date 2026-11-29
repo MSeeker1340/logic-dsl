@@ -2,6 +2,9 @@
 
 ## 2026-11-29
 
+- Recorded S4 as implementation-complete with D2 stratification and
+  per-stratum correctness theorems as formalization follow-up in the
+  [roadmap](./project/roadmap.md) and [S4 record](./project/s4-progress.md).
 - Recorded Q1 formula checks and formula-defined relation actions in D1/D2,
   and clarified that their evaluations use the current rule closure in the
   [surface specification](./project/surface-language-specification.md#closed-sentence-checks)

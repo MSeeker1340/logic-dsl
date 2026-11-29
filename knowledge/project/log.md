@@ -2,6 +2,10 @@
 
 ## 2026-11-29
 
+- Closed the S4 implementation pass while recording D2's formalization gaps:
+  stratification correctness and least closure per stratum. Updated the
+  [roadmap](./roadmap.md) and [S4 record](./s4-progress.md) to distinguish
+  this follow-up from the completed implementation scope.
 - Added Q1 formula checks and formula-defined relation actions to D1/D2,
   evaluated against each language's current closure. Updated the [S4 record](./s4-progress.md)
   and [surface contract](./surface-language-specification.md#d1-and-d2).

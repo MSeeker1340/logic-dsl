@@ -155,6 +155,23 @@ stratification semantics. The evaluator uses straightforward joins and
 recomputes each request; efficient semi-naive evaluation and incremental
 maintenance remain outside S4.
 
+The S4 implementation pass is closed with this proof gap explicit. The
+roadmap records formalization as follow-up work, not as an incomplete
+implementation acceptance item. Two useful results would extend the present
+coverage:
+
+- **Stratification correctness:** prove that `stratify` succeeds exactly when
+  the dependency graph has no cycle through a negated premise, and that its
+  returned levels satisfy the positive and strict-negative constraints.
+- **Per-stratum least closure:** for a fixed completed lower-stratum fact set,
+  prove that `closeStratum` reaches the least extension closed under that
+  stratum's rules, including that its fuel bound suffices. Then prove that
+  `materialize` composes those closures in stratum order.
+
+D2 should not be assigned a single global least-fixed-point theorem like D1:
+negation makes the whole rule operator nonmonotone. Its natural result is the
+ordered composition of least closures with lower strata held fixed.
+
 ## Finite-domain rule variables
 
 The initial evaluator required every head and negative variable to occur in a
