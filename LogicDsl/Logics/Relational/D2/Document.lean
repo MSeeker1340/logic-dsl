@@ -28,23 +28,14 @@ syntax "#query" ident : d2Item
 -- Use the D1 grammar for positive documents when both entry points are imported.
 syntax (priority := 800) "dsl" "{" (d2Item ";")* "}" : command
 
-private structure DocumentContext where
-  signatures : F0.Context := {}
-  definitions : Std.HashMap String Q1.Formula := {}
-
-private def DocumentContext.tupleSignatures (context : DocumentContext) : F0.Context :=
-  context.signatures.filter fun name _ => !context.definitions.contains name
-
 private def elabDocument (items : Array (TSyntax `d2Item)) : CoreM Unit := do
-  let mut context : DocumentContext := {}
+  let mut context : Q1.DefinitionContext := {}
   let mut facts : F0.FactSet := {}
   let mut program := StratifiedProgram.empty
   for item in items do
     match item with
     | `(d2Item| $definition:q1Definition) =>
-      let (signatures, signature, body) ←
-        Q1.elabDefinition context.signatures context.tupleSignatures definition
-      context := { signatures, definitions := context.definitions.insert signature.name body }
+      context ← context.elabDefinition definition
     | `(d2Item| $declaration:f0Decl) =>
       let signatures ← F0.elabDeclaration context.signatures declaration
       context := { context with signatures }

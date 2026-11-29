@@ -44,18 +44,10 @@ A definition's header puts its output parameters in scope for the body.
 An unused parameter leaves its output position unconstrained. Each value
 in the active domain can fill that position whenever the body holds.
 
-`elabDefinition` checks the header against all the declared signatures.
-Atoms refer to recorded facts, so `baseSignatures` supplies the signatures
-available to the body. The document stores the elaborated formula in
-`definitions` under the same name as its signature.
+`DefinitionContext` keeps the declared signatures and the named formulas.
+Elaborating a definition checks its header against all declared names.
+`tupleSignatures` supplies the relations available to atoms in the body.
 -/
-
-private structure DocumentContext where
-  signatures : F0.Context := {}
-  definitions : Std.HashMap String Formula := {}
-
-private def DocumentContext.baseSignatures (context : DocumentContext) : F0.Context :=
-  context.signatures.filter fun name _ => !context.definitions.contains name
 
 /-!
 With a place to store each definition, we can now run the items in
@@ -70,20 +62,19 @@ and values.
 -/
 
 private def elabDocument (items : Array (TSyntax `q1Item)) : CoreM Unit := do
-  let mut context : DocumentContext := {}
+  let mut context : DefinitionContext := {}
   let mut facts : FactSet := {}
   for item in items do
     match item with
     | `(q1Item| $definition:q1Definition) =>
-      let (signatures, signature, body) ← elabDefinition context.signatures context.baseSignatures definition
-      context := { signatures, definitions := context.definitions.insert signature.name body }
+      context ← context.elabDefinition definition
     | `(q1Item| $declaration:f0Decl) =>
       let signatures ← F0.elabDeclaration context.signatures declaration
       context := { context with signatures }
     | `(q1Item| $source:f0Atom) =>
-      facts := facts.insert (← F0.elabAtom context.baseSignatures source)
+      facts := facts.insert (← F0.elabAtom context.tupleSignatures source)
     | `(q1Item| #check $source:q1Formula) =>
-      let formulaContext : FormulaContext := { signatures := context.baseSignatures, scope := [] }
+      let formulaContext : FormulaContext := { signatures := context.tupleSignatures, scope := [] }
       let formula ← elabFormula formulaContext source
       logInfoAt item (toString (formula.holds facts))
     | `(q1Item| #query $target:ident) =>

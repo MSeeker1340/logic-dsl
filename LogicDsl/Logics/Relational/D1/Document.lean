@@ -29,23 +29,14 @@ syntax "#query" ident : d1Item
 -- Earlier fragments can keep handling documents in their own grammar.
 syntax (priority := 900) "dsl" "{" (d1Item ";")* "}" : command
 
-private structure DocumentContext where
-  signatures : F0.Context := {}
-  definitions : Std.HashMap String Q1.Formula := {}
-
-private def DocumentContext.tupleSignatures (context : DocumentContext) : F0.Context :=
-  context.signatures.filter fun name _ => !context.definitions.contains name
-
 private def elabDocument (items : Array (TSyntax `d1Item)) : CoreM Unit := do
-  let mut context : DocumentContext := {}
+  let mut context : Q1.DefinitionContext := {}
   let mut facts : F0.FactSet := {}
   let mut rules : List Rule := []
   for item in items do
     match item with
     | `(d1Item| $definition:q1Definition) =>
-      let (signatures, signature, body) ←
-        Q1.elabDefinition context.signatures context.tupleSignatures definition
-      context := { signatures, definitions := context.definitions.insert signature.name body }
+      context ← context.elabDefinition definition
     | `(d1Item| $declaration:f0Decl) =>
       let signatures ← F0.elabDeclaration context.signatures declaration
       context := { context with signatures }

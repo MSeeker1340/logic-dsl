@@ -207,6 +207,15 @@ Except.error "relation 'Works' expects 2 arguments, got 1"
 
 end Examples
 
+/-- Declared relation signatures and the bodies of formula-defined relations. -/
+structure DefinitionContext where
+  signatures : F0.Context := {}
+  definitions : Std.HashMap String Formula := {}
+
+/-- Signatures of relations represented by tuples in the fact set used for evaluation. -/
+def DefinitionContext.tupleSignatures (context : DefinitionContext) : F0.Context :=
+  context.signatures.filter fun name _ => !context.definitions.contains name
+
 /-- Check a definition's header against all declared signatures and its body against the
 signatures available to formula atoms. Return the extended signatures and the checked definition. -/
 def elabDefinition (signatures tupleSignatures : F0.Context)
@@ -219,6 +228,12 @@ def elabDefinition (signatures tupleSignatures : F0.Context)
   let signature ← F0.lookupRelation signatures relation
   let body ← elabFormula { signatures := tupleSignatures, scope := signature.labels } formula
   return (signatures, signature, body)
+
+/-- Extend the context with a checked formula definition. -/
+def DefinitionContext.elabDefinition (context : DefinitionContext)
+    (source : TSyntax `q1Definition) : CoreM DefinitionContext := do
+  let (signatures, signature, body) ← Q1.elabDefinition context.signatures context.tupleSignatures source
+  return { signatures, definitions := context.definitions.insert signature.name body }
 
 /-!
 We have recovered the formula we built by hand in §2.1. What will the
