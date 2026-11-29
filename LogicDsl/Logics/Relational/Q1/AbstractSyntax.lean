@@ -51,12 +51,6 @@ structure Atom where
   arguments : List Term
   deriving Repr
 
-/-- Does the atom use this variable as an argument? -/
-def Atom.hasVariable (atom : Atom) (name : String) : Bool :=
-  atom.arguments.any fun
-    | .constant _ => false
-    | .variable variableName => variableName == name
-
 #eval (⟨"Located", [.variable "org", .constant "nz"]⟩ : Atom)
 -- { relation := "Located", arguments := [LogicDsl.Q1.Term.variable "org", LogicDsl.Q1.Term.constant "nz"] }
 

@@ -77,7 +77,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Relational.D2.Grammar "Writing negated atoms" (level := 3)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.D2.Elaboration "Checking safe negation" (level := 3)}
+{includeLiterate "." LogicDsl.Logics.Relational.D2.Elaboration "Elaborating negated premises" (level := 3)}
 
 {includeLiterate "." LogicDsl.Logics.Relational.D2.Stratification "Checking dependencies" (level := 3)}
 

@@ -1,5 +1,12 @@
 # Update Log
 
+## 2026-11-29
+
+- Removed D1/D2 range restriction. Rule variables now range over the finite
+  domain of values in visible facts and rules; D2 shares that domain across
+  strata. See the [S4 record](./s4-progress.md#finite-domain-rule-variables)
+  and [surface contract](./surface-language-specification.md#d1-and-d2).
+
 ## 2026-11-28
 
 - Completed the S4 implementation handoff for positive and stratified

@@ -5,7 +5,7 @@ set_option doc.verso.suggestions false
 
 /-!
 A D2 rule also lists the atoms whose absence it requires.
-Its positive premises still supply the assignment used throughout the rule.
+The universal prefix binds variables across all premises and the head.
 -/
 
 namespace LogicDsl.D2

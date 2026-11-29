@@ -230,7 +230,10 @@ Q1's `q1Atom` notation is reused for rule atoms. A D1 body is a nonempty flat
 sequence of positive atoms joined by `∧`; D2 also permits negated atoms in
 that sequence. Rule bodies are premise lists rather than nested Q1 formulas:
 they do not admit existential binders or grouping parentheses. Parentheses
-still delimit each atom's argument list.
+still delimit each atom's argument list. Variables in an explicit `∀` prefix
+range over the finite set of names in the facts and visible rules. They need
+not occur in positive premises: remaining assignments are enumerated before
+the head is derived or a negated premise is checked.
 [Soufflé rules](https://souffle-lang.github.io/rules) · [Soufflé output directives](https://souffle-lang.github.io/directives#output-directive)
 
 | Logic DSL | Soufflé |

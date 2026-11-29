@@ -10,9 +10,10 @@ timestamp: 2026-11-28T00:00:00Z
 
 **The S4 implementation pass is complete.** D1 adds positive universally
 quantified rules to the relational facts vocabulary and repeatedly derives
-consequences to a least fixed point. D2 adds safe, stratified negation, which
-checks absence only after the referenced relation is complete. The semantic
-ideas are developed in the [Datalog theory article](../theory/datalog.md).
+consequences to a least fixed point over a finite program domain. D2 adds
+stratified negation, which checks absence only after the referenced relation
+is complete. The [Datalog theory article](../theory/datalog.md) develops the
+semantic ideas.
 
 ## The chapter's program
 
@@ -63,28 +64,32 @@ them into positive and negative premises. Neither Datalog grammar adds a
 second conjunction tree or accepts existential rule bodies.
 
 - Rule variables are introduced by an optional `∀` prefix. Identifiers in
-  scope elaborate to variables; other identifiers and quoted strings are
-  constants. Variables not written in the prefix are therefore not implicit
-  rule variables.
+  scope elaborate to variables, quoted strings are constants, and an
+  identifier outside the scope is rejected. Variables not written in the
+  prefix are therefore not implicit rule variables. Every bound variable
+  ranges over the fixed program domain:
+  names in the facts and in all rules visible at that request. Thus positive
+  premises narrow the assignments but do not determine the full range.
 - D1 bodies are nonempty flat lists of positive atoms joined by `∧`, followed
   by one positive head. Grouping parentheses and existential binders are not
   part of the Datalog rule grammar. D1 computes transitive closure from base
   and recursive rules. Its `#check` handles ground atoms and its `#query Name`
   reports the named relation's tuples with signature labels.
-- D2 adds `¬` before a body atom. Every variable used in the head or a
-  negative premise must occur in a positive premise. Unused explicit binders
-  are allowed. Its body is also a flat list, with no formula grouping. The
-  positive occurrence supplies a value before the absence test runs.
+- D2 adds `¬` before a body atom. Variables in a head or negative premise
+  need not occur in a positive premise; unbound values are enumerated from
+  the program domain before the absence test. Its body is also a flat list,
+  with no formula grouping.
 - For each rule, a body-to-head dependency is weak for a positive premise and
   strict for a negative one. D2 relaxes the resulting level constraints and
   rejects the program if any remain violated, which detects direct and
   indirect cycles through negation. Each new rule is checked against the
   current program before it enters the document context.
-- D1 joins positive premises against the facts known in the current round and
-  repeats until no tuples are added. The round bound is the sum, over rule
-  heads, of the candidate domain size raised to the head arity. The candidate
-  values come from the asserted facts and constants in rule heads; positive
-  matching supplies values for head variables.
+- D1 joins positive premises against the facts known in the current round,
+  extends the partial matches with values for remaining binders from the
+  fixed program domain, and repeats until no tuples are added. The round
+  bound is the sum, over rule heads, of the domain size raised to the head
+  arity. The domain includes constants from all rule atoms, even constants
+  that occur only in a body.
 - D2 evaluates levels in order. A negative relation is completed at a lower
   level before its absence is tested; same-level positive rules are closed
   together. Each request recomputes results from the facts and rules visible
@@ -105,7 +110,7 @@ aggregate, and reverse-order imports, alongside F0/Q1/Q1S compatibility. Those
 checks exercised six `Reach` rows and three then zero `Allowed` rows with both
 asserted and derived blockages, repeated-variable matching, nullary and ground
 rules, two levels of negation, negation appearing before positive premises,
-and diagnostics for unsafe variables, unknown relations, arity errors,
+and diagnostics for unbound variables, unknown relations, arity errors,
 duplicate binders, and negative dependency cycles.
 
 Revision `93e39fe` removes the derived blockage from the D2 example; its
@@ -128,3 +133,24 @@ executable checks and explanatory arguments, but no separate theorem proves
 that their results coincide with an independently defined Datalog semantics.
 The evaluator uses straightforward joins and recomputes each request; efficient
 semi-naive evaluation and incremental maintenance remain outside S4.
+
+## Finite-domain rule variables
+
+The initial evaluator required every head and negative variable to occur in a
+positive premise. That was a range-restriction choice, not a consequence of
+universal quantification. The finite-domain revision removes that restriction.
+Each request now fixes a universe from the constants in its asserted facts and
+visible rules. Positive matching supplies some values; the evaluator
+enumerates every remaining binder over that universe before building a head
+or testing negation. D2 uses the same universe across all strata, including
+constants mentioned only in later strata.
+
+An empty universe gives a quantified rule no instances, while a ground rule
+still has one empty assignment. The executable D1 example shows a head-only
+variable producing no tuple before any name is present, then `a` after a fact
+introduces that value. Focused checks also covered head-only Cartesian
+enumeration, negative-only variables, rule constants that add domain values,
+ground and quantified nullary rules, and the existing five-then-two `Allowed`
+results. The focused D1/D2/Book and default Lean builds passed. Direct and
+aggregate checks covered these cases; the current source revision records the
+checked implementation.

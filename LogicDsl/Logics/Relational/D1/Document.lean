@@ -66,6 +66,17 @@ dsl {
   --  {src: "b", dst: "c"}, {src: "b", dst: "d"}, {src: "c", dst: "d"}]
 }
 
+dsl {
+  def Ready();
+  def Vertex(node);
+  def Candidate(node);
+  Ready();
+  ∀ node, Ready() → Candidate(node);
+  #query Candidate; -- []
+  Vertex("a");
+  #query Candidate; -- [{node: "a"}]
+}
+
 end Examples
 
 end LogicDsl.D1

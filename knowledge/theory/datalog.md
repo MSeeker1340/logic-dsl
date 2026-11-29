@@ -25,8 +25,10 @@ A positive rule has the form
 ```
 
 where the `Bᵢ` and `H` are relation atoms. The variables are universally
-quantified: every assignment that makes every premise true supplies a
-conclusion. A rule whose premises use only input relations is a base rule; a
+quantified over a finite program domain: the names occurring in the input
+facts and in the rules visible at the request. Every assignment in that
+domain that makes every premise true supplies a conclusion. A rule whose
+premises use only input relations is a base rule; a
 rule whose premises include a recursively defined relation can extend the
 result in later rounds.
 
@@ -63,13 +65,16 @@ It does not contain `(x,x)` unless the input and rules derive such a pair.
 
 To keep this computation finite, the S4 rule language admits relation atoms,
 conjunction, one head atom, and constants or variables as arguments. It adds no
-function symbols, arithmetic, disjunction, or rule constructors. Each rule's
-head and negative variables must occur in a positive premise; that premise
-provides a value for them from a finite relation. This is the range-restriction
-condition used by the implementation. It is a small, explicit contract rather
-than a claim that all Datalog systems use exactly these rules. Soufflé also
-supports extensions such as arithmetic, which can permit nonterminating
-programs ([tutorial](https://souffle-lang.github.io/tutorial#introduction-to-datalog)).
+function symbols, arithmetic, disjunction, or rule constructors. Every
+universally bound variable ranges over the finite program domain, even when it
+appears only in the head or in a negated premise. Positive-premise matching
+narrows the assignments; it does not define their range. The domain includes
+constants in rule bodies, heads, and negated premises, so a value mentioned by
+a rule is available even if it does not occur in an asserted tuple. A rule
+with an empty domain has no instances when it has universal binders; a ground
+rule still has its one assignment. Soufflé also supports extensions such as
+arithmetic, which can permit nonterminating programs
+([tutorial](https://souffle-lang.org/tutorial#introduction-to-datalog)).
 
 ## Negation and strata
 
@@ -108,10 +113,10 @@ The initial answers are the reachable pairs ending at `c` or `d`; paths ending
 at `b` are excluded. After asserting `Blocked("d")`, only the paths ending at
 `c` remain.
 
-Range restriction and stratification address separate problems. Range
-restriction ensures a positive body supplies every value needed by a head or
-negative premise. Stratification ensures a negative test reads a completed
-relation. Passing one check does not imply the other.
+Finite-domain quantification and stratification address separate problems.
+The domain makes every rule's universal assignments finite. Stratification
+ensures a negative test reads a completed relation. One does not imply the
+other.
 
 ## Scope of the implementation
 

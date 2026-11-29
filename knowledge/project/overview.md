@@ -47,7 +47,7 @@ flowchart TD
 
     subgraph Rules["Rules and logic programming"]
         D1["D1 · Positive Datalog<br/>rules, recursion, least fixed point"]
-        D2["D2 · Stratified Datalog<br/>safe negation, dependency strata"]
+        D2["D2 · Stratified Datalog<br/>negation, dependency strata"]
         P1["P1 · Pure Horn / mini-Prolog<br/>compound terms, unification, goal search"]
         D1 -->|"add stratified negation"| D2
         D1 -.->|"extend terms; switch evaluation strategy"| P1
@@ -124,7 +124,7 @@ are written with `#check`.
 | Fragment | Question | Meaning of the result |
 |---|---|---|
 | Conjunctive queries (Q1, Q1S) | Which assignments match these facts? | Answers form a set over the finite active domain. Repeated variables require the same value, and existential witnesses can be omitted from the output. In Q1S, argument sorts constrain assignments. |
-| Datalog (D1, D2) | Which facts follow from these inputs and rules? | Function-free, range-restricted positive rules yield a least fixed point over a finite ground universe. D2 admits safe negation evaluated by strata. [Semantics](../theory/datalog.md) · [Implementation](./s4-progress.md) |
+| Datalog (D1, D2) | Which facts follow from these inputs and rules? | Function-free positive rules yield a least fixed point over the finite domain of input and rule constants. D2 admits stratified negation. [Semantics](../theory/datalog.md) · [Implementation](./s4-progress.md) |
 | Horn programming (P1) | Which substitutions solve this goal? | Search uses fresh clause variables and unification of finite terms with an occurs-check. Search order affects which answers are found. Reaching a resource limit leaves the goal unresolved. |
 | Relational algebra and finite modeling (R1, M1) | What relation does an expression denote? Which structures satisfy these constraints? | R1 evaluates expressions over supplied relations. M1 searches a stated finite scope for a model or a counterexample. |
 | Description logics (O1, O2) | What follows from these axioms and assertions? | A consequence holds in every model. Domains are nonempty, can contain unnamed elements, and can interpret distinct individual names as the same element. |

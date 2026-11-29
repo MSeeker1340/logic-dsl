@@ -1,5 +1,11 @@
 # Update Log
 
+## 2026-11-29
+
+- Replaced range restriction with finite-domain universal assignment in the
+  [Datalog account](./datalog.md), matching the S4 evaluator's rule-variable
+  semantics.
+
 ## 2026-11-28
 
 - Added an account of positive Datalog closure, finite fixed-point iteration,
