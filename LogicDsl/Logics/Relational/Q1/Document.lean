@@ -44,12 +44,10 @@ A definition's header puts its output parameters in scope for the body.
 An unused parameter leaves its output position unconstrained. Each value
 in the active domain can fill that position whenever the body holds.
 
-`elabDefinition` follows the pattern of `elabDeclaration`. It takes
-the current context and the parsed definition, then returns the extended
-context. It reuses F0's declaration elaborator to register the signature
-in `signatures` and stores the formula in `definitions` under the same
-relation name. Atoms refer to recorded facts, so `baseSignatures` gives
-them the signatures of relations without definitions.
+`elabDefinition` checks the header against all the declared signatures.
+Atoms refer to recorded facts, so `baseSignatures` supplies the signatures
+available to the body. The document stores the elaborated formula in
+`definitions` under the same name as its signature.
 -/
 
 private structure DocumentContext where
@@ -58,19 +56,6 @@ private structure DocumentContext where
 
 private def DocumentContext.baseSignatures (context : DocumentContext) : F0.Context :=
   context.signatures.filter fun name _ => !context.definitions.contains name
-
-private def elabDefinition (context : DocumentContext)
-    (source : TSyntax `q1Definition) : CoreM DocumentContext := do
-  let `(q1Definition| $header:f0Decl := $formula:q1Formula) := source
-    | throwErrorAt source "expected a relation definition"
-  let `(f0Decl| def $relation:ident ($_:ident,*)) := header
-    | throwErrorAt header "expected a relation signature"
-  let signatures ← F0.elabDeclaration context.signatures header
-  let signature ← F0.lookupRelation signatures relation
-  let formulaContext : FormulaContext :=
-    { signatures := context.baseSignatures, scope := signature.labels }
-  let body ← elabFormula formulaContext formula
-  return { signatures, definitions := context.definitions.insert signature.name body }
 
 /-!
 With a place to store each definition, we can now run the items in
@@ -90,7 +75,8 @@ private def elabDocument (items : Array (TSyntax `q1Item)) : CoreM Unit := do
   for item in items do
     match item with
     | `(q1Item| $definition:q1Definition) =>
-      context ← elabDefinition context definition
+      let (signatures, signature, body) ← elabDefinition context.signatures context.baseSignatures definition
+      context := { signatures, definitions := context.definitions.insert signature.name body }
     | `(q1Item| $declaration:f0Decl) =>
       let signatures ← F0.elabDeclaration context.signatures declaration
       context := { context with signatures }

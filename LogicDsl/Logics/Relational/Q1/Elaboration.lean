@@ -207,6 +207,19 @@ Except.error "relation 'Works' expects 2 arguments, got 1"
 
 end Examples
 
+/-- Check a definition's header against all declared signatures and its body against the
+signatures available to formula atoms. Return the extended signatures and the checked definition. -/
+def elabDefinition (signatures tupleSignatures : F0.Context)
+    (source : TSyntax `q1Definition) : CoreM (F0.Context × F0.Signature × Formula) := do
+  let `(q1Definition| $header:f0Decl := $formula:q1Formula) := source
+    | throwErrorAt source "expected a relation definition"
+  let `(f0Decl| def $relation:ident ($_:ident,*)) := header
+    | throwErrorAt header "expected a relation signature"
+  let signatures ← F0.elabDeclaration signatures header
+  let signature ← F0.lookupRelation signatures relation
+  let body ← elabFormula { signatures := tupleSignatures, scope := signature.labels } formula
+  return (signatures, signature, body)
+
 /-!
 We have recovered the formula we built by hand in §2.1. What will the
 `dsl` elaborator need to answer a request about it? Given Alice or Ben

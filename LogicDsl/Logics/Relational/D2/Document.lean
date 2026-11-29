@@ -35,17 +35,6 @@ private structure DocumentContext where
 private def DocumentContext.tupleSignatures (context : DocumentContext) : F0.Context :=
   context.signatures.filter fun name _ => !context.definitions.contains name
 
-private def elabDefinition (context : DocumentContext)
-    (source : TSyntax `q1Definition) : CoreM DocumentContext := do
-  let `(q1Definition| $header:f0Decl := $formula:q1Formula) := source
-    | throwErrorAt source "expected a relation definition"
-  let `(f0Decl| def $relation:ident ($_:ident,*)) := header
-    | throwErrorAt header "expected a relation signature"
-  let signatures ← F0.elabDeclaration context.signatures header
-  let signature ← F0.lookupRelation signatures relation
-  let body ← Q1.elabFormula { signatures := context.tupleSignatures, scope := signature.labels } formula
-  return { signatures, definitions := context.definitions.insert signature.name body }
-
 private def elabDocument (items : Array (TSyntax `d2Item)) : CoreM Unit := do
   let mut context : DocumentContext := {}
   let mut facts : F0.FactSet := {}
@@ -53,7 +42,9 @@ private def elabDocument (items : Array (TSyntax `d2Item)) : CoreM Unit := do
   for item in items do
     match item with
     | `(d2Item| $definition:q1Definition) =>
-      context ← elabDefinition context definition
+      let (signatures, signature, body) ←
+        Q1.elabDefinition context.signatures context.tupleSignatures definition
+      context := { signatures, definitions := context.definitions.insert signature.name body }
     | `(d2Item| $declaration:f0Decl) =>
       let signatures ← F0.elabDeclaration context.signatures declaration
       context := { context with signatures }
