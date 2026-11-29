@@ -19,19 +19,13 @@ open LogicDsl.Utilities (identifierName distinctNames)
 def elabBinders (binders : Array Ident) : CoreM (List String) :=
   distinctNames binders fun name => m!"duplicate rule binder '{name}'"
 
-private def variables (atom : Q1.Atom) : List String :=
-  atom.arguments.filterMap fun
-    | .variable name => some name
-    | .constant _ => none
-
-/-- Require each head or negative variable to occur in a positive premise. -/
-def checkSafety (binders : Array Ident) (positive restricted : List Q1.Atom) : CoreM Unit := do
-  let positiveVariables := positive.flatMap variables
-  let restrictedVariables := restricted.flatMap variables
-  for binder in binders do
-    let name := identifierName binder
-    if restrictedVariables.contains name && !positiveVariables.contains name then
-      throwErrorAt binder "unsafe variable '{name}': must occur in a positive premise"
+/-- Require a bound variable used in the head to occur in a positive premise. -/
+def checkHeadSafety (binder : Ident) (positive : List Q1.Atom) (head : Q1.Atom) : CoreM Unit :=
+  let name := identifierName binder
+  if head.hasVariable name && !(positive.any (·.hasVariable name)) then
+    throwErrorAt binder "unsafe variable '{name}': must occur in a positive premise"
+  else
+    pure ()
 
 private def elabBody (context : Q1.FormulaContext) (source : TSyntax `d1Body) :
     CoreM (List Q1.Atom) := do
@@ -57,7 +51,8 @@ def elabRule (signatures : F0.Context) (source : TSyntax `d1Rule) : CoreM Rule :
   let context : Q1.FormulaContext := { signatures, scope }
   let premises ← elabBody context body
   let head ← Q1.elabAtom context head
-  checkSafety binders premises [head]
+  for binder in binders do
+    checkHeadSafety binder premises head
   return ⟨premises, head⟩
 
 end LogicDsl.D1
