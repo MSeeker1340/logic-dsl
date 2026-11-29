@@ -108,9 +108,10 @@ def materialize (facts : FactSet) (rules : List Rule) : FactSet :=
 # Why materialization reaches the least fixed point
 
 Fix the rules and the domain computed from the input. One round preserves
-the current facts and adds the heads it derives. A fact set is closed when
-every such head already belongs to it. Another round then leaves its
-membership unchanged, so it is a fixed point.
+the current facts and adds the heads it derives. `FactSubset` compares sets
+by which facts they contain. `ClosedUnder` says every head from another
+round already belongs to the set. Such a round leaves membership
+unchanged, which makes the set a fixed point.
 
 To show that the round bound suffices, count the possible heads that are
 still absent. Every round that adds a fact decreases this count. To show
@@ -128,6 +129,13 @@ def FactSubset (first second : FactSet) : Prop :=
 def ClosedUnder (rules : List Rule) (domain : List String) (facts : FactSet) : Prop :=
   ∀ rule ∈ rules, ∀ head ∈ rule.oneStepConsequences facts domain, head ∈ facts
 
+/-!
+Suppose we have a list of candidates containing every head a round can
+derive. Inserting the derived heads cannot make an existing fact absent.
+If the round adds a fact, at least one entry also disappears from the list
+of missing heads. Thus the length of that list strictly decreases.
+-/
+
 private def missingHeads (candidates : List GroundAtom) (facts : FactSet) : List GroundAtom :=
   candidates.filter fun head => !facts.contains head
 
@@ -137,6 +145,7 @@ private theorem missingHeads_decrease {candidates heads : List GroundAtom} {fact
   obtain ⟨head, derived, absent⟩ := List.all_eq_false.mp grows
   have pending : head ∈ missingHeads candidates facts := by
     simp [missingHeads, supported derived, absent]
+  -- An entry still missing after insertion was also missing before it.
   have filterAgain : missingHeads candidates (facts.insertMany heads) =
       (missingHeads candidates facts).filter (fun atom => !(facts.insertMany heads).contains atom) := by
     simp only [missingHeads, List.filter_filter]
@@ -144,8 +153,18 @@ private theorem missingHeads_decrease {candidates heads : List GroundAtom} {fact
     grind
   rw [filterAgain]
   apply Nat.lt_of_le_of_ne (List.length_filter_le _ _)
+  -- Equal lengths would mean that the newly inserted head passed the filter.
   intro sameLength
   simpa [derived] using (List.length_filter_eq_length_iff.mp sameLength) head pending
+
+/-!
+The rounds remaining must cover the number of missing candidates. At zero
+rounds, every candidate is already present. With rounds left, the loop
+either confirms closure directly or spends one round and decreases the
+number still missing. The invariant in `saturate_closed` keeps the candidate
+list valid in every round. For `materialize`, this will be the condition that
+all facts use names from the program domain.
+-/
 
 private theorem saturate_closed {derive : FactSet → List GroundAtom}
     {candidates : List GroundAtom} {invariant : FactSet → Prop}
@@ -169,8 +188,18 @@ private theorem saturate_closed {derive : FactSet → List GroundAtom}
     · simpa [saturate, stable, Std.HashSet.contains_iff_mem] using List.all_eq_true.mp stable
     · have decrease := missingHeads_decrease (supported facts valid)
         (Bool.eq_false_of_ne_true stable)
+      -- Both the remaining round budget and the missing count decrease.
       have nextEnough : (missingHeads candidates (facts.insertMany (derive facts))).length ≤ bound := by omega
       simpa [saturate, stable] using ih (preserved facts valid) nextEnough
+
+/-!
+To obtain the candidate list, enumerate every tuple of the right arity over
+the domain for each rule head. Each argument has one choice per domain name,
+and arity zero contributes the one empty tuple. The list may include heads
+a rule can never derive and may repeat a candidate. Its length still
+matches `headTupleBound` and gives a sufficient round budget. The evaluator
+computes that numerical bound without enumerating the candidates.
+-/
 
 private def domainTuples (domain : List String) : Nat → List (List String)
   | 0 => [[]]
@@ -198,6 +227,15 @@ private def candidateHeads (domain : List String) (heads : List Q1.Atom) : List 
 private theorem candidateHeads_length (domain : List String) (heads : List Q1.Atom) :
     (candidateHeads domain heads).length = headTupleBound domain heads := by
   simp [candidateHeads, headTupleBound, List.length_flatMap, domainTuples_length]
+
+/-!
+We next show that rule evaluation uses only domain names. For a fact this
+means each tuple entry is in the domain. For an assignment it means every
+successful lookup returns a domain name. Matching can keep an old binding
+or copy a value from a fact tuple. Completing an assignment can also pick
+a name directly from the domain. Each operation preserves the assignment
+condition when started with an empty assignment or one that already meets it.
+-/
 
 private def AssignmentInDomain (domain : List String) (assignment : Assignment) : Prop :=
   ∀ ⦃name value : String⦄, assignment[name]? = some value → value ∈ domain
@@ -248,6 +286,7 @@ private theorem foldl_preserves {α β : Type} {step : β → α → β} {invari
     (items : List α) {initial : β} (valid : invariant initial)
     (preserved : ∀ item ∈ items, ∀ accum, invariant accum → invariant (step accum item)) :
     invariant (items.foldl step initial) :=
+  -- Relate the accumulator to Unit so the relation asserts only its invariant.
   List.foldl_rel (r := fun accum (_ : Unit) => invariant accum) (g := fun _ _ => ()) (b := ())
     valid (fun item present accum _ => preserved item present accum)
 
@@ -277,6 +316,14 @@ private theorem completeAssignment_inDomain {domain binders : List String} {befo
   · simp only [List.forall_mem_flatMap, List.forall_mem_map]
     exact fun _ _ _ assigned candidate present _ fromDomain =>
       insertAssignment_inDomain (assigned candidate present) fromDomain
+
+/-!
+Grounding a head keeps its relation name and gives one value per argument.
+Variables get those values from the completed assignment. Constants get
+them from the head itself, and `programDomain` includes names in rule atoms.
+Together these facts give the relation, arity, and domain membership needed
+to find each derived head in `candidateHeads`.
+-/
 
 private theorem mapM_shape {α β : Type} {f : α → Option β} {domain values : List β}
     {terms : List α} (supported : ∀ term ∈ terms, ∀ value, f term = some value → value ∈ domain)
@@ -353,6 +400,14 @@ private theorem mem_insertMany_iff {facts : FactSet} {heads : List GroundAtom} {
     head ∈ facts.insertMany heads ↔ head ∈ facts ∨ head ∈ heads := by
   simp [Std.HashSet.mem_insertMany_list]
 
+/-!
+The initial facts use names from `programDomain` by construction. After a
+round, old facts still satisfy that condition and every inserted head does
+too. This invariant lets us apply `saturate_closed` with the candidate list
+and its length bound. Since the loop derives heads from all rules together,
+closure for that list is equivalent to closure for each rule separately.
+-/
+
 private theorem deriveHeads_preserves (rules : List Rule) (initial facts : FactSet)
     (valid : FactsInDomain (programDomain initial (rules.flatMap Rule.atoms)) facts) :
     let domain := programDomain initial (rules.flatMap Rule.atoms)
@@ -378,6 +433,14 @@ private theorem materialize_closed (facts : FactSet) (rules : List Rule) :
   simpa only [missingHeads, candidateHeads_length] using
     List.length_filter_le (fun head => !facts.contains head) (candidateHeads domain (rules.map Rule.head))
 
+/-!
+For leastness, fix the rules and domain and enlarge only the fact set. Every
+old relation tuple is still available, so at each premise the same tuple
+can extend the same assignment. After the join, binder completion and
+grounding make the same choices available. The larger fact set therefore
+derives every head the smaller one does.
+-/
+
 private theorem tuples_mono {first second : FactSet} (included : FactSubset first second)
     (relation : String) : first.tuples relation ⊆ second.tuples relation := by
   grind [F0.FactSet.tuples, FactSubset]
@@ -385,6 +448,7 @@ private theorem tuples_mono {first second : FactSet} (included : FactSubset firs
 private theorem joinAtoms_mono {first second : FactSet} (included : FactSubset first second)
     (atoms : List Q1.Atom) : joinAtoms first atoms ⊆ joinAtoms second atoms := by
   unfold joinAtoms
+  -- After each premise, the assignments from the first fold are in the second.
   apply List.foldl_rel (r := fun left right => left ⊆ right)
   · exact List.Subset.refl _
   · exact fun atom _ _ _ includedAssignments _ joined =>
@@ -401,6 +465,16 @@ private theorem deriveHeads_mono {first second : FactSet} (included : FactSubset
   rintro _ ⟨rule, inProgram, assignment, ⟨before, joined, completed⟩, grounded⟩
   have stillJoined := joinAtoms_mono included rule.premises joined
   exact ⟨rule, inProgram, assignment, ⟨before, stillJoined, completed⟩, grounded⟩
+
+/-!
+The final theorem combines three claims. The input stays included because
+insertion keeps existing facts. Closure is `materialize_closed`. For
+leastness, start inside any closed superset of the input, using the same
+domain throughout. By monotonicity, a head derived from the current facts
+is also derivable in that superset, so closure guarantees it is already
+there. The round induction in `saturate_preserves` carries both inclusion
+arguments through the whole loop.
+-/
 
 private theorem saturate_preserves {derive : FactSet → List GroundAtom} {invariant : FactSet → Prop}
     (preserved : ∀ facts, invariant facts → invariant (facts.insertMany (derive facts)))
@@ -420,6 +494,7 @@ theorem materialize_isLeastClosed (facts : FactSet) (rules : List Rule) :
     FactSubset facts result ∧ ClosedUnder rules domain result ∧
       ∀ other, FactSubset facts other → ClosedUnder rules domain other → FactSubset result other := by
   intro domain result
+  -- Closure is already proved. The two remaining goals are inclusions.
   refine ⟨?_, materialize_closed facts rules, ?_⟩
   · apply saturate_preserves (invariant := FactSubset facts)
     · exact fun _ included _ present => mem_insertMany_iff.mpr (Or.inl (included present))
