@@ -74,6 +74,9 @@ we can combine the binders in one prefix. The shorter spelling
 
 syntax "∃ " ident+ ", " q1Formula:0 : q1Formula
 
+declare_syntax_cat q1Definition
+syntax f0Decl " := " q1Formula : q1Definition
+
 /-!
 Lean's `ident+` requires at least one name. After the comma,
 `q1Formula:0` starts a formula parse at minimum precedence `0`.

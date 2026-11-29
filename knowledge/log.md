@@ -2,6 +2,10 @@
 
 ## 2026-11-29
 
+- Recorded Q1 formula checks and formula-defined relation actions in D1/D2,
+  and clarified that their evaluations use the current rule closure in the
+  [surface specification](./project/surface-language-specification.md#closed-sentence-checks)
+  and [S4 record](./project/s4-progress.md).
 - Recorded the user's deferred concern about D1 proof complexity, the current
   suspected contributors, and the full program-universe termination account
   in the [S4 project record](./project/s4-progress.md#deferred-review-d1-proof-complexity)

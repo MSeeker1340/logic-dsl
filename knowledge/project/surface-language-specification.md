@@ -3,7 +3,7 @@ type: Language Design
 title: "Logic DSL Surface Language Specification"
 description: "Specifies conventions shared across the language family and illustrates them with examples from individual fragments."
 tags: ["surface-syntax", "language-lineage", "examples"]
-timestamp: 2026-11-28T08:57:00Z
+timestamp: 2026-11-29T00:00:00Z
 ---
 
 # Surface language specification
@@ -141,9 +141,9 @@ model and has its own result contract.
 
 `#check sentence;` asks whether a closed sentence holds under the
 reasoning contract of the current context. A ground atom holds when its
-tuple has been asserted for its relation. A closed conjunctive formula is
-evaluated over the visible facts. D1/D2 support `#check` for ground atoms
-against their computed rule closure. A P1
+tuple is among the available facts. A closed conjunctive formula is
+evaluated over the visible facts. D1/D2 accept any closed Q1 formula and
+evaluate it against the rule closure available at that document position. A P1
 check would search for a proof of a closed goal and report a resource limit
 as an inconclusive result. R1's relation-valued expressions serve as inputs
 to the constraints introduced by M1.
@@ -223,9 +223,13 @@ the variable takes precedence over a constant with the same spelling.
 
 ## D1 and D2
 
-Declare signatures with `def` and write each rule as a sentence. The first two
-rules express reachability in D1. The last rule adds a stratified absence test
-in D2. The request asks for all columns of `Allowed` in signature order.
+Declare signatures with `def` and write each rule as a sentence. The Q1
+formula-definition action, `def Name(outputs) := q1Formula;`, is also available
+in D1 and D2; its named query evaluates the formula against the current rule
+closure. The independent `#check q1Formula;` action tests a closed formula
+against that same closure. The first two rules express reachability in D1. The
+last rule adds a stratified absence test in D2. The request asks for all
+columns of `Allowed` in signature order.
 Q1's `q1Atom` notation is reused for rule atoms. A D1 body is a nonempty flat
 sequence of positive atoms joined by `∧`; D2 also permits negated atoms in
 that sequence. Rule bodies are premise lists rather than nested Q1 formulas:
@@ -234,6 +238,8 @@ still delimit each atom's argument list. Variables in an explicit `∀` prefix
 range over the finite set of names in the facts and visible rules. They need
 not occur in positive premises: remaining assignments are enumerated before
 the head is derived or a negated premise is checked.
+Q1 formula checks and formula-defined query relations are document actions
+separate from this flat rule grammar.
 [Soufflé rules](https://souffle-lang.github.io/rules) · [Soufflé output directives](https://souffle-lang.github.io/directives#output-directive)
 
 | Logic DSL | Soufflé |

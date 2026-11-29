@@ -31,9 +31,6 @@ open Lean Elab Command
 open LogicDsl.Utilities (formatAssignments)
 open LogicDsl.F0 (FactSet)
 
-declare_syntax_cat q1Definition
-syntax f0Decl " := " q1Formula : q1Definition
-
 declare_syntax_cat q1Item
 syntax f0Decl : q1Item
 syntax q1Definition : q1Item

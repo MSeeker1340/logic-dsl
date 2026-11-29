@@ -2,6 +2,9 @@
 
 ## 2026-11-29
 
+- Added Q1 formula checks and formula-defined relation actions to D1/D2,
+  evaluated against each language's current closure. Updated the [S4 record](./s4-progress.md)
+  and [surface contract](./surface-language-specification.md#d1-and-d2).
 - Recorded the deferred concern about D1 proof complexity and the current
   suspects in the [S4 phase record](./s4-progress.md#deferred-review-d1-proof-complexity).
   Updated its evaluator summary to describe the full program-universe measure

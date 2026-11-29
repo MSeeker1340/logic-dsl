@@ -80,8 +80,12 @@ negation behavior.
 - D1 bodies are nonempty flat lists of positive atoms joined by `∧`, followed
   by one positive head. Grouping parentheses and existential binders are not
   part of the Datalog rule grammar. D1 computes transitive closure from base
-  and recursive rules. Its `#check` handles ground atoms and its `#query Name`
-  reports the named relation's tuples with signature labels.
+  and recursive rules. Separately, D1 and D2 inherit Q1's closed-formula
+  `#check` action and formula-defined relation action. A check evaluates its
+  Q1 formula over the current rule closure; a named query evaluates a stored
+  Q1 formula over the closure available at that query. Both actions are
+  distinct from the Datalog rule grammar. `#query Name` reports tuple
+  relations and formula-defined relations using their signature labels.
 - D2 adds `¬` before a body atom. Variables in a head or negative premise
   need not occur in a positive premise; unbound values are enumerated from
   the program domain before the absence test. Its body is also a flat list,
@@ -106,10 +110,10 @@ negation behavior.
   at that position in the document.
 
 The grammar uses the shared `dsl { ... }` wrapper and semicolon-terminated
-items. The language intentionally does not add disjunction, computed terms,
-arithmetic, multiple heads, relation-valued definitions, or sorted signatures.
-Both D1 and D2 accept ground-atom checks and named queries; the surface
-specification now states that `#check` subset explicitly.
+items. The Datalog rule grammar does not add disjunction, computed terms,
+arithmetic, multiple rule heads, or sorted signatures. Q1 formula-defined
+relations remain a separate inherited document action. Both D1 and D2 accept
+closed Q1-formula checks and named queries, including formula-defined names.
 
 ## Verification and limits
 
