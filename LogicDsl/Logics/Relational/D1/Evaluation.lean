@@ -84,25 +84,24 @@ number of strict growth rounds.
 def headTupleBound (domain : List String) (heads : List Q1.Atom) : Nat :=
   (heads.map fun head => domain.length ^ head.arguments.length).sum
 
-/-- Add derived facts in rounds until the set stops growing or the bound is reached. -/
-def saturate (facts : FactSet) (bound : Nat) (derive : FactSet → List GroundAtom) : FactSet :=
-  match bound with
-  | 0 => facts
-  | rounds + 1 =>
-    let heads := derive facts
-    if heads.all facts.contains then facts
-    else saturate (facts.insertMany heads) rounds derive
-termination_by structural bound
-
 private def deriveHeads (rules : List Rule) (domain : List String) (facts : FactSet) :
     List GroundAtom :=
   rules.flatMap (·.oneStepConsequences facts domain)
+
+/-- Add derived heads until the facts stop growing or the round budget runs out. -/
+private def closeRules (rules : List Rule) (domain : List String) (facts : FactSet) :
+    Nat → FactSet
+  | 0 => facts
+  | rounds + 1 =>
+    let heads := deriveHeads rules domain facts
+    if heads.all facts.contains then facts
+    else closeRules rules domain (facts.insertMany heads) rounds
 
 /-- The least fact set containing the inputs and closed under the positive rules. -/
 def materialize (facts : FactSet) (rules : List Rule) : FactSet :=
   let domain := programDomain facts (rules.flatMap Rule.atoms)
   let bound := headTupleBound domain (rules.map Rule.head)
-  saturate facts bound (deriveHeads rules domain)
+  closeRules rules domain facts bound
 
 /-!
 # Why materialization reaches the least fixed point
@@ -156,41 +155,6 @@ private theorem missingHeads_decrease {candidates heads : List GroundAtom} {fact
   -- Equal lengths would mean that the newly inserted head passed the filter.
   intro sameLength
   simpa [derived] using (List.length_filter_eq_length_iff.mp sameLength) head pending
-
-/-!
-The rounds remaining must cover the number of missing candidates. At zero
-rounds, every candidate is already present. With rounds left, the loop
-either confirms closure directly or spends one round and decreases the
-number still missing. The invariant in `saturate_closed` keeps the candidate
-list valid in every round. For `materialize`, this will be the condition that
-all facts use names from the program domain.
--/
-
-private theorem saturate_closed {derive : FactSet → List GroundAtom}
-    {candidates : List GroundAtom} {invariant : FactSet → Prop}
-    (supported : ∀ facts, invariant facts → derive facts ⊆ candidates)
-    (preserved : ∀ facts, invariant facts → invariant (facts.insertMany (derive facts)))
-    {facts : FactSet} {bound : Nat} (valid : invariant facts)
-    (enough : (missingHeads candidates facts).length ≤ bound) :
-    ∀ head ∈ derive (saturate facts bound derive), head ∈ saturate facts bound derive := by
-  induction bound generalizing facts with
-  | zero =>
-    intro head derived
-    have empty : missingHeads candidates facts = [] :=
-      List.eq_nil_of_length_eq_zero (Nat.eq_zero_of_le_zero enough)
-    by_cases member : head ∈ facts
-    · exact member
-    · have pending : head ∈ missingHeads candidates facts := by
-        simp [missingHeads, member, supported facts valid derived]
-      simp [empty] at pending
-  | succ bound ih =>
-    by_cases stable : (derive facts).all facts.contains = true
-    · simpa [saturate, stable, Std.HashSet.contains_iff_mem] using List.all_eq_true.mp stable
-    · have decrease := missingHeads_decrease (supported facts valid)
-        (Bool.eq_false_of_ne_true stable)
-      -- Both the remaining round budget and the missing count decrease.
-      have nextEnough : (missingHeads candidates (facts.insertMany (derive facts))).length ≤ bound := by omega
-      simpa [saturate, stable] using ih (preserved facts valid) nextEnough
 
 /-!
 To obtain the candidate list, enumerate every tuple of the right arity over
@@ -403,9 +367,8 @@ private theorem mem_insertMany_iff {facts : FactSet} {heads : List GroundAtom} {
 /-!
 The initial facts use names from `programDomain` by construction. After a
 round, old facts still satisfy that condition and every inserted head does
-too. This invariant lets us apply `saturate_closed` with the candidate list
-and its length bound. Since the loop derives heads from all rules together,
-closure for that list is equivalent to closure for each rule separately.
+too. Since `closeRules` derives heads from all rules together, closure
+for that list is equivalent to closure for each rule separately.
 -/
 
 private theorem deriveHeads_preserves (rules : List Rule) (initial facts : FactSet)
@@ -421,15 +384,51 @@ private theorem closedUnder_iff {rules : List Rule} {domain : List String} {fact
     ClosedUnder rules domain facts ↔ ∀ head ∈ deriveHeads rules domain facts, head ∈ facts := by
   grind [ClosedUnder, deriveHeads]
 
+/-!
+The remaining round budget must cover the number of missing candidates.
+At zero rounds every candidate is already present. With rounds left,
+`closeRules` either confirms closure directly or adds a head and decreases
+the missing count. The domain condition ensures that the same candidate
+list applies at every round.
+-/
+
+private theorem closeRules_closed (rules : List Rule) (initial : FactSet) :
+    let domain := programDomain initial (rules.flatMap Rule.atoms)
+    let candidates := candidateHeads domain (rules.map Rule.head)
+    ∀ (facts : FactSet) (bound : Nat), FactsInDomain domain facts →
+      (missingHeads candidates facts).length ≤ bound →
+      ClosedUnder rules domain (closeRules rules domain facts bound) := by
+  intro domain candidates facts bound valid enough
+  apply closedUnder_iff.mpr
+  have supported (current : FactSet) (inDomain : FactsInDomain domain current) :
+      deriveHeads rules domain current ⊆ candidates :=
+    deriveHeads_supported rules initial current inDomain
+  induction bound generalizing facts with
+  | zero =>
+    intro head derived
+    have empty : missingHeads candidates facts = [] :=
+      List.eq_nil_of_length_eq_zero (Nat.eq_zero_of_le_zero enough)
+    by_cases member : head ∈ facts
+    · exact member
+    · have pending : head ∈ missingHeads candidates facts := by
+        simp [missingHeads, member, supported facts valid derived]
+      simp [empty] at pending
+  | succ bound ih =>
+    by_cases stable : (deriveHeads rules domain facts).all facts.contains = true
+    · simpa [closeRules, stable, Std.HashSet.contains_iff_mem] using List.all_eq_true.mp stable
+    · have decrease := missingHeads_decrease (supported facts valid) (Bool.eq_false_of_ne_true stable)
+      -- Inserting a head spends one round and removes at least one missing candidate.
+      have nextEnough :
+          (missingHeads candidates (facts.insertMany (deriveHeads rules domain facts))).length ≤ bound := by
+        omega
+      simpa [closeRules, stable] using
+        ih _ (deriveHeads_preserves rules initial facts valid) nextEnough
+
 private theorem materialize_closed (facts : FactSet) (rules : List Rule) :
     let domain := programDomain facts (rules.flatMap Rule.atoms)
     ClosedUnder rules domain (materialize facts rules) := by
   intro domain
-  apply closedUnder_iff.mpr
-  apply saturate_closed (candidates := candidateHeads domain (rules.map Rule.head))
-    (invariant := FactsInDomain domain)
-    (deriveHeads_supported rules facts) (deriveHeads_preserves rules facts)
-    (facts_inProgramDomain facts _)
+  apply closeRules_closed rules facts facts _ (facts_inProgramDomain facts _)
   simpa only [missingHeads, candidateHeads_length] using
     List.length_filter_le (fun head => !facts.contains head) (candidateHeads domain (rules.map Rule.head))
 
@@ -472,20 +471,36 @@ insertion keeps existing facts. Closure is `materialize_closed`. For
 leastness, start inside any closed superset of the input, using the same
 domain throughout. By monotonicity, a head derived from the current facts
 is also derivable in that superset, so closure guarantees it is already
-there. The round induction in `saturate_preserves` carries both inclusion
-arguments through the whole loop.
+there. Induction over the rounds carries both inclusion arguments through
+the whole loop.
 -/
 
-private theorem saturate_preserves {derive : FactSet → List GroundAtom} {invariant : FactSet → Prop}
-    (preserved : ∀ facts, invariant facts → invariant (facts.insertMany (derive facts)))
-    {facts : FactSet} {bound : Nat} (valid : invariant facts) :
-    invariant (saturate facts bound derive) := by
+private theorem closeRules_extends (rules : List Rule) (domain : List String)
+    (facts : FactSet) (bound : Nat) : FactSubset facts (closeRules rules domain facts bound) := by
+  intro atom known
   induction bound generalizing facts with
-  | zero => exact valid
+  | zero => exact known
   | succ bound ih =>
-    by_cases stable : (derive facts).all facts.contains = true
-    · simpa [saturate, stable] using valid
-    · simpa [saturate, stable] using ih (preserved facts valid)
+    by_cases stable : (deriveHeads rules domain facts).all facts.contains = true
+    · simpa [closeRules, stable] using known
+    · simpa [closeRules, stable] using
+        ih _ (mem_insertMany_iff.mpr (Or.inl known))
+
+private theorem closeRules_subset {rules : List Rule} {domain : List String}
+    {facts other : FactSet} (included : FactSubset facts other)
+    (closed : ClosedUnder rules domain other) (bound : Nat) :
+    FactSubset (closeRules rules domain facts bound) other := by
+  induction bound generalizing facts with
+  | zero => exact included
+  | succ bound ih =>
+    by_cases stable : (deriveHeads rules domain facts).all facts.contains = true
+    · simpa [closeRules, stable] using included
+    · have nextIncluded : FactSubset (facts.insertMany (deriveHeads rules domain facts)) other := by
+        intro atom present
+        rcases mem_insertMany_iff.mp present with known | derived
+        · exact included known
+        · exact closedUnder_iff.mp closed atom (deriveHeads_mono included rules domain derived)
+      simpa [closeRules, stable] using ih nextIncluded
 
 /-- Materialization is the least closed fact set extending the input over its program domain. -/
 theorem materialize_isLeastClosed (facts : FactSet) (rules : List Rule) :
@@ -494,16 +509,7 @@ theorem materialize_isLeastClosed (facts : FactSet) (rules : List Rule) :
     FactSubset facts result ∧ ClosedUnder rules domain result ∧
       ∀ other, FactSubset facts other → ClosedUnder rules domain other → FactSubset result other := by
   intro domain result
-  -- Closure is already proved. The two remaining goals are inclusions.
-  refine ⟨?_, materialize_closed facts rules, ?_⟩
-  · apply saturate_preserves (invariant := FactSubset facts)
-    · exact fun _ included _ present => mem_insertMany_iff.mpr (Or.inl (included present))
-    · exact fun _ present => present
-  · intro other includesInputs closed
-    apply saturate_preserves (invariant := fun current => FactSubset current other) ?_ includesInputs
-    intro current included atom present
-    rcases mem_insertMany_iff.mp present with known | derived
-    · exact included known
-    · exact closedUnder_iff.mp closed atom (deriveHeads_mono included rules domain derived)
+  exact ⟨closeRules_extends rules domain facts _, materialize_closed facts rules,
+    fun _ included closed => closeRules_subset included closed _⟩
 
 end LogicDsl.D1

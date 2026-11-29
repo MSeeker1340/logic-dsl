@@ -57,7 +57,11 @@ language's module where they belong and let a later language import and compose
 them with its own behavior. For example, D2 can import D1's atom matching,
 assignment completion, and grounding operations, then add its stratified
 absence checks in D2's evaluator. D1 still exposes its own positive-rule
-consequence generation and closure.
+consequence generation and closure. Keep each language's closure loop with its
+evaluator: D1's round loop uses its fixed rules and domain, while D2 owns the
+stratum loop that holds completed lower relations fixed. Do not turn D1's
+round loop into a generic derivation-callback interface for D2; D2 composes
+the smaller D1 operations directly.
 
 The teaching sequence should introduce each operation in the language whose
 semantics it expresses. A later increment can then show how its new behavior

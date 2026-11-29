@@ -33,8 +33,13 @@ private def Rule.oneStepConsequences (rule : Rule) (current complete : FactSet)
 private def closeStratum (complete : FactSet) (domain : List String)
     (rules : List Rule) : FactSet :=
   let bound := D1.headTupleBound domain (rules.map (·.head))
-  D1.saturate complete bound fun current =>
-    rules.flatMap (·.oneStepConsequences current complete domain)
+  let rec close (current : FactSet) : Nat → FactSet
+    | 0 => current
+    | rounds + 1 =>
+      let heads := rules.flatMap (·.oneStepConsequences current complete domain)
+      if heads.all current.contains then current
+      else close (current.insertMany heads) rounds
+  close complete bound
 
 /-- Close each stratum with the negated relations fixed at earlier levels. -/
 def materialize (facts : FactSet) (program : StratifiedProgram) : FactSet :=
