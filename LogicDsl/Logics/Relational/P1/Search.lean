@@ -51,7 +51,7 @@ private def visit (program : List (Clause × Nat)) (outputs : List Variable) (bu
   | state :: pending, budget + 1 =>
     match state.goals with
     | [] =>
-      let answer := ⟨outputs.map state.substitution.resolve, state.clausesRev.reverse⟩
+      let answer := ⟨outputs.map state.substitution, state.clausesRev.reverse⟩
       visit program outputs budget pending (answer :: answersRev)
     | goal :: remaining =>
       let branches := program.filterMap fun (clause, number) =>

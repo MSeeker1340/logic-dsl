@@ -49,32 +49,29 @@ Write `element₀` for the query variable, `x₁` for the variable from the
 Search starts with the substitution `empty`. By the time it reaches the
 `Member` match, matching `Listed(element₀)` with `Listed(x₁)` has given
 us the *binding* `element₀ ↦ x₁`. This says to use the term `x₁` wherever
-`element₀` appears. A *substitution* stores the bindings found so far.
-Each entry pairs a `Variable` with a `Term Variable`, so a replacement
-can be a variable, a literal, or a constructor application.
+`element₀` appears. A *substitution* is a function
+`Variable → Term Variable`. Its result can be a variable, a literal,
+or a constructor application.
 
-`resolve` looks up one variable and returns the variable itself if the
-list has no entry for it. `apply` uses this lookup throughout a term. One
-lookup per occurrence is enough because each stored replacement can
-contain only variables that still have no binding. For now, `x₁` is such
-a variable.
+Calling the function on a variable gives its replacement. `resolve`
+names that call. `empty` is `pure`, so it returns each variable as a term.
+As the solver adds bindings, it keeps each returned term fully rewritten.
+For example, `element₀` resolves to the variable term `x₁` while `x₁` is
+still unbound.
 -/
 
-/-- Replacement terms for variables. Each stored term uses only variables without a binding. -/
-structure Substitution where
-  private mk ::
-  private bindings : List (Variable × Term Variable)
-  deriving Repr
+/-- A function that supplies a replacement term for each variable. -/
+abbrev Substitution := Variable → Term Variable
 
 def Substitution.empty : Substitution :=
-  ⟨[]⟩
+  pure
 
-/-- Return the stored replacement or the variable itself. -/
+/-- Return the replacement term for one variable. -/
 def Substitution.resolve (substitution : Substitution) (id : Variable) : Term Variable :=
-  (substitution.bindings.lookup id).getD (pure id)
+  substitution id
 
 def Substitution.apply (substitution : Substitution) (term : Term Variable) : Term Variable :=
-  term >>= substitution.resolve
+  term >>= substitution
 
 /-!
 `Monad Term` uses `Term.variable : α → Term α` for `pure` and
@@ -86,11 +83,10 @@ the enclosing constructors. For example, applying `element₀ ↦ x₁` to
 `cons("alice", cons(x₁, nil()))`, replacing the variable in the inner
 `cons`.
 
-`apply` supplies `resolve` as the replacement function, with `pure id`
-rebuilding the variable term when the lookup has no entry.
-Giving a clause's variables their scope uses the same operation with a
-function from `String` to `Term Variable`, so the result changes from
-`Term String` to `Term Variable`.
+`apply` uses the substitution itself as the replacement function. Giving
+a clause's variables their scope uses the same operation with a function
+from `String` to `Term Variable`, so the result changes from `Term String`
+to `Term Variable`.
 
 The `LawfulMonad Term` proof checks that binding a single variable calls
 the replacement function directly, and that using `pure` as the
@@ -98,26 +94,28 @@ replacement rebuilds the input. It also checks that two substitution
 passes can be combined by applying the second replacement inside each
 term supplied by the first.
 
-If we later bind `x₁`, the old entry for `element₀` needs to use the new
-value too. In `Substitution.bind`, *bind* means adding an entry to the
-substitution. The function rewrites each old entry before it adds the new
-one, using `>>=` with `replaceVariable` for each rewrite,
-which supplies a replacement for one variable at a time. The solver
-applies the existing bindings and checks for a self-reference before it
-calls `bind`. The updated terms therefore contain only variables that
-are still unbound.
+To add `x₁ ↦ "alice"`, `Substitution.bind` composes the existing
+replacement function with the one-variable function `replaceVariable`.
+Resolving `element₀` first produces `x₁` from the old function, then
+`>>=` applies the new replacement to that result. Resolving `x₁` itself
+starts with `pure x₁` and takes the same new value. Associativity of
+`>>=` makes applying the composed substitution equivalent to applying
+the old substitution and then the new binding to the whole term.
+
+The solver calls `Substitution.bind` for an unbound variable. It has
+already applied earlier bindings to the new term and checked that the
+variable being bound is absent from it. The composed function therefore
+returns terms that mention only variables still unbound.
 -/
 
 private def replaceVariable (id : Variable) (value : Term Variable) (other : Variable) :
     Term Variable :=
   if other == id then value else pure other
 
-/-- Rewrite earlier replacements and add the new binding. -/
+/-- Extend the substitution with a replacement for an unbound variable. -/
 private def Substitution.bind (substitution : Substitution) (id : Variable)
     (value : Term Variable) : Substitution :=
-  let updated := substitution.bindings.map fun (key, term) =>
-    (key, term >>= replaceVariable id value)
-  ⟨(id, value) :: updated⟩
+  fun other => substitution other >>= replaceVariable id value
 
 /-!
 # Finding bindings from equations
@@ -145,14 +143,13 @@ substitution in `some`. Otherwise the first equation determines the step.
 For the `Member` match, we start with `element₀ ↦ x₁` and the equations
 `x₁ = x₂` and `cons("alice", nil()) = cons(x₂, t₂)`.
 
-1. Bind `x₁ ↦ x₂`. As `bind` updates the earlier entry, `element₀` now
-   points to `x₂`. The loop applies the new binding to the remaining
-   equation and moves on to its two `cons` terms.
+1. Bind `x₁ ↦ x₂`. The composed substitution now resolves `element₀` to
+   `x₂`. The loop applies the new binding to the remaining equation and
+   moves on to its two `cons` terms.
 2. Both `cons` terms have two arguments. Pairing them yields
    `"alice" = x₂` and `nil() = t₂`.
-3. Bind `x₂ ↦ "alice"`. Rewriting the earlier entries makes all three
-   variables `element₀`, `x₁`, and `x₂` resolve directly to `"alice"`.
-   The last equation binds `t₂ ↦ nil()`.
+3. Bind `x₂ ↦ "alice"`. All three variables `element₀`, `x₁`, and `x₂`
+   now resolve to `"alice"`. The last equation binds `t₂ ↦ nil()`.
 
 The pending list is now empty. The match returns the substitution, and
 the binding for `element₀` gives the query answer `"alice"`.
@@ -365,10 +362,11 @@ decreasing_by
       simp only [List.cons.sizeOf_spec, Prod.mk.sizeOf_spec, Term.constructor.sizeOf_spec]
       omega
 
-/-- Apply the existing substitution to the equations and solve the resulting list. -/
+/-- Apply the existing substitution and solve the resulting equations.
+Each incoming replacement should mention only variables still unbound by that substitution. -/
 def unify (substitution : Substitution) (equations : List (Term Variable × Term Variable)) :
     Option Substitution :=
-  unifyPending substitution (rewriteEquations substitution.resolve equations)
+  unifyPending substitution (rewriteEquations substitution equations)
 
 /-- Check the predicate and argument count, then solve the paired argument equations. -/
 def unifyAtoms (substitution : Substitution) (goal head : Atom Variable) : Option Substitution :=
