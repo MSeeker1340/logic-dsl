@@ -4,6 +4,11 @@ set_option doc.verso.suggestions false
 /-!
 A constructor application is a term whose arguments can contain further
 terms. A clause asserts its head whenever all of its premises hold.
+
+The parameter `α` supplies the identity used for variables. Elaboration first
+uses source names such as `"x"`; proof search gives every use of a clause a
+fresh scoped identity. Keeping that identity as a parameter lets both stages
+share the same term and atom structures.
 -/
 
 namespace LogicDsl.P1
@@ -15,7 +20,9 @@ inductive Term (α : Type) where
   | constructor (name : String) (arguments : List (Term α))
   deriving Repr
 
-/-- Replace every variable in the term, leaving literals and constructor names in place. -/
+/-- Replace every variable, optionally changing its identifier type, while
+leaving literals and constructor names in place. P1 uses this to turn source
+names into fresh scoped identities during search. -/
 def Term.substitute (term : Term α) (replace : α → Term β) : Term β :=
   match term with
   | .variable id => replace id
@@ -36,6 +43,7 @@ structure Atom (α : Type) where
   arguments : List (Term α)
   deriving Repr
 
+/-- Substitute an atom's terms, allowing its variable identifier type to change. -/
 def Atom.substitute (atom : Atom α) (replace : α → Term β) : Atom β :=
   { predicate := atom.predicate, arguments := atom.arguments.map (·.substitute replace) }
 
