@@ -52,10 +52,12 @@ registered in `Book.lean` under **Horn programming**.
   constructor. The annotation selects the role independently of identifier
   spelling. Predicate labels supply query output names; constructor labels
   establish arity. One name cannot be declared under both roles.
-- A `∀` prefix scopes variables over one clause. Every variable occurrence
-  must be bound there. A bare identifier in a term position is a variable;
-  strings are literals and constructor applications build compound terms.
-  Clause bodies are nonempty flat conjunctions; heads are single atoms.
+- A `∀` prefix scopes variables over one clause; there are no document-global
+  variables. Every variable used in a clause must appear in its prefix. Prefix
+  variables may be unused: universal quantification over a variable absent
+  from the clause is vacuous. A bare identifier in a term position is a
+  variable; strings are literals and constructor applications build compound
+  terms. Clause bodies are nonempty flat conjunctions; heads are single atoms.
 - Unification applies the current substitution to each equation, then matches
   literals or decomposes same-name, same-arity constructors. Binding performs
   an occurs-check, so finite terms such as `x = cons(x, nil())` fail. There is

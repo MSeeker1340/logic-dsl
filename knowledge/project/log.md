@@ -2,6 +2,11 @@
 
 ## 2026-11-30
 
+- Clarified P1 clause-variable scope: each used variable belongs in its local
+  `∀` prefix, while unused prefix variables are allowed and vacuous. Updated
+  the [surface contract](./surface-language-specification.md#p1) and
+  [S5 record](./s5-progress.md).
+
 - Recorded the P1 declaration syntax implementation at `fd2c9ae`. Focused
   direct and aggregate `lake env lean` checks covered syntax selection,
   annotations with varied identifier spelling, declaration-role and scope

@@ -280,6 +280,10 @@ conventions and do not determine a declaration's role.
 | `∀ x, Member(x, cons("alice", cons("bob", nil()))) → Listed(x);` | `listed(X) :- member_of(X, [alice, bob]).` |
 | `#query Listed;` | `?- listed(X).` |
 
+Clause variables are local to one clause. Every variable used in a clause must
+be listed in its `∀` prefix; a prefix variable may be unused, since quantifying
+a variable absent from the clause is vacuous.
+
 P1 searches clauses in source order and expands the leftmost goal, exploring
 branches depth first. Each successful branch yields an answer, so distinct
 proofs may repeat an assignment. The displayed clause path identifies the
