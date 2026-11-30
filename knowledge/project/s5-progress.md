@@ -3,7 +3,7 @@ type: Project Reference
 title: "Horn Programming"
 description: "Records the implemented S5 P1 contract, worked proof search, design choices, and verification limits."
 tags: ["horn", "prolog", "p1", "tutorial"]
-timestamp: 2026-11-29T00:00:00Z
+timestamp: 2026-11-30T00:00:00Z
 ---
 
 # Horn programming
@@ -14,6 +14,13 @@ declarations use explicit `: Predicate` and `: Constructor` annotations,
 following Q1S's typed declaration pattern. Its source starts from the
 [P1 entry point](../../LogicDsl/Logics/Relational/P1.lean); the
 [surface contract](./surface-language-specification.md#p1) gives the notation.
+
+## Writing readiness and review
+
+P1 is **not ready for the writing pass**. The user finds the current account
+of the unification logic incomprehensible and requires a serious rewrite
+before writing begins. The user is stopping the present review because P1 is
+a terminal node in the lineage tree. The rewrite has not begun.
 
 ## The chapter's program
 

@@ -2,6 +2,11 @@
 
 ## 2026-11-30
 
+- Recorded that P1's current unification explanation needs a serious rewrite
+  before the writing pass begins. The user is stopping the present review
+  because P1 is a terminal lineage node; see [S5 writing readiness](./s5-progress.md#writing-readiness-and-review)
+  and the [roadmap](./roadmap.md).
+
 - Removed `partial` from P1's `elabTerm` and `unify`. Lean checks the former's
   structural measure by syntax-tree size and the latter's well-founded
   lexicographic measure over distinct pending variables and pending-equation
