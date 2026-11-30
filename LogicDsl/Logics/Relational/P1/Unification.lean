@@ -40,7 +40,7 @@ structure Variable where
 The type parameter in `Term α` tells us what a variable carries. A stored
 clause has `Atom String` values for its head and premises, with arguments
 of type `Term String`. On application, `Atom.substitute` uses
-`Term.substitute` to turn each `.variable "x"` into a scoped variable,
+term substitution to turn each `.variable "x"` into a scoped variable,
 such as `.variable ⟨2, "x"⟩`. The resulting arguments have type
 `Term Variable`, including the terms inside constructor applications.
 Write `element₀` for the query variable, `x₁` for the variable from the
@@ -54,10 +54,10 @@ Each entry pairs a `Variable` with a `Term Variable`, so a replacement
 can be a variable, a literal, or a constructor application.
 
 `resolve` looks up one variable and returns the variable itself if the
-list has no entry for it. `apply` uses `Term.substitute` to make that
-lookup at every variable in a term. One lookup is enough because each
-stored replacement can contain only variables that still have no binding.
-For now, `x₁` is such a variable.
+list has no entry for it. `apply` uses this lookup throughout a term. One
+lookup per occurrence is enough because each stored replacement can
+contain only variables that still have no binding. For now, `x₁` is such
+a variable.
 -/
 
 /-- Replacement terms for variables. Each stored term uses only variables without a binding. -/
@@ -71,15 +71,37 @@ def Substitution.empty : Substitution :=
 
 /-- Return the stored replacement or the variable itself. -/
 def Substitution.resolve (substitution : Substitution) (id : Variable) : Term Variable :=
-  (substitution.bindings.lookup id).getD (.variable id)
+  (substitution.bindings.lookup id).getD (pure id)
 
 def Substitution.apply (substitution : Substitution) (term : Term Variable) : Term Variable :=
-  term.substitute substitution.resolve
+  term >>= substitution.resolve
 
 /-!
+`Monad Term` uses `Term.variable : α → Term α` for `pure` and
+`Term.substitute : Term α → (α → Term β) → Term β` for bind (`>>=`).
+This is the free term monad for our syntax. `substitute`
+walks the tree and inserts the term supplied for each variable, rebuilding
+the enclosing constructors. For example, applying `element₀ ↦ x₁` to
+`cons("alice", cons(element₀, nil()))` gives
+`cons("alice", cons(x₁, nil()))`, replacing the variable in the inner
+`cons`.
+
+`apply` supplies `resolve` as the replacement function, with `pure id`
+rebuilding the variable term when the lookup has no entry.
+Giving a clause's variables their scope uses the same operation with a
+function from `String` to `Term Variable`, so the result changes from
+`Term String` to `Term Variable`.
+
+The `LawfulMonad Term` proof checks that binding a single variable calls
+the replacement function directly, and that using `pure` as the
+replacement rebuilds the input. It also checks that two substitution
+passes can be combined by applying the second replacement inside each
+term supplied by the first.
+
 If we later bind `x₁`, the old entry for `element₀` needs to use the new
-value too. `bind` rewrites the term in every old entry before adding the
-new entry. It does that using `Term.substitute` with `replaceVariable`,
+value too. In `Substitution.bind`, *bind* means adding an entry to the
+substitution. The function rewrites each old entry before it adds the new
+one, using `>>=` with `replaceVariable` for each rewrite,
 which supplies a replacement for one variable at a time. The solver
 applies the existing bindings and checks for a self-reference before it
 calls `bind`. The updated terms therefore contain only variables that
@@ -88,13 +110,13 @@ are still unbound.
 
 private def replaceVariable (id : Variable) (value : Term Variable) (other : Variable) :
     Term Variable :=
-  if other == id then value else .variable other
+  if other == id then value else pure other
 
 /-- Rewrite earlier replacements and add the new binding. -/
 private def Substitution.bind (substitution : Substitution) (id : Variable)
     (value : Term Variable) : Substitution :=
   let updated := substitution.bindings.map fun (key, term) =>
-    (key, term.substitute (replaceVariable id value))
+    (key, term >>= replaceVariable id value)
   ⟨(id, value) :: updated⟩
 
 /-!
@@ -114,7 +136,7 @@ substitution in `some`. Otherwise the first equation determines the step.
   For example, `x = box(x)` would require a finite term to contain itself
   inside a box. That fails. When the check succeeds, `bind` records the
   new binding and `rewriteEquations` applies it to the remaining equations
-  using `Term.substitute` on both sides.
+  using `>>=` on both sides.
 - **Two constructor applications with the same name and argument count.**
   Pair their arguments with `zip` and put the resulting equations at the
   front of the list.
@@ -143,7 +165,7 @@ private def equationVariables (equations : List Equation) : List Variable :=
 
 private def rewriteEquations (replace : Variable → Term Variable) (equations : List Equation) :
     List Equation :=
-  equations.map fun (left, right) => (left.substitute replace, right.substitute replace)
+  equations.map fun (left, right) => (left >>= replace, right >>= replace)
 
 private def isSelfEquation (id : Variable) : Term Variable → Bool
   | .variable other => id == other
@@ -245,7 +267,7 @@ private theorem bindingVariables_lt (id : Variable) (value : Term Variable)
     by_cases same : original = id
     · simp [replaceVariable, same] at newMember
       exact ⟨valueSubset newMember, fun equal => absent (equal ▸ newMember)⟩
-    · simp [replaceVariable, same, Term.variables] at newMember
+    · simp [replaceVariable, same, Pure.pure, Term.variables] at newMember
       subst other
       exact ⟨restSubset oldMember, same⟩
   exact eraseDups_length_lt_of_missing present (fun member => (retained member).2 rfl)

@@ -30,6 +30,10 @@ def Term.substitute (term : Term α) (replace : α → Term β) : Term β :=
   | .constructor name arguments =>
     .constructor name (arguments.map (·.substitute replace))
 
+instance : Monad Term where
+  pure := Term.variable
+  bind := Term.substitute
+
 /-- List variable occurrences in left-to-right order. -/
 def Term.variables (term : Term α) : List α :=
   match term with
@@ -45,7 +49,7 @@ structure Atom (α : Type) where
 
 /-- Substitute an atom's terms, allowing its variable identifier type to change. -/
 def Atom.substitute (atom : Atom α) (replace : α → Term β) : Atom β :=
-  { predicate := atom.predicate, arguments := atom.arguments.map (·.substitute replace) }
+  { predicate := atom.predicate, arguments := atom.arguments.map fun term => term >>= replace }
 
 /-- A definite Horn clause. Variable names are local to one clause.
 An empty list of premises makes the clause a fact. -/
@@ -53,5 +57,40 @@ structure Clause where
   premises : List (Atom String)
   head : Atom String
   deriving Repr
+
+/-!
+Lean generates `Term.substitute.induct` from the recursion in `substitute`.
+In the constructor case it gives an induction hypothesis for every argument.
+The monad law proofs use those hypotheses to compare the rewritten argument
+lists.
+-/
+
+private theorem substitute_variable (term : Term α) : term.substitute Term.variable = term := by
+  induction term using Term.substitute.induct with
+  | case1 _ => simp only [Term.substitute]
+  | case2 _ => simp only [Term.substitute]
+  | case3 _ arguments ih =>
+    simp only [Term.substitute, Term.constructor.injEq, true_and]
+    calc
+      _ = arguments.map id := List.map_congr_left ih
+      _ = arguments := List.map_id _
+
+private theorem substitute_assoc (term : Term α) (first : α → Term β) (second : β → Term γ) :
+    (term.substitute first).substitute second =
+      term.substitute (fun id => (first id).substitute second) := by
+  induction term using Term.substitute.induct with
+  | case1 _ => simp only [Term.substitute]
+  | case2 _ => simp only [Term.substitute]
+  | case3 _ _ ih =>
+    simp only [Term.substitute, List.map_map, Term.constructor.injEq, true_and]
+    exact List.map_congr_left ih
+
+instance : LawfulMonad Term := by
+  refine LawfulMonad.mk' Term ?_ ?_ ?_
+  · exact substitute_variable
+  · intro _ _ id replace
+    change (Term.variable id).substitute replace = replace id
+    simp only [Term.substitute]
+  · exact substitute_assoc
 
 end LogicDsl.P1
