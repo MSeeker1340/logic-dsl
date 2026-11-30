@@ -36,19 +36,22 @@ private def elabSymbolName (context : Context) (symbol : Ident) : CoreM String :
 
 /-- Register a fresh symbol with the kind specified in its declaration. -/
 def elabDeclaration (context : Context) (source : TSyntax `p1Declaration) : CoreM Context := do
-  match source with
-  | `(p1Declaration| def $symbol:ident ($labels:ident,*) : Predicate) =>
-    let name ← elabSymbolName context symbol
+  let (header, isPredicate) ← match source with
+    | `(p1Declaration| $header:f0Decl : Predicate) => pure (header, true)
+    | `(p1Declaration| $header:f0Decl : Constructor) => pure (header, false)
+    | _ => throwErrorAt source "expected a predicate or constructor declaration"
+  let `(f0Decl| def $symbol:ident ($labels:ident,*)) := header
+    | throwErrorAt header "expected a declaration name and argument labels"
+  let name ← elabSymbolName context symbol
+  if isPredicate then
     let positions ← distinctNames labels.getElems fun label =>
       m!"duplicate position label '{label}' in predicate '{name}'"
     let signature : F0.Signature := { name, labels := positions }
     return { context with predicates := context.predicates.insert name signature }
-  | `(p1Declaration| def $symbol:ident ($labels:ident,*) : Constructor) =>
-    let name ← elabSymbolName context symbol
+  else
     let positions ← distinctNames labels.getElems fun label =>
       m!"duplicate position label '{label}' in constructor '{name}'"
     return { context with constructors := context.constructors.insert name positions.length }
-  | _ => throwErrorAt source "expected a predicate or constructor declaration"
 
 def lookupPredicate (context : Context) (symbol : Ident) : CoreM F0.Signature := do
   let name := identifierName symbol
@@ -70,12 +73,15 @@ private def lookupConstructor (context : Context) (symbol : Ident) : CoreM Nat :
 def elabTerm (context : Context) (scope : List String) (source : TSyntax `p1Term) :
     CoreM (Term String) := do
   match source with
-  | `(p1Term| $literal:str) => return .literal literal.getString
-  | `(p1Term| $identifier:ident) =>
-    let name := identifierName identifier
-    unless scope.contains name do
-      throwErrorAt identifier "unbound variable '{name}'"
-    return .variable name
+  | `(p1Term| $term:q1Term) =>
+    match term with
+    | `(q1Term| $literal:str) => return .literal literal.getString
+    | `(q1Term| $identifier:ident) =>
+      let name := identifierName identifier
+      unless scope.contains name do
+        throwErrorAt identifier "unbound variable '{name}'"
+      return .variable name
+    | _ => throwErrorAt term "expected a literal or variable"
   | `(p1Term| $symbol:ident ($arguments:p1Term,*)) =>
     let name := identifierName symbol
     let arity ← lookupConstructor context symbol
