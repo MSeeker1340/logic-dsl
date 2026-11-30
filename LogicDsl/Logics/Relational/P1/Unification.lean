@@ -33,8 +33,23 @@ structure Variable where
   deriving DecidableEq, BEq, ReflBEq, LawfulBEq, Repr
 
 /-!
-In `Substitution`, each binding pairs a `Variable` with its replacement
-term. `empty` starts with an empty list. With only `x ↦ y` in the list,
+The parameter `α` in `Term α` is the type of the identifier stored by
+`.variable`, including variables nested in constructor arguments. The head
+and premises of a stored clause are `Atom String` values. Their arguments
+are `Term String`, so their variables carry source names. When search applies
+the clause, `SearchState.resolve` passes those atoms to `Atom.substitute`
+with a replacement function of the form `fun name => .variable ⟨scope, name⟩`.
+`Term.substitute` applies this function at each variable occurrence.
+
+At scope `2`, the clause term `.constructor "box" [.variable "x"]` becomes
+`.constructor "box" [.variable ⟨2, "x"⟩]`. Its type is `Term Variable`.
+That type can also represent a literal such as `.literal "alice"`.
+Each binding pairs a scoped `Variable` with a whole `Term Variable`, so the
+query's `⟨0, "x"⟩` can be bound to the box containing `⟨2, "x"⟩`. The
+variable inside the box carries its scope even when the term is stored in
+the substitution.
+
+`empty` starts with an empty list. With only `x ↦ y` in the list,
 `resolve` finds `y` when asked about `x`. Asking about `y` returns `y` itself
 because it has no entry. `apply` uses `Term.substitute` to do that lookup
 throughout a term, so applying this substitution to `pair(x, y)` gives
