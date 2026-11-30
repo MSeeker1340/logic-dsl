@@ -286,8 +286,9 @@ a variable absent from the clause is vacuous.
 
 P1 searches clauses in source order and expands the leftmost goal, exploring
 branches depth first. Each successful branch yields an answer, so distinct
-proofs may repeat an assignment. The displayed clause path identifies the
-supporting clauses. `#query Name for n;` limits visited search states;
+proofs may repeat an assignment. The search result records the clauses used in
+each proof internally; the current `#query` display prints answer mappings
+without those paths. `#query Name for n;` limits visited search states;
 answers found before the bound remain valid, and the result says when further
 search remains. See the [S5 record](./s5-progress.md) for the exact result
 contract and outputs.

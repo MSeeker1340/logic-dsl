@@ -2,6 +2,10 @@
 
 ## 2026-11-30
 
+- Clarified that P1 clause paths are internal proof traces and are not part of
+  the `#query` display. Corrected the numbering to count clauses only, in
+  source order, and added a worked reading to the [S5 record](./s5-progress.md).
+
 - Clarified P1 clause-variable scope: each used variable belongs in its local
   `∀` prefix, while unused prefix variables are allowed and vacuous. Updated
   the [surface contract](./surface-language-specification.md#p1) and

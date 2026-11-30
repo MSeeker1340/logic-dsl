@@ -30,10 +30,13 @@ dsl {
 }
 ```
 
-The answers are `[{element: "alice"}, {element: "bob"}]`. The corresponding
-clause paths are `[6, 1]` and `[6, 2, 1]`: clause 6 calls `Member`, clause 1
-proves the first list element, and clause 2 skips the head before clause 1
-proves the second. Paths count facts and rules from one in source order.
+The query displays `[{element: "alice"}, {element: "bob"}]`. Internally, each
+answer also carries a clause path; `#query` does not print that path. Numbers
+count only clauses (facts and rules), starting from one in source order;
+declarations are not counted. Thus `[3, 1]` means use the third clause, the
+`Listed` rule, then the first clause, the `Member` fact that matches the list
+head. `[3, 2, 1]` means use the `Listed` rule, then the recursive `Member`
+clause to skip `"alice"`, then the `Member` fact to match `"bob"`.
 
 ## Implementation and choices
 
@@ -81,10 +84,11 @@ registered in `Book.lean` under **Horn programming**.
 ## Search and resource examples
 
 The runnable document in `P1/Document.lean` requests `Listed` with budget 3
-and obtains Alice with `[6, 1]`, marked incomplete. With the default budget it
-obtains Alice and Bob in depth-first proof order. A temporary three-element
-list confirms the recursive clause can be freshly reused: Carol is supported
-by `[6, 2, 2, 1]`.
+and prints Alice followed by an incomplete-search marker. Its internal trace
+for Alice is `[3, 1]`. With the default budget it prints Alice and Bob in
+depth-first proof order, with internal traces `[3, 1]` and `[3, 2, 1]`. A
+temporary three-element list confirms the recursive clause can be freshly
+reused: Carol's internal trace is `[3, 2, 2, 1]`.
 
 Exact boundary checks found that budgets 0, 3, 5, and 6 yield respectively:
 no answers/incomplete; Alice/incomplete; Alice and Bob/incomplete; and Alice
