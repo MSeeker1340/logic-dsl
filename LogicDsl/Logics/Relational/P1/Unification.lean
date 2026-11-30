@@ -12,12 +12,16 @@ one binding for `x` must satisfy both argument positions.
 namespace LogicDsl.P1
 
 /-!
-The query and a clause can both use the spelling `x`. A `Variable` stores
-the scope as well as the name, so the query's `⟨0, "x"⟩` and the first
-clause application's `⟨1, "x"⟩` are distinct. Repeated uses of the same name
-within one scope share an identity. `DecidableEq` lets the loop test for
-variable occurrences, and `LawfulBEq` connects `==` to ordinary equality
-in the proofs.
+A `Variable` pairs a name with a scope number. Query variables use scope
+`0`. Along one search branch, successive clause applications use `1`, `2`,
+`3`, and so on. Each application assigns its number to every variable in
+the head and premises. Two applications of the same recursive clause can
+thus give its `x` the distinct identities `⟨2, "x"⟩` and `⟨3, "x"⟩`.
+Sibling branches can reuse scope numbers because each has its own search
+state and substitution.
+
+`DecidableEq` lets the loop test for variable occurrences, and `LawfulBEq`
+connects `==` to ordinary equality in the proofs.
 -/
 
 /-- Scope zero belongs to the query. Each clause application along a branch uses a fresh scope. -/
