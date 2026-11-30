@@ -45,4 +45,38 @@ theorem sizeOf_getArg_lt_of_kind {source : Syntax} {kind : SyntaxNodeKind} {inde
     simpa [Syntax.isOfKind] using matched
   simpa [missing, Syntax.getKind] using matchedKind.symm
 
+private theorem mem_getEvenElems {items : Array α} {item : α}
+    (member : item ∈ items.getEvenElems) : item ∈ items := by
+  let step (state : Bool × Array α) (next : α) :=
+    if state.1 then (false, state.2.push next) else (true, state.2)
+  have fromInput (input : List α) (even : Bool) (kept : Array α) :
+      item ∈ (input.foldl step (even, kept)).2 → item ∈ kept ∨ item ∈ input := by
+    induction input generalizing even kept with
+    | nil => simp
+    | cons next rest ih =>
+      cases even <;> simp only [List.foldl_cons, step, Bool.false_eq_true, ↓reduceIte,
+        List.mem_cons]
+      · exact fun member => (ih true kept member).imp id Or.inr
+      · simpa only [Array.mem_push, or_assoc] using ih false (kept.push next)
+  change item ∈ (items.foldl step (true, #[])).2 at member
+  rw [← Array.foldl_toList] at member
+  simpa using fromInput items.toList true #[] member
+
+private theorem sizeOf_lt_of_mem_getArgs {parent child : Syntax}
+    (member : child ∈ parent.getArgs) : sizeOf child < sizeOf parent := by
+  cases parent with
+  | node info kind args =>
+    change child ∈ args at member
+    have smaller := Array.sizeOf_lt_of_mem member
+    simp only [Syntax.node.sizeOf_spec]
+    omega
+  | missing => exact (Array.not_mem_empty child member).elim
+  | atom _ _ => exact (Array.not_mem_empty child member).elim
+  | ident _ _ _ _ => exact (Array.not_mem_empty child member).elim
+
+/-- Each element of a separated syntax list is smaller than the list node. -/
+theorem sizeOf_sepElem_lt {parent item : Syntax} (member : item ∈ parent.getSepArgs) :
+    sizeOf item < sizeOf parent := by
+  exact sizeOf_lt_of_mem_getArgs (mem_getEvenElems member)
+
 end LogicDsl.Utilities

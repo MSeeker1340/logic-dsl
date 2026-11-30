@@ -12,6 +12,10 @@ The annotation determines whether a symbol is a predicate or a constructor.
 Both kinds share one vocabulary of names. Predicate labels name query outputs,
 and constructor labels determine arity. A clause's universal prefix puts the
 same variables in scope for all of its atoms.
+
+The parsed constructor arguments share a list node. `attach` gives each
+argument a proof that it belongs to the list. Lean checks that the argument
+is smaller than the list node, which is itself smaller than the application.
 -/
 
 namespace LogicDsl.P1
@@ -63,7 +67,7 @@ private def lookupConstructor (context : Context) (symbol : Ident) : CoreM Nat :
   return arity
 
 /-- Check a term's variable scope and every constructor application. -/
-partial def elabTerm (context : Context) (scope : List String) (source : TSyntax `p1Term) :
+def elabTerm (context : Context) (scope : List String) (source : TSyntax `p1Term) :
     CoreM (Term String) := do
   match source with
   | `(p1Term| $literal:str) => return .literal literal.getString
@@ -75,11 +79,18 @@ partial def elabTerm (context : Context) (scope : List String) (source : TSyntax
   | `(p1Term| $symbol:ident ($arguments:p1Term,*)) =>
     let name := identifierName symbol
     let arity ← lookupConstructor context symbol
-    let arguments := arguments.getElems
+    let arguments := arguments.elemsAndSeps.getSepElems
     unless arguments.size == arity do
       throwErrorAt source "constructor '{name}' expects {arity} arguments, got {arguments.size}"
-    return .constructor name (← arguments.toList.mapM (elabTerm context scope))
+    let terms ← arguments.toList.attach.mapM fun argument => elabTerm context scope ⟨argument.val⟩
+    return .constructor name terms
   | _ => throwErrorAt source "expected a literal, variable, or constructor application"
+termination_by sizeOf source.raw
+decreasing_by
+  apply Nat.lt_trans (m := sizeOf (source.raw.getArg 2))
+  · apply Utilities.sizeOf_sepElem_lt
+    simpa only [Array.mem_toList_iff, Syntax.getSepArgs, arguments] using argument.property
+  · exact Utilities.sizeOf_getArg_lt_of_kind (by assumption) (by decide)
 
 def elabAtom (context : Context) (scope : List String) (source : TSyntax `p1Atom) :
     CoreM (Atom String) := do
