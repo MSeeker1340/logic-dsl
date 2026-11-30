@@ -13,8 +13,12 @@ Take the list membership example with just `"alice"` in the list. The
 `Listed` rule leads to the goal `Member(x, cons("alice", nil()))`. The
 first membership clause has head `Member(x, cons(x, t))`. For atoms like
 these with the same predicate and argument count, `unifyAtoms` turns
-each pair of corresponding arguments into an equation. *Unification*
-finds replacements for variables that make all the equations hold.
+each pair of corresponding arguments into an equation.
+
+`unify` takes those equations and the substitution found so far.
+*Unification* means extending that substitution so the two sides of every
+equation become equal. `some substitution` gives the updated replacements.
+`none` reports that the equations have no solution.
 -/
 
 namespace LogicDsl.P1
@@ -46,10 +50,11 @@ giving terms of type `Term Variable`.
 
 The *substitution* is the partial answer found so far. It is a function
 `Variable → Term Variable`. Call `s v` to get the replacement for one
-variable, or use `term >>= s` to replace variables throughout a term.
-The `Term` monad uses `Term.substitute` for `>>=`. Its `pure` makes a
-variable term, so the empty substitution `pure` returns each variable
-as itself.
+variable. To replace all the variables in a term, use `do` with `Term`
+as the monad. A line such as `let id ← term` runs the rest of the block
+at each variable occurrence and puts the replacement back in the term.
+`pure` creates a variable term, so the empty substitution returns each
+variable as itself.
 -/
 
 /-- The replacement function used by term substitution. -/
@@ -62,10 +67,10 @@ def Substitution.empty : Substitution :=
 A binding `v ↦ value` says to replace `v` with `value`.
 `replaceVariable v value` does just that, returning `pure` of the input
 for every other variable. To add the binding to `s`, `Substitution.bind`
-returns a function that first calls `s` and then applies the new binding
-to the term it gets back. By associativity of `>>=`, applying the
-combined function has the same result as applying the two replacements
-in order.
+returns a function whose `do` block visits the variables in `s other`
+and applies the new binding to each one. The monad's associativity law
+equates applying this composed function with applying the old and new
+replacements in order.
 
 The solver keeps each replacement fully rewritten. Any variable in a
 returned term is still unbound, meaning that the function returns it as
@@ -81,61 +86,91 @@ private def replaceVariable (id : Variable) (value : Term Variable) (other : Var
 /-- Compose the current substitution with one binding for an unbound variable. -/
 private def Substitution.bind (substitution : Substitution) (id : Variable)
     (value : Term Variable) : Substitution :=
-  fun other => substitution other >>= replaceVariable id value
+  fun other => do
+    let var ← substitution other
+    replaceVariable id value var
 
 /-!
-# From equations to an answer
+# Solving an equation
 
-`unify` applies the incoming substitution to both sides of each equation.
-`unifyPending` then carries the substitution found so far and the list of
-equations still to solve. When the list is empty, it returns `some` with
-the substitution. Otherwise it works on the first equation.
-
-- Drop an equation between the same variable or between equal literals.
-- For any other equation with a variable on either side, try binding it
-  to the other term. The *occurs-check* rejects `x = box(x)` because a
-  finite term cannot contain itself inside a box. When the check passes,
-  extend the substitution and use `>>=` on both sides of every remaining
-  equation to apply the new binding.
-- For constructor applications with equal names and argument counts, use
-  `zip` to pair their arguments and put those equations first in the list.
-- Return `none` for any other pair.
-
-In the example, write `element₀` for the query variable, `x₁` for the
-variable from the `Listed` rule, and `x₂` and `t₂` for the variables from
-the membership clause. Matching `Listed(element₀)` with `Listed(x₁)` has
-already produced `element₀ ↦ x₁`. Matching the two `Member` atoms adds
-the equations `x₁ = x₂` and `cons("alice", nil()) = cons(x₂, t₂)`.
-
-1. Bind `x₁ ↦ x₂`. Calling the composed substitution on `element₀` now
-   gives `x₂`. Apply the new binding to the remaining equation.
-2. Pair the arguments of the two `cons` terms. This gives `"alice" = x₂`
-   followed by `nil() = t₂`.
-3. Bind `x₂ ↦ "alice"`, then `t₂ ↦ nil()`. The list is empty, and calling
-   the final substitution on `element₀` gives the answer `"alice"`.
+`unify` first uses `rewriteEquations` to apply the incoming substitution
+to both sides of every equation. The two `do` blocks replace the
+variables in the left and right terms separately.
 -/
 
 private abbrev Equation := Term Variable × Term Variable
 
-private def equationVariables (equations : List Equation) : List Variable :=
-  equations.flatMap fun (left, right) => left.variables ++ right.variables
-
 private def rewriteEquations (replace : Variable → Term Variable) (equations : List Equation) :
     List Equation :=
-  equations.map fun (left, right) => (left >>= replace, right >>= replace)
+  equations.map fun (left, right) =>
+    let updatedLeft := do
+      let id ← left
+      replace id
+    let updatedRight := do
+      let id ← right
+      replace id
+    (updatedLeft, updatedRight)
 
 private def isSelfEquation (id : Variable) : Term Variable → Bool
   | .variable other => id == other
   | _ => false
 
 /-!
+`solveEquation` handles the first equation. It returns the updated
+substitution and the equations to solve next. Its cases are:
+
+- Drop an equation between the same variable or between equal literals.
+- For another equation with a variable on either side, try binding it to
+  the other term. The *occurs-check* rejects `x = box(x)` because a finite
+  term cannot contain itself inside a box. After a successful check,
+  compose the substitution with the new binding and apply it to the
+  remaining equations.
+- For constructor applications with the same name and argument count,
+  pair their arguments and put those equations at the front of the list.
+- Return `none` if the terms cannot be made equal.
+-/
+
+private def solveEquation (substitution : Substitution) (left right : Term Variable)
+    (rest : List Equation) : Option (Substitution × List Equation) :=
+  match left, right with
+  | .variable id, value
+  | value, .variable id =>
+    if isSelfEquation id value then some (substitution, rest)
+    else if id ∈ value.variables then none
+    else some (substitution.bind id value, rewriteEquations (replaceVariable id value) rest)
+  | .literal a, .literal b =>
+    if a == b then some (substitution, rest) else none
+  | .constructor f args, .constructor g others =>
+    if f == g && args.length == others.length then
+      some (substitution, args.zip others ++ rest)
+    else
+      none
+  | _, _ => none
+
+/-!
+# Following the Listed match
+
+Write `element₀` for the query variable, `x₁` for the variable from the
+`Listed` rule, and `x₂` and `t₂` for the variables from the membership
+clause. Matching `Listed(element₀)` with `Listed(x₁)` has already
+produced `element₀ ↦ x₁`. Matching the two `Member` atoms starts with
+`x₁ = x₂` and `cons("alice", nil()) = cons(x₂, t₂)`.
+
+1. Bind `x₁ ↦ x₂`. Calling the composed substitution on `element₀` now
+   gives `x₂`. Apply the new binding to the remaining equation.
+2. Pair the arguments of the `cons` terms to obtain `"alice" = x₂`
+   followed by `nil() = t₂`.
+3. Bind `x₂ ↦ "alice"`, then `t₂ ↦ nil()`. The list is empty. Calling
+   the final substitution on `element₀` gives the answer `"alice"`.
+
 # Why the loop terminates
 
 Step 2 turns one equation into two. A binding can also enlarge a term.
 Lean checks a pair of numbers for each recursive call. First compare the
 number of distinct variables in the pending equations. When that count
 stays equal, compare the structural size of the pending list and its
-terms (`sizeOf`). This ordering is lexicographic.
+terms (`sizeOf`). This ordering is lexicographic. The measure is used
+only in the proof.
 
 - `equationVariables` gathers variable occurrences, and
   `nodup_eraseDups` justifies counting each variable once.
@@ -151,6 +186,12 @@ terms (`sizeOf`). This ordering is lexicographic.
   constructors makes the total size fall. `equationMeasure_lt_of_subset`
   combines the variable bound and the size decrease.
 -/
+
+private def equationVariables (equations : List Equation) : List Variable :=
+  equations.flatMap fun (left, right) => left.variables ++ right.variables
+
+private noncomputable abbrev equationMeasure (equations : List Equation) : Nat × Nat :=
+  ((equationVariables equations).eraseDups.length, sizeOf equations)
 
 private theorem nodup_eraseDups [BEq α] [LawfulBEq α] (items : List α) :
     items.eraseDups.Nodup := by
@@ -242,15 +283,15 @@ private theorem sizeOf_zip_append_le (left right : List (Term Variable)) (rest :
 private theorem equationMeasure_lt_of_subset {after before : List Equation}
     (subset : equationVariables after ⊆ equationVariables before)
     (smaller : sizeOf after < sizeOf before) :
-    Prod.Lex (· < ·) (· < ·) ((equationVariables after).eraseDups.length, sizeOf after)
-      ((equationVariables before).eraseDups.length, sizeOf before) := by
+    Prod.Lex (· < ·) (· < ·) (equationMeasure after) (equationMeasure before) := by
   have contained : (equationVariables after).eraseDups ⊆ (equationVariables before).eraseDups := by
     intro id member
     exact List.mem_eraseDups.mpr (subset (List.mem_eraseDups.mp member))
   have lengthBound := (nodup_eraseDups (equationVariables after)).length_le_of_subset contained
   rcases Nat.lt_or_eq_of_le lengthBound with fewer | same
   · exact Prod.Lex.left _ _ fewer
-  · rw [same]
+  · unfold equationMeasure
+    rw [same]
     exact Prod.Lex.right _ smaller
 
 private theorem equationVariables_tail_subset (head : Equation) (rest : List Equation) :
@@ -274,48 +315,53 @@ private theorem equationVariables_decompose_subset (f g : String) (left right : 
       (fun fromRight => .inr ⟨rightTerm, sides.2, fromRight⟩)
   · exact Or.inr inRest
 
-/-!
-# The unification loop in Lean
-
-In the branch that adds a binding, `_occurs` records that the variable
-is absent from the replacement. The `decreasing_by` proof uses that fact
-for the variable count, and uses the size bounds in the other cases.
--/
-
-private def unifyPending (substitution : Substitution) (equations : List Equation) :
-    Option Substitution :=
-  match equations with
-  | [] => some substitution
-  | (.variable id, value) :: rest
-  | (value, .variable id) :: rest =>
-    if isSelfEquation id value then unifyPending substitution rest
-    else if _occurs : id ∈ value.variables then none
-    else
-      unifyPending (substitution.bind id value) (rewriteEquations (replaceVariable id value) rest)
-  | (.literal a, .literal b) :: rest =>
-    if a == b then unifyPending substitution rest else none
-  | (.constructor f args, .constructor g others) :: rest =>
-    if f == g && args.length == others.length then
-      unifyPending substitution (args.zip others ++ rest)
-    else
-      none
-  | _ => none
-termination_by ((equationVariables equations).eraseDups.length, sizeOf equations)
-decreasing_by
+private theorem solveEquation_decreases {substitution updated : Substitution}
+    {left right : Term Variable} {rest pending : List Equation}
+    (step : solveEquation substitution left right rest = some (updated, pending)) :
+    Prod.Lex (· < ·) (· < ·) (equationMeasure pending) (equationMeasure ((left, right) :: rest)) := by
+  unfold solveEquation at step
+  split at step <;> try contradiction
+  all_goals split at step <;> try contradiction
+  all_goals try (split at step <;> try contradiction)
+  all_goals
+    simp only [Option.some.injEq, Prod.mk.injEq] at step
+    obtain ⟨rfl, rfl⟩ := step
   all_goals
     first
     | exact equationMeasure_lt_of_subset (equationVariables_tail_subset _ _) (by
         simp only [List.cons.sizeOf_spec]
         omega)
     | apply Prod.Lex.left
-      refine bindingVariables_lt _ _ _ _ ?_ ?_ (equationVariables_tail_subset _ _) _occurs
+      refine bindingVariables_lt _ _ _ _ ?_ ?_ (equationVariables_tail_subset _ _) (by assumption)
       · simp [equationVariables, Term.variables]
       · intro other member
         simp [equationVariables, member]
-    | apply equationMeasure_lt_of_subset (equationVariables_decompose_subset _ _ _ _ _)
+    | rename_i f args g others eligible
+      apply equationMeasure_lt_of_subset (equationVariables_decompose_subset f g args others rest)
       have bound := sizeOf_zip_append_le args others rest
       simp only [List.cons.sizeOf_spec, Prod.mk.sizeOf_spec, Term.constructor.sizeOf_spec]
       omega
+
+/-!
+# The unification loop in Lean
+
+`unifyPending` repeats `solveEquation` until the list is empty or a step
+returns `none`. The equality named `_step` records which result a
+successful call produced. Lean uses `solveEquation_decreases` with that
+equality to justify the recursive call.
+-/
+
+private def unifyPending (substitution : Substitution) (equations : List Equation) :
+    Option Substitution :=
+  match equations with
+  | [] => some substitution
+  | (left, right) :: rest =>
+    match _step : solveEquation substitution left right rest with
+    | none => none
+    | some (updated, pending) => unifyPending updated pending
+termination_by equationMeasure equations
+decreasing_by
+  exact solveEquation_decreases _step
 
 /-- Solve the equations starting from the given substitution.
 Its replacements should contain only variables still unbound by it. -/

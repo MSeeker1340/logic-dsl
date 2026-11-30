@@ -49,7 +49,10 @@ structure Atom (α : Type) where
 
 /-- Substitute an atom's terms, allowing its variable identifier type to change. -/
 def Atom.substitute (atom : Atom α) (replace : α → Term β) : Atom β :=
-  { predicate := atom.predicate, arguments := atom.arguments.map fun term => term >>= replace }
+  let arguments := atom.arguments.map fun term => do
+    let id ← term
+    replace id
+  { predicate := atom.predicate, arguments }
 
 /-- A definite Horn clause. Variable names are local to one clause.
 An empty list of premises makes the clause a fact. -/
