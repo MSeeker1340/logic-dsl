@@ -2,10 +2,9 @@
 
 ## 2026-11-30
 
-- Corrected the S5 design and implementation to use typed predicate and
-  constructor declarations. Focused checks and the full Lean build passed; the
-  source update remains uncommitted. See the [surface contract](./project/surface-language-specification.md#p1)
-  and [phase record](./project/s5-progress.md).
+- Recorded the S5 typed predicate and constructor declarations. Focused checks,
+  the full Lean build and the commit hook passed. See the [surface contract](./project/surface-language-specification.md#p1)
+  and [phase record](./project/s5-progress.md) at revision `fd2c9ae`.
 
 ## 2026-11-29
 

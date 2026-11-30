@@ -8,13 +8,11 @@ timestamp: 2026-11-29T00:00:00Z
 
 # Horn programming
 
-**The S5 implementation pass is complete, including its typed declaration
-revision.** P1 adds finite constructor terms, occurs-check unification, and
-definite Horn search. The initial implementation used capitalization to pick
-declaration roles; this conflicted with the project's identifier conventions.
-The checked working tree now uses explicit `: Predicate` and `: Constructor`
-annotations, borrowing Q1S's typed declaration pattern. Its source starts
-from the [P1 entry point](../../LogicDsl/Logics/Relational/P1.lean); the
+**The S5 implementation pass is complete.** P1 adds finite constructor terms,
+occurs-check unification, and definite Horn search. Predicate and constructor
+declarations use explicit `: Predicate` and `: Constructor` annotations,
+following Q1S's typed declaration pattern. Its source starts from the
+[P1 entry point](../../LogicDsl/Logics/Relational/P1.lean); the
 [surface contract](./surface-language-specification.md#p1) gives the notation.
 
 ## The chapter's program
@@ -51,9 +49,9 @@ registered in `Book.lean` under **Horn programming**.
   premises; zero premises make it a fact.
 - P1 follows Q1S's typed declaration pattern: `def Name(labels) : Predicate;`
   declares a predicate, and `def name(labels) : Constructor;` declares a
-  constructor. The annotation, not identifier case, selects the role.
-  Predicate labels supply query output names; constructor labels establish
-  arity. One name cannot be declared under both roles.
+  constructor. The annotation selects the role independently of identifier
+  spelling. Predicate labels supply query output names; constructor labels
+  establish arity. One name cannot be declared under both roles.
 - A `∀` prefix scopes variables over one clause. Every variable occurrence
   must be bound there. A bare identifier in a term position is a variable;
   strings are literals and constructor applications build compound terms.
@@ -93,25 +91,16 @@ visit, which explains the last boundary.
 
 ## Verification and limits
 
-The typed declaration revision is a working-tree change based on
-implementation revision `446cf2e`. It passed `lake --quiet build` and
-`lake --quiet build LogicDsl.Logics.Relational.P1 Book`. Temporary focused
-`lake env lean` documents checked direct and aggregate imports, syntax
-selection, same and mixed capitalization, declaration-role and scope
-diagnostics, query outputs, residual variable sharing, occurs-check rejection,
-body order, recursive freshness, proof paths, and budget boundaries. Checks
-also confirmed missing or unknown annotations and cross-kind duplicate names
-are rejected, while older F0/Q1S forms remain available in aggregate imports.
+Revision `fd2c9ae` passed focused direct and aggregate `lake env lean` checks,
+`lake --quiet build LogicDsl.Logics.Relational.P1 Book`, the full
+`lake --quiet build`, and the commit hook's OKF validation and book
+generation. Checks covered syntax selection, annotations with varied
+identifier spelling, declaration-role and scope diagnostics, query outputs,
+residual-variable sharing, occurs-check rejection, body order, recursive
+freshness, proof paths, budget boundaries, missing and unknown annotations,
+cross-kind duplicate names, and aggregate compatibility with F0 and Q1S.
 
-The earlier `446cf2e` commit hook passed OKF validation, a full Lean build, and
-book generation for the original declaration spelling. The typed revision has
-not yet run the commit hook or generated-book check and is not committed; an
-escalated commit was rejected by automatic approval review pending explicit
-user approval.
-
-The verification above applies to revision `446cf2e` and its initial,
-capitalization-based declaration syntax. It does not verify the typed syntax
-update currently in progress. The semantics assumes finite syntax trees and free constructors. These are
+The semantics assumes finite syntax trees and free constructors. These are
 executable behavioral checks, not a proof of soundness or completeness of
 unification or search. `unify` is currently a `partial def`; a termination
 argument by variable elimination and equation-size decrease remains informal.

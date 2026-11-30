@@ -2,11 +2,10 @@
 
 ## 2026-11-30
 
-- Replaced capitalization-based P1 declaration roles with explicit
-  `: Predicate` and `: Constructor` annotations, following Q1S's typed
-  declaration form. Focused checks and the full Lean build passed; the source
-  update remains uncommitted. See the [P1 contract](./surface-language-specification.md#p1)
-  and [S5 record](./s5-progress.md).
+- Adopted explicit P1 `: Predicate` and `: Constructor` annotations, following
+  Q1S's typed declaration form. Focused checks, the full Lean build and the
+  commit hook passed. See the [P1 contract](./surface-language-specification.md#p1)
+  and [S5 record](./s5-progress.md) at revision `fd2c9ae`.
 
 ## 2026-11-29
 
