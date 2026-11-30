@@ -1,5 +1,20 @@
 # Update Log
 
+## 2026-11-30
+
+- Replaced capitalization-based P1 declaration roles with explicit
+  `: Predicate` and `: Constructor` annotations, following Q1S's typed
+  declaration form. Focused checks and the full Lean build passed; the source
+  update remains uncommitted. See the [P1 contract](./surface-language-specification.md#p1)
+  and [S5 record](./s5-progress.md).
+
+## 2026-11-29
+
+- Completed the S5 P1 implementation pass. Added finite constructor terms,
+  occurs-check unification, fresh clause variables, depth-first proof search,
+  clause-path answers and a bounded named query. See the [phase record](./s5-progress.md)
+  and [P1 surface contract](./surface-language-specification.md#p1).
+
 ## 2026-11-29
 
 - Closed the S4 implementation pass while recording D2's formalization gaps:

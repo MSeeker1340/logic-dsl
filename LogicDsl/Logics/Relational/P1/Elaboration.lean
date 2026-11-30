@@ -1,15 +1,17 @@
-import LogicDsl.Logics.Relational.F0.Elaboration
+import LogicDsl.Logics.Relational.F0.AbstractSyntax
 import LogicDsl.Logics.Relational.P1.AbstractSyntax
 import LogicDsl.Logics.Relational.P1.Grammar
+import LogicDsl.Utilities.Names
 import LogicDsl.Utilities.Syntax
 
 set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-An initial uppercase ASCII letter declares a predicate and an initial
-lowercase ASCII letter declares a constructor. A clause's universal prefix
-puts the same variables in scope for all of its atoms.
+The annotation determines whether a symbol is a predicate or a constructor.
+Both kinds share one vocabulary of names. Predicate labels name query outputs,
+and constructor labels determine arity. A clause's universal prefix puts the
+same variables in scope for all of its atoms.
 -/
 
 namespace LogicDsl.P1
@@ -22,24 +24,27 @@ structure Context where
   predicates : F0.Context := {}
   constructors : Std.HashMap String Nat := {}
 
-/-- Check a signature and register it according to the first letter of its name. -/
-def elabDeclaration (context : Context) (source : TSyntax `f0Decl) : CoreM Context := do
-  let `(f0Decl| def $symbol:ident ($labels:ident,*)) := source
-    | throwErrorAt source "expected a predicate or constructor declaration"
+private def elabSymbolName (context : Context) (symbol : Ident) : CoreM String := do
   let name := identifierName symbol
-  let some initial := name.toList.head?
-    | throwErrorAt symbol "expected a symbol name"
-  if initial.isUpper then
-    let predicates ← F0.elabDeclaration context.predicates source
-    return { context with predicates }
-  else if initial.isLower then
-    if context.constructors.contains name then
-      throwErrorAt symbol "constructor '{name}' is already declared"
+  if context.predicates.contains name || context.constructors.contains name then
+    throwErrorAt symbol "symbol '{name}' is already declared"
+  return name
+
+/-- Register a fresh symbol with the kind specified in its declaration. -/
+def elabDeclaration (context : Context) (source : TSyntax `p1Declaration) : CoreM Context := do
+  match source with
+  | `(p1Declaration| def $symbol:ident ($labels:ident,*) : Predicate) =>
+    let name ← elabSymbolName context symbol
+    let positions ← distinctNames labels.getElems fun label =>
+      m!"duplicate position label '{label}' in predicate '{name}'"
+    let signature : F0.Signature := { name, labels := positions }
+    return { context with predicates := context.predicates.insert name signature }
+  | `(p1Declaration| def $symbol:ident ($labels:ident,*) : Constructor) =>
+    let name ← elabSymbolName context symbol
     let positions ← distinctNames labels.getElems fun label =>
       m!"duplicate position label '{label}' in constructor '{name}'"
     return { context with constructors := context.constructors.insert name positions.length }
-  else
-    throwErrorAt symbol "predicate and constructor names must start with an ASCII letter"
+  | _ => throwErrorAt source "expected a predicate or constructor declaration"
 
 def lookupPredicate (context : Context) (symbol : Ident) : CoreM F0.Signature := do
   let name := identifierName symbol

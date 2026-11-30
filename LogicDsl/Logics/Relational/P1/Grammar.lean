@@ -1,4 +1,4 @@
-import LogicDsl.Logics.Relational.F0.Grammar
+import Lean.Parser.Extension
 
 set_option doc.verso true
 set_option doc.verso.suggestions false
@@ -6,6 +6,7 @@ set_option doc.verso.suggestions false
 /-!
 An application can occur as an atom or as an argument term. The two
 categories tell elaboration which kind of symbol to look up.
+Declarations use `: Predicate` or `: Constructor` after the argument labels.
 -/
 
 namespace LogicDsl.P1
@@ -25,5 +26,9 @@ syntax p1Atom " ∧ " p1Body : p1Body
 declare_syntax_cat p1Clause
 syntax ("∀ " ident+ ", ")? p1Atom : p1Clause
 syntax ("∀ " ident+ ", ")? p1Body " → " p1Atom : p1Clause
+
+declare_syntax_cat p1Declaration
+syntax "def" ident "(" ident,* ")" " : " &"Predicate" : p1Declaration
+syntax "def" ident "(" ident,* ")" " : " &"Constructor" : p1Declaration
 
 end LogicDsl.P1

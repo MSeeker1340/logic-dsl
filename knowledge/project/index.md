@@ -10,4 +10,5 @@
 - [Conjunctive Queries](./s2-progress.md) - Records the completed S2 chapter, its query contract, executable results, and scope law.
 - [Many-sorted Facts and Queries](./s3-progress.md) - Records the completed S3 Q1S implementation, surface choices, executable examples and verification.
 - [Positive and stratified Datalog](./s4-progress.md) - Records the S4 D1/D2 implementation, inherited Q1 formula checks and definitions, rule/query contract, verification limits, and deferred D1 proof-complexity review.
+- [Horn programming](./s5-progress.md) - Records the P1 term, unification, proof-search and named-query contract, examples, and verification limits.
 - [Update log](./log.md) - Newest-first changes in this scope.

@@ -21,7 +21,7 @@ namespace LogicDsl.P1
 open Lean Elab Command
 
 declare_syntax_cat p1Item
-syntax f0Decl : p1Item
+syntax p1Declaration : p1Item
 syntax p1Clause : p1Item
 syntax "#query" ident (" for " num)? : p1Item
 
@@ -54,7 +54,7 @@ private def elabDocument (items : Array (TSyntax `p1Item)) : CoreM Unit := do
   let mut clauses : Array Clause := #[]
   for item in items do
     match item with
-    | `(p1Item| $source:f0Decl) =>
+    | `(p1Item| $source:p1Declaration) =>
       context ← elabDeclaration context source
     | `(p1Item| $source:p1Clause) =>
       clauses := clauses.push (← elabClause context source)
@@ -77,12 +77,12 @@ remain valid.
 -/
 
 dsl {
-  def Member(element, list);
-  def cons(head, tail);
-  def nil();
+  def Member(element, list) : Predicate;
+  def cons(head, tail) : Constructor;
+  def nil() : Constructor;
   ∀ x t, Member(x, cons(x, t));
   ∀ x y t, Member(x, t) → Member(x, cons(y, t));
-  def Listed(element);
+  def Listed(element) : Predicate;
   ∀ x, Member(x, cons("alice", cons("bob", nil()))) → Listed(x);
   #query Listed for 3;
   -- [{element: "alice"}]

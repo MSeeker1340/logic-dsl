@@ -1,5 +1,19 @@
 # Update Log
 
+## 2026-11-30
+
+- Corrected the S5 design and implementation to use typed predicate and
+  constructor declarations. Focused checks and the full Lean build passed; the
+  source update remains uncommitted. See the [surface contract](./project/surface-language-specification.md#p1)
+  and [phase record](./project/s5-progress.md).
+
+## 2026-11-29
+
+- Completed the S5 Horn-programming implementation handoff. The [roadmap](./project/roadmap.md),
+  [surface specification](./project/surface-language-specification.md#p1),
+  and [phase record](./project/s5-progress.md) document declaration roles,
+  finite-term proof search, clause evidence, and resource-bounded results.
+
 ## 2026-11-29
 
 - Recorded S4 as implementation-complete with D2 stratification and

@@ -259,21 +259,34 @@ separate from this flat rule grammar.
 
 The query asks for substitutions found by searching the unary goal `Listed`.
 Its clause calls `Member` with a particular list, so the requested answer
-has one slot. The sketch uses `def` for `Member` and the term constructors
-`cons` and `nil`. P1 design will specify how the elaborated vocabulary
-distinguishes these roles. [Prolog structured terms](https://book.simply-logical.space/src/text/1_part_i/1.3.html)
+has one slot. P1 makes declaration roles explicit with a type annotation:
+`: Predicate` declares a predicate and `: Constructor` declares a term
+constructor. Predicate declarations supply argument labels for query answers;
+constructor declarations supply arity. Constructor applications are terms,
+while predicates form atoms. The identifier naming conventions remain
+conventions and do not determine a declaration's role.
+[Implementation record](./s5-progress.md)
+· [Prolog structured terms](https://book.simply-logical.space/src/text/1_part_i/1.3.html)
 
 | Logic DSL | Prolog |
 |---|---|
-| `def Member(element, list);` | |
-| `def cons(head, tail);` | |
-| `def nil();` | |
+| `def Member(element, list) : Predicate;` | |
+| `def cons(head, tail) : Constructor;` | |
+| `def nil() : Constructor;` | |
 | `∀ x t, Member(x, cons(x, t));` | `member_of(X, [X\|_]).` |
 | `∀ x y t,` | |
 | `Member(x, t) → Member(x, cons(y, t));` | `member_of(X, [_\|T]) :- member_of(X, T).` |
-| `def Listed(element);` | |
+| `def Listed(element) : Predicate;` | |
 | `∀ x, Member(x, cons("alice", cons("bob", nil()))) → Listed(x);` | `listed(X) :- member_of(X, [alice, bob]).` |
 | `#query Listed;` | `?- listed(X).` |
+
+P1 searches clauses in source order and expands the leftmost goal, exploring
+branches depth first. Each successful branch yields an answer, so distinct
+proofs may repeat an assignment. The displayed clause path identifies the
+supporting clauses. `#query Name for n;` limits visited search states;
+answers found before the bound remain valid, and the result says when further
+search remains. See the [S5 record](./s5-progress.md) for the exact result
+contract and outputs.
 
 ## R1 and M1
 
