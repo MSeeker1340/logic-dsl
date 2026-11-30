@@ -4,60 +4,63 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-To use a clause on a goal, search has to make the clause head match the
-goal. Suppose the goal is `P(pair(x, x))` and the head is
-`P(pair(x, "alice"))`, each with its own variable spelled `x`. The
-predicate and argument count already agree, so `unifyAtoms` asks us to
-make the two `pair` terms equal. *Unification* looks for replacements
-for variables that make all such equations hold together. In this goal,
-the same replacement for `x` has to work in both argument positions.
+`#query Listed` asks which values of `element` make `Listed(element)`
+provable. Search starts with that atom. The atom it is trying to prove at
+any step is called the *goal*. To try a clause, search first matches its
+head with the goal. If the match succeeds, the clause's premises become
+atoms to prove next.
+
+Use the list membership example with just `"alice"` in the list. The rule
+for `Listed` asks search to prove `Member(x, cons("alice", nil()))`. The
+clause for membership at the front of a list has head `Member(x, cons(x, t))`.
+Both atoms have the same predicate and number of arguments, so `unifyAtoms`
+pairs their arguments to get two equations. *Unification* means finding
+replacements for variables that make all those equations hold at once.
 -/
 
 namespace LogicDsl.P1
 
 /-!
-A replacement must identify which `x` it refers to. `Variable` pairs a
-written name with a scope number. The query uses `0`, and successive
-clause applications along a branch use `1`, `2`, `3`, and so on. Each
-application uses its number throughout the head and premises. Applying
-the same recursive clause again gives its variables a fresh number.
-Sibling branches can reuse numbers because each has its own search state
-and substitution.
+The `x` in the `Member` goal came from the `Listed` rule. The `x` in the
+head belongs to the membership clause we are now trying. `Variable` adds
+a scope number to each name so the solver can tell them apart. The query
+uses `0`. Successive clause applications on one branch use `1`, `2`, `3`,
+and so on, including repeated uses of the same recursive clause. Each
+application uses one number throughout its head and premises. Separate
+branches can reuse numbers because they keep separate bindings.
 -/
 
-/-- Scope zero belongs to the query. Each clause application along a branch uses a fresh scope. -/
+/-- The written name and scope number that together identify a variable in a search branch. -/
 structure Variable where
   scope : Nat
   name : String
   deriving DecidableEq, BEq, ReflBEq, LawfulBEq, Repr
 
 /-!
-In `Term α`, `α` specifies the type of variable identifiers. A stored
-clause uses `Atom String` for its head and each premise. Their arguments
-have type `Term String`, so `.variable "x"` carries the written name.
-`SearchState.resolve`
-calls `Atom.substitute` with a function of the form
-`fun name => .variable ⟨scope, name⟩`. `Term.substitute` applies that
-function throughout each argument, giving search `Term Variable` values.
-For the example, write `x₀` for the query's `⟨0, "x"⟩` and `x₁` for the
-first clause application's `⟨1, "x"⟩`. We now have the equation
-`pair(x₀, x₀) = pair(x₁, "alice")`.
+The type parameter in `Term α` tells us what a variable carries. A stored
+clause has `Atom String` values for its head and premises, with arguments
+of type `Term String`. On application, `Atom.substitute` uses
+`Term.substitute` to turn each `.variable "x"` into a scoped variable,
+such as `.variable ⟨2, "x"⟩`. The resulting arguments have type
+`Term Variable`, including the terms inside constructor applications.
+Write `element₀` for the query variable, `x₁` for the variable from the
+`Listed` rule, and `x₂` and `t₂` for the variables in the `Member` head.
 
-The solver collects *bindings* as it works. A binding such as `x₀ ↦ x₁`
-says to replace the variable `x₀` with the term consisting of the variable
-`x₁`. A *substitution* is the partial solution made up of those bindings.
-Each entry pairs a `Variable` with a `Term Variable`, so even variables
-inside a compound replacement carry their scopes. The *domain* is the
-set of variables that have entries. Stored replacements can refer only
-to variables outside that domain.
+Search starts with the substitution `empty`. By the time it reaches the
+`Member` match, matching `Listed(element₀)` with `Listed(x₁)` has given
+us the *binding* `element₀ ↦ x₁`. This says to use the term `x₁` wherever
+`element₀` appears. A *substitution* stores the bindings found so far.
+Each entry pairs a `Variable` with a `Term Variable`, so a replacement
+can be a variable, a literal, or a constructor application.
 
-`empty` starts with no entries. The invariant lets `resolve` retrieve a
-replacement in one lookup, using the original variable when its key is
-absent. `apply` passes `resolve` to `Term.substitute` to perform that
-lookup throughout a term, including inside constructor arguments.
+`resolve` looks up one variable and returns the variable itself if the
+list has no entry for it. `apply` uses `Term.substitute` to make that
+lookup at every variable in a term. One lookup is enough because each
+stored replacement can contain only variables that still have no binding.
+For now, `x₁` is such a variable.
 -/
 
-/-- A substitution whose right-hand sides contain no variables in its domain. -/
+/-- Replacement terms for variables. Each stored term uses only variables without a binding. -/
 structure Substitution where
   private mk ::
   private bindings : List (Variable × Term Variable)
@@ -66,7 +69,7 @@ structure Substitution where
 def Substitution.empty : Substitution :=
   ⟨[]⟩
 
-/-- Look up a variable, keeping it in the result if it has no binding. -/
+/-- Return the stored replacement or the variable itself. -/
 def Substitution.resolve (substitution : Substitution) (id : Variable) : Term Variable :=
   (substitution.bindings.lookup id).getD (.variable id)
 
@@ -74,19 +77,20 @@ def Substitution.apply (substitution : Substitution) (term : Term Variable) : Te
   term.substitute substitution.resolve
 
 /-!
-A new binding may concern a variable that occurs in an older replacement.
-To keep the invariant, `bind` passes `replaceVariable` to `Term.substitute`
-on every stored value before adding the new entry.
-The loop supplies a replacement whose variables are all still unbound,
-and checks that it leaves out the variable about to be bound. The new
-term can then replace that variable throughout the older entries.
+If we later bind `x₁`, the old entry for `element₀` needs to use the new
+value too. `bind` rewrites the term in every old entry before adding the
+new entry. It does that using `Term.substitute` with `replaceVariable`,
+which supplies a replacement for one variable at a time. The solver
+applies the existing bindings and checks for a self-reference before it
+calls `bind`. The updated terms therefore contain only variables that
+are still unbound.
 -/
 
 private def replaceVariable (id : Variable) (value : Term Variable) (other : Variable) :
     Term Variable :=
   if other == id then value else .variable other
 
-/-- Add a noncyclic binding to the substitution and update its previous bindings. -/
+/-- Rewrite earlier replacements and add the new binding. -/
 private def Substitution.bind (substitution : Substitution) (id : Variable)
     (value : Term Variable) : Substitution :=
   let updated := substitution.bindings.map fun (key, term) =>
@@ -94,43 +98,42 @@ private def Substitution.bind (substitution : Substitution) (id : Variable)
   ⟨(id, value) :: updated⟩
 
 /-!
-# Solving the pending equations
+# Finding bindings from equations
 
-`unifyPending` carries two pieces of state, the substitution accumulated
-so far and the equations that still have to hold. `unify` prepares the
-initial equations with `rewriteEquations`, which uses `Term.substitute`
-on both sides with the current substitution's `resolve` function. Once
-the loop starts, each pending equation already reflects the bindings
-made so far.
+The solver has two things to keep track of. The substitution records
+what it has worked out. A list of pending equations records what remains
+to be made equal. `unify` first applies the existing bindings to both
+sides of each equation, then hands the list to `unifyPending`.
 
-If the list is empty, the loop returns `some` with the accumulated
-substitution. Otherwise it takes the first equation and acts on its two
-terms.
+An empty list means the match succeeded, so the loop returns the
+substitution in `some`. Otherwise the first equation determines the step.
 
-- A variable on either side can be bound to the other term. The loop
-  drops `x = x` immediately. For any other variable equation, the
-  *occurs-check* rejects a proposed replacement that contains that
-  variable. For instance, `x = box(x)` would make a finite term equal to
-  a box containing that very term. On a successful binding, `bind` updates
-  the substitution and `rewriteEquations` applies the one new replacement
-  throughout the remaining equations.
-- Equal literals discharge the equation. Unequal literals fail.
-- For constructor applications with matching names and argument counts,
-  `zip` pairs the arguments. The loop puts the resulting equations in
-  front of the ones still waiting. A constructor mismatch or a literal
-  paired with a constructor fails.
+- **Same variable or equal literals.** The equation already holds. Drop it.
+- **A variable and another term.** Try using that term as the replacement.
+  The *occurs-check* looks for the variable inside the proposed term.
+  For example, `x = box(x)` would require a finite term to contain itself
+  inside a box. That fails. When the check succeeds, `bind` records the
+  new binding and `rewriteEquations` applies it to the remaining equations
+  using `Term.substitute` on both sides.
+- **Two constructor applications with the same name and argument count.**
+  Pair their arguments with `zip` and put the resulting equations at the
+  front of the list.
+- **Any other pair.** The terms clash, so the loop returns `none`.
 
-With the empty substitution and `pair(x₀, x₀) = pair(x₁, "alice")`, these
-steps produce the following states.
+For the `Member` match, we start with `element₀ ↦ x₁` and the equations
+`x₁ = x₂` and `cons("alice", nil()) = cons(x₂, t₂)`.
 
-1. Decompose the two `pair` applications. The pending list becomes
-   `x₀ = x₁`, followed by `x₀ = "alice"`.
-2. Solve `x₀ = x₁` by recording `x₀ ↦ x₁`. In `rewriteEquations`,
-   `Term.substitute` replaces the remaining `x₀` with `x₁`, leaving
-   `x₁ = "alice"` as the only pending equation.
-3. Solve `x₁ = "alice"`. `bind` uses the new replacement in the older
-   entry, so both `x₀` and `x₁` now resolve directly to `"alice"`.
-   The empty pending list lets the loop return those bindings.
+1. Bind `x₁ ↦ x₂`. As `bind` updates the earlier entry, `element₀` now
+   points to `x₂`. The loop applies the new binding to the remaining
+   equation and moves on to its two `cons` terms.
+2. Both `cons` terms have two arguments. Pairing them yields
+   `"alice" = x₂` and `nil() = t₂`.
+3. Bind `x₂ ↦ "alice"`. Rewriting the earlier entries makes all three
+   variables `element₀`, `x₁`, and `x₂` resolve directly to `"alice"`.
+   The last equation binds `t₂ ↦ nil()`.
+
+The pending list is now empty. The match returns the substitution, and
+the binding for `element₀` gives the query answer `"alice"`.
 -/
 
 private abbrev Equation := Term Variable × Term Variable
@@ -149,18 +152,28 @@ private def isSelfEquation (id : Variable) : Term Variable → Bool
 /-!
 # Why the loop terminates
 
-Decomposition can lengthen the list, and rewriting after a binding can
-increase the sizes of its terms. To prove that the loop still finishes,
-`termination_by` orders the pending lists by a pair of natural numbers.
-The first is the number of distinct variables. The second is the list's
-structural size as given by `sizeOf`. In *lexicographic order*, a decrease
-in the first number suffices. A step that keeps that number the same
-must decrease the second.
+In step 2 the list grew from one equation to two. A binding can also
+enlarge the terms that remain. Lean checks termination with two numbers
+instead of equation count alone. `termination_by` compares the number of
+distinct pending variables first, then the structural size of the list
+and its terms (`sizeOf`). This is *lexicographic order*. A drop in the
+variable count suffices. If that count stays the same, size must drop.
 
-The helper lemmas supply evidence for that comparison. The first
-component counts `equationVariables` after `eraseDups` removes repeated
-occurrences. `nodup_eraseDups` establishes that this list has no duplicates,
-using `LawfulBEq` to connect `==` with equality.
+- **Counting variables.** `equationVariables` collects occurrences from
+  both sides. `nodup_eraseDups` justifies counting each distinct variable
+  once after `eraseDups` removes duplicates.
+- **Adding a binding.** `mem_variables_substitute` and `mem_variables_rewrite`
+  track which variables a rewrite can introduce. `bindingVariables_lt`
+  uses them to show that all remaining variables were already in the
+  old equations. Even the variables in the replacement term were in the
+  first equation. The occurs-check ensures the variable just bound is
+  gone, so `eraseDups_length_lt_of_missing` gives a strict decrease.
+- **Dropping or splitting an equation.** The tail and decomposition
+  subset lemmas show that every variable comes from the old list.
+  Dropping an equation removes a list entry. For splitting, `sizeOf_zip_append_le`
+  bounds the size of the new pairs and list entries. Removing the outer
+  constructors makes the total smaller. `equationMeasure_lt_of_subset`
+  combines the bound on variables with the drop in size.
 -/
 
 private theorem nodup_eraseDups [BEq α] [LawfulBEq α] (items : List α) :
@@ -173,12 +186,6 @@ private theorem nodup_eraseDups [BEq α] [LawfulBEq α] (items : List α) :
 termination_by items.length
 decreasing_by
   exact Nat.lt_succ_of_le (List.length_filter_le _ _)
-
-/-!
-For the binding step, `mem_variables_substitute` tracks a variable in a
-rewritten term back to the replacement for an original variable.
-`mem_variables_rewrite` extends that result to the equation list.
--/
 
 private theorem mem_variables_substitute (term : Term Variable) {replace : Variable → Term Variable}
     {id : Variable} (member : id ∈ (term.substitute replace).variables) :
@@ -209,15 +216,6 @@ private theorem mem_variables_rewrite {equations : List Equation} {replace : Var
     exact ⟨original, ⟨(left, right), inEquations, .inl inLeft⟩, inReplacement⟩
   · obtain ⟨original, inRight, inReplacement⟩ := mem_variables_substitute right fromRight
     exact ⟨original, ⟨(left, right), inEquations, .inr inRight⟩, inReplacement⟩
-
-/-!
-Those lemmas give `bindingVariables_lt` both facts it needs. Every
-remaining variable came from the tail or from the replacement term,
-which was itself part of the first equation. The variable being bound
-disappears because the occurs-check ruled it out of the replacement.
-`eraseDups_length_lt_of_missing` turns this loss into a strict decrease
-in the count of distinct variables.
--/
 
 private theorem eraseDups_length_lt_of_missing {before after : List Variable} {id : Variable}
     (present : id ∈ before) (removed : id ∉ after) (subset : after ⊆ before) :
@@ -252,17 +250,6 @@ private theorem bindingVariables_lt (id : Variable) (value : Term Variable)
       exact ⟨restSubset oldMember, same⟩
   exact eraseDups_length_lt_of_missing present (fun member => (retained member).2 rfl)
     (fun {_} member => (retained member).1)
-
-/-!
-The other recursive calls discard a solved equation or decompose
-constructors. The tail and decomposition subset lemmas show that these
-operations retain only variables from the original equations. Discarding
-removes a list entry. For decomposition, `sizeOf_zip_append_le` bounds
-the cost of pairing and adding the arguments to the list, so removing
-the enclosing constructors makes the list's structural size smaller.
-`equationMeasure_lt_of_subset` gives the lexicographic decrease from
-these two facts.
--/
 
 private theorem sizeOf_zip_append_le (left right : List (Term Variable)) (rest : List Equation) :
     sizeOf (left.zip right ++ rest) ≤ sizeOf left + sizeOf right + sizeOf rest := by
@@ -314,11 +301,11 @@ private theorem equationVariables_decompose_subset (f g : String) (left right : 
 /-!
 # The unification loop in Lean
 
-The named `if` in the binding branch makes the result of the occurs-check
-available to the proof. In the branch that adds a binding, `_occurs`
-records the variable's absence from the replacement. The corresponding
-case in `decreasing_by` passes this fact to `bindingVariables_lt`. The
-other two proof strategies handle discarding an equation and decomposing one.
+The code branches on the first equation. The `if` that performs the
+occurs-check gives Lean a proof of the condition in each branch. In the
+branch that adds the binding, `_occurs` says the variable is absent from
+its proposed replacement. The `decreasing_by` proof uses that fact for
+the binding call and uses the size bounds for the other recursive calls.
 -/
 
 private def unifyPending (substitution : Substitution) (equations : List Equation) :
@@ -356,12 +343,12 @@ decreasing_by
       simp only [List.cons.sizeOf_spec, Prod.mk.sizeOf_spec, Term.constructor.sizeOf_spec]
       omega
 
-/-- Solve the equations while extending the bindings already in force. -/
+/-- Apply the existing substitution to the equations and solve the resulting list. -/
 def unify (substitution : Substitution) (equations : List (Term Variable × Term Variable)) :
     Option Substitution :=
   unifyPending substitution (rewriteEquations substitution.resolve equations)
 
-/-- Unify the arguments of two atoms with the same predicate and arity. -/
+/-- Check the predicate and argument count, then solve the paired argument equations. -/
 def unifyAtoms (substitution : Substitution) (goal head : Atom Variable) : Option Substitution :=
   if goal.predicate == head.predicate && goal.arguments.length == head.arguments.length then
     unify substitution (goal.arguments.zip head.arguments)
@@ -371,9 +358,8 @@ def unifyAtoms (substitution : Substitution) (goal head : Atom Variable) : Optio
 namespace Examples
 
 /-!
-Here `x` and `y` stand for the two identities from the worked problem.
-The equations are written directly, so the example can inspect the
-result of looking up each variable.
+The first example runs just the two binding steps that make both
+variables resolve to `"alice"`.
 -/
 
 #eval do
@@ -385,8 +371,8 @@ result of looking up each variable.
 -- some (LogicDsl.P1.Term.literal "alice", LogicDsl.P1.Term.literal "alice")
 
 /-!
-The second example checks a cycle that appears after rewriting. The
-binding `x ↦ t` turns the pending equation into `t = box(t)`.
+The second example checks that rewriting can expose a cycle. After
+binding `x ↦ t`, the loop sees `t = box(t)` and rejects it.
 -/
 
 #eval
@@ -399,16 +385,15 @@ binding `x ↦ t` turns the pending equation into `t = box(t)`.
 end Examples
 
 /-!
-The proof establishes that this solver returns on every finite input.
-Separate correctness theorems would connect its result to the original
-equations by showing that a returned substitution solves them and that
-the solver finds a most general solution whenever one exists.
+Lean checks that every call to this solver finishes. Correctness would
+also require proofs that each returned substitution makes the equations
+equal and that the solver finds a solution whenever one exists.
 
-A search step uses this solver to expand a goal by a clause. Each
-expansion can produce more goals, so the sequence of expansions can
-continue indefinitely. Entailment for definite Horn clauses with function
-symbols is undecidable in general. P1 caps the number of search states
-visited and reports when the budget runs out with states still pending.
+Search uses the solver to test matches. A match can produce more atoms to
+prove, so search can keep going after a single call finishes. With
+recursive clauses and constructors, deciding whether an atom has a proof
+is undecidable in general. P1 limits the number of search states visited
+and reports an incomplete search if work remains.
 -/
 
 end LogicDsl.P1
