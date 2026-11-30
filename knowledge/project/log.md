@@ -2,6 +2,16 @@
 
 ## 2026-11-30
 
+- Recorded the P1 declaration syntax implementation at `fd2c9ae`. Focused
+  direct and aggregate `lake env lean` checks covered syntax selection,
+  annotations with varied identifier spelling, declaration-role and scope
+  diagnostics, query outputs, residual-variable sharing, occurs-check
+  rejection, body order, recursive freshness, proof paths, budget boundaries,
+  missing and unknown annotations, cross-kind duplicates, and compatibility
+  with F0/Q1S. `lake --quiet build LogicDsl.Logics.Relational.P1 Book`,
+  `lake --quiet build`, and the commit hook's OKF validation and book
+  generation passed.
+
 - Adopted explicit P1 `: Predicate` and `: Constructor` annotations, following
   Q1S's typed declaration form. Focused checks, the full Lean build and the
   commit hook passed. See the [P1 contract](./surface-language-specification.md#p1)

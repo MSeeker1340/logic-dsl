@@ -91,18 +91,13 @@ visit, which explains the last boundary.
 
 ## Verification and limits
 
-Revision `fd2c9ae` passed focused direct and aggregate `lake env lean` checks,
-`lake --quiet build LogicDsl.Logics.Relational.P1 Book`, the full
-`lake --quiet build`, and the commit hook's OKF validation and book
-generation. Checks covered syntax selection, annotations with varied
-identifier spelling, declaration-role and scope diagnostics, query outputs,
-residual-variable sharing, occurs-check rejection, body order, recursive
-freshness, proof paths, budget boundaries, missing and unknown annotations,
-cross-kind duplicate names, and aggregate compatibility with F0 and Q1S.
+The public example builds through the Lean and Verso project workflow. The
+focused implementation checks and their exact revision are recorded in the
+[project log](./log.md).
 
 The semantics assumes finite syntax trees and free constructors. These are
-executable behavioral checks, not a proof of soundness or completeness of
-unification or search. `unify` is currently a `partial def`; a termination
-argument by variable elimination and equation-size decrease remains informal.
-P1 closed-goal `#check`, machine-checked unification/search properties,
-tabling, and fair search remain outside this implementation pass.
+executable behavior, not a proof of soundness or completeness of unification
+or search. `unify` is currently a `partial def`; a termination argument by
+variable elimination and equation-size decrease remains informal. P1
+closed-goal `#check`, machine-checked unification/search properties, tabling,
+and fair search remain outside this implementation pass.
