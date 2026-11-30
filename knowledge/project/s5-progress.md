@@ -101,9 +101,13 @@ The public example builds through the Lean and Verso project workflow. The
 focused implementation checks and their exact revision are recorded in the
 [project log](./log.md).
 
-The semantics assumes finite syntax trees and free constructors. These are
-executable behavior, not a proof of soundness or completeness of unification
-or search. `unify` is currently a `partial def`; a termination argument by
-variable elimination and equation-size decrease remains informal. P1
-closed-goal `#check`, machine-checked unification/search properties, tabling,
-and fair search remain outside this implementation pass.
+The semantics assumes finite syntax trees and free constructors. `elabTerm`
+has a structural termination proof by syntax-tree size. The unifier's
+recursive loop has a well-founded proof using the lexicographic measure
+`(number of distinct variables in pending equations, sizeOf pending equations)`.
+These proofs establish termination, not soundness or completeness of
+unification or search. The full Prolog proof-search problem is undecidable;
+P1's `visit` is a total, budget-bounded search that reports when answers may
+be incomplete. P1 closed-goal `#check`, machine-checked unification/search
+correctness properties, tabling, and fair search remain outside this
+implementation pass.

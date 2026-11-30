@@ -2,6 +2,14 @@
 
 ## 2026-11-30
 
+- Removed `partial` from P1's `elabTerm` and `unify`. Lean checks the former's
+  structural measure by syntax-tree size and the latter's well-founded
+  lexicographic measure over distinct pending variables and pending-equation
+  size. A full project audit found no remaining `partial def`. Focused and full
+  builds passed, and a differential regression matched the previous unifier
+  on 57,122 generated inputs. See the [S5 record](./s5-progress.md#verification-and-limits)
+  at revision `bffd58c`.
+
 - Clarified that P1 clause paths are internal proof traces and are not part of
   the `#query` display. Corrected the numbering to count clauses only, in
   source order, and added a worked reading to the [S5 record](./s5-progress.md).
