@@ -1,12 +1,12 @@
 ---
-type: Tooling Guide
-title: "Writing a Lean Tutorial That Builds a Language"
-description: "Guides the writer through planning, introducing concepts, and revising tutorial prose."
-tags: ["lean", "pedagogy", "language-design"]
-timestamp: 2026-11-28T08:58:00Z
+name: logic-dsl-writing
+description: Plan, draft, revise, and discuss a Logic DSL tutorial chapter when the user selects the writing pass. Includes independent first-reader review.
 ---
 
 # Writing a Lean Tutorial That Builds a Language
+
+Work directly with the user on the selected chapter. Start with the checked
+revision, phase record, reader background and preceding sections.
 
 A reader can understand every declaration in a file and still have no idea
 how anyone came to write it. When drafting a tutorial, start with a decision
@@ -71,7 +71,8 @@ Propose an outline before writing or revising a teaching module. Start with
 what the reader can already explain. For each new concept, identify the
 question that motivates it, the existing construct the reader will examine,
 and the example or proof that uses it. Explain how the result leads to the
-next step. Draft once the user approves the reading order.
+next step. Have the reviewer read the outline, address its findings, and present the
+reading order to the user for approval before drafting.
 
 Write the tutorial from the point of view of the author and reader designing
 the language together. Explain the design choice the implementation makes.
@@ -87,7 +88,7 @@ relational queries, and directed graphs provide examples for reachability.
 A comparison with a familiar language helps pin down the expected answer.
 For instance, comparing a query with SQL requires specifying whether two
 matches that produce the same row count once or twice.
-[Side-by-side examples](./surface-language-specification.md#surface-examples)
+[Side-by-side examples](../../../knowledge/project/surface-language-specification.md#surface-examples)
 
 ## Writing an increment in this project
 
@@ -109,7 +110,7 @@ groupings can give a binder different scopes, which gives us a reason
 to admit parenthesized formulas. The same approach applies to
 implementation and proofs. A recursive call or induction hypothesis
 enters the narrative when the structure of the problem calls for it.
-[Reader background](./overview.md#reader-background)
+[Reader background](../../../knowledge/project/overview.md#reader-background)
 
 For example, F0 records facts about named relations. A fact must identify the
 relation and preserve the order of its arguments. An employment example makes
@@ -131,7 +132,7 @@ Work with the executable examples and outputs checked in the implementation
 pass. Introduce the input, let readers predict the result, then explain the
 step that accounts for it. Help them recognize where each example ends and
 where the construction resumes. When an example would need different code
-to support a claim, return that question to the orchestrator.
+to support a claim, discuss the issue with the user and record the proposed implementation change.
 
 ## Writing for the HTML tutorial
 
@@ -145,10 +146,21 @@ editable. Imports, options, inclusion directives, examples and proofs belong
 to the implementation pass.
 
 Compare the source diff with the supplied revision. Every changed span in a
-Lean file should be reader-facing text. End each turn by identifying the
-outline or revised passage and its lead-in for the orchestrator. It routes
-that version to the reviewer and decides which findings need a revision
-before the next passage. [Writing pass](./orchestration.md#writing-pass)
+Lean file should be reader-facing text. Review the finished chapter
+against the checked implementation revision and report the review outcome.
 
-[Browser preview](../../README.md#read-the-book-in-a-browser) ·
-[Renderer comparison](../references/lean.md#literate-tutorial-renderers)
+## Independent reader review
+
+Automatically delegate the outline and each completed section to the configured
+`reviewer` in a fresh thread without the author conversation. Supply the exact
+version, its lead-in, reader background, and the prerequisites available at
+that point in the book. If a source is inaccessible, supply the passage.
+The reviewer follows the reader's route and returns its concept map.
+
+Decide which findings warrant revision. Locate the earlier explanation when
+it already supplies a prerequisite. Recheck revisions that change what the
+reader must infer, giving the reviewer the revised passage and affected
+dependencies. Continue discussing wording and design directly with the user.
+
+[Browser preview](../../../README.md#read-the-book-in-a-browser) ·
+[Renderer comparison](../../../knowledge/references/lean.md#literate-tutorial-renderers)

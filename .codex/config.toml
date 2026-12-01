@@ -1,6 +1,2 @@
-# Project defaults for the primary (orchestrator) session.
-model = "gpt-6-luna"
-model_reasoning_effort = "low"
-
 [agents]
 enabled = true

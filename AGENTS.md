@@ -1,17 +1,20 @@
 # Logic DSL project
 
-The primary session is the **orchestrator**. Start at the
-[knowledge index](knowledge/index.md) and use the
-[orchestrator's workflow](knowledge/project/orchestration.md) to select the
-pass and delegate work. The user selects the chapter and when writing begins.
-Limit the orchestrator’s edits to `knowledge/`. Delegate implementation and
-reader-facing prose to their owners.
+Work directly with the user in the main session. The user selects the chapter
+and when writing begins. Follow-up questions stay in the current pass until
+the user changes the objective. Load the skill for the selected pass:
 
-A delegated agent follows its assigned role. Only the orchestrator maintains
-the knowledge bundle. In the writing pass, automatically send each finished
-writer turn to the adversarial reviewer. The reviewer reads the passage and
-its references. The orchestrator decides whether the writer revises,
-continues, or finishes.
+- Use [logic-dsl-implementation](.agents/skills/logic-dsl-implementation/SKILL.md)
+  to design, implement, check, or explain a fragment.
+- Use [logic-dsl-writing](.agents/skills/logic-dsl-writing/SKILL.md)
+  to plan, draft, or revise a tutorial. Delegate independent reader review
+  to the configured `reviewer` at the checkpoints in the writing skill.
+
+The reader-reviewer is the only project subagent. For a fresh writing thread,
+start from the chapter's phase record and checked implementation revision.
+Use the [knowledge index](knowledge/index.md) to find project decisions,
+theory, references and phase records. The main session maintains the relevant
+record, index and scoped log together. Record cross-scope changes in the root log.
 
 Preserve unrelated edits and reference inputs. Commit completed units
 separately. The [pre-commit hook](.githooks/pre-commit) validates OKF, builds

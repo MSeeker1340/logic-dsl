@@ -1,19 +1,19 @@
 ---
-type: Tooling Guide
-title: "Implementing a Lean fragment"
-description: "Guides the implementer through source boundaries, executable examples, proof choices, book wiring, and verification."
-tags: ["lean", "implementation", "workflow"]
-timestamp: 2026-11-28T08:34:00Z
+name: logic-dsl-implementation
+description: Develop, check, and discuss Lean fragments during the Logic DSL implementation pass, including maintainer questions about representations, examples, and proofs.
 ---
 
 # Implementing a Lean fragment
 
-Work from the assigned fragment, its formation rules and request behavior.
-Read the relevant DSL specification and theory. The maintainer has the stated
-[reader background](./overview.md#reader-background). In the handoff, explain
-unfamiliar notation or metaprogramming where it affects a design decision.
-For example, identify what a binder resolves to and show one occurrence
-through elaboration. Rough notes in the reply are sufficient.
+Work directly with the maintainer on the selected fragment. Start with its
+phase record, surface contract and relevant theory. For a design question,
+use the declarations and work a small input through the step under discussion.
+For example, show what a binder resolves to at one occurrence in elaboration.
+
+Record consequential choices, a checked example, proof assumptions, open
+questions and the verified implementation revision in the phase record.
+Distinguish what was proposed, observed on an input, or proved for all inputs.
+Keep the explanation accessible at the project's [reader background](../../../knowledge/project/overview.md#reader-background).
 
 ## Source organization
 
@@ -41,10 +41,10 @@ One piece of source information crosses the boundary between elaboration and
 reporting. For a named query, the elaborator retains the ordered argument
 labels of the relation. An evaluator can compute tuples by position,
 and the reporter uses those labels to identify the role of each value.
-[Query answer notation](./surface-language-specification.md#query-answer-notation)
+[Query answer notation](../../../knowledge/project/surface-language-specification.md#query-answer-notation)
 
 Use project imports only from earlier increments. Follow the
-[identifier conventions](./surface-language-specification.md#identifier-conventions).
+[identifier conventions](../../../knowledge/project/surface-language-specification.md#identifier-conventions).
 Keep API details beside their declarations and limit pass-one comments to
 what helps the maintainer understand the implementation.
 
@@ -93,7 +93,7 @@ a category with several. Introduce a type parameter when the language needs it.
 
 Use plain `#eval` to demonstrate computed values. Immediately after each
 example, put only Lean's expected output in a comment, preserving its line
-breaks and indentation. Give any explanation in the handoff. A derived `Repr`
+breaks and indentation. Explain the result in the surrounding maintainer notes. A derived `Repr`
 makes AST values inspectable. When a transformation takes several steps, name
 the intermediate values that help the maintainer follow it. Use `xs.map f` when a forwarding lambda would add no information.
 
@@ -113,9 +113,9 @@ prose alone. After imports, set `doc.verso` to `true` before the first doc
 comment. Set `doc.verso.suggestions` to `false` in modules that frequently
 quote literals. Register each new chapter's imports, heading and
 `{includeLiterate "." Module.Name "Section title" (level := 2)}` in
-[Book.lean](../../Book.lean). Use the module dependency order and short
+[Book.lean](../../../Book.lean). Use the module dependency order and short
 working titles. Register new shared utilities in the Utilities appendix.
-Check the examples and their displayed output before handing off the revision.
+Check the examples and their displayed output before recording the revision.
 
 ## Toolchain and verification
 
@@ -123,5 +123,5 @@ The checkout pins Lean 4.35.0 and Verso 4.35.0. Preserve these pins. Assess a pr
 or solver against the fragment's needs, toolchain compatibility, maintenance
 cost and any results that must be trusted. Run focused Lean checks while
 developing the fragment. Run `lake build` when module layout, dependencies or
-public interfaces change. Record the commands and outcomes in the handoff.
-[Repository commit checks](../../AGENTS.md) · [Lean resources](../references/lean.md)
+public interfaces change. Record the commands and outcomes in the phase record.
+[Repository commit checks](../../../AGENTS.md) · [Lean resources](../../../knowledge/references/lean.md)

@@ -3,7 +3,7 @@ type: Project Plan
 title: "Logic DSL Roadmap"
 description: "Sets out the tutorial chapters in reading order, their learning outcomes, and the two passes for future development."
 tags: ["roadmap", "phases", "logic-languages", "implementation"]
-timestamp: 2026-11-29T00:00:00Z
+timestamp: 2026-12-01T06:02:53Z
 ---
 
 # Logic DSL Roadmap
@@ -46,4 +46,3 @@ For subsequent work, select the phase with the user. The first pass delivers
 the DSL, its checks, and maintainer notes in the phase record. Use a separate
 writing pass when the user selects material for the tutorial. Keep the
 fragment's formation rules, request behavior and open questions in its record.
-[Two-pass workflow](./orchestration.md)

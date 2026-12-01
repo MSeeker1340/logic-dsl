@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-01
+
+- Adopted direct main-session ownership of implementation and writing. The user selects the pass. Independent reader review is the sole delegated role. The pass instructions now live in repository skills.
+
 ## 2026-11-30
 
 - Recorded that P1's current unification explanation needs a serious rewrite
@@ -65,7 +69,7 @@
   and [S4 proof record](./s4-progress.md#verification-and-limits).
 - Kept rule-evaluation semantics in the language modules. D2 imports D1's
   smaller matching and grounding operations, then composes them with its own
-  negation and stratum closure. The [implementer guide](./implementation.md)
+  negation and stratum closure. The [implementer guide](../../.agents/skills/logic-dsl-implementation/SKILL.md)
   records the global layout and the rule against forward-facing APIs.
 - Removed D1/D2 range restriction. Rule variables now range over the finite
   domain of values in visible facts and rules; D2 shares that domain across
@@ -95,21 +99,21 @@
 
 ## 2026-11-28
 
-- Standardized elaborator naming: declaration state is `Context`, and parsed constructs are translated through `elabX` functions, following F0's `elabDeclaration` and `elabAtom`. Applied the convention to Q1S and recorded it in the [implementer guide](./implementation.md).
+- Standardized elaborator naming: declaration state is `Context`, and parsed constructs are translated through `elabX` functions, following F0's `elabDeclaration` and `elabAtom`. Applied the convention to Q1S and recorded it in the [implementer guide](../../.agents/skills/logic-dsl-implementation/SKILL.md).
 
-- Renamed Q1S's `elabBindings` to `resolveBindings`: it operates on extracted values rather than consuming a syntax node. Clarified the distinction in the [implementer guide](./implementation.md).
+- Renamed Q1S's `elabBindings` to `resolveBindings`: it operates on extracted values rather than consuming a syntax node. Clarified the distinction in the [implementer guide](../../.agents/skills/logic-dsl-implementation/SKILL.md).
 
 - Completed the [S3 Q1S implementation record](./s3-progress.md). Sorts annotate base relation arguments; definitions and existential binders infer sorts from use or accept annotations, and evaluation uses sort-specific fact active domains.
 
 - Closed the S3 implementation pass with an account of sort constraints during elaboration and how Q1S's simple inference relates to typed DSL design. The [phase record](./s3-progress.md) distinguishes this syntax-directed equality checking from general unification.
 
-- Moved the [writer’s guide](./writing-lean-tutorials.md) into the project scope and made the orchestrator arbitrate [every writing turn](./orchestration.md#writing-pass).
+- Moved the [writer’s guide](../../.agents/skills/logic-dsl-writing/SKILL.md) into the project scope and made the orchestrator arbitrate every writing turn.
 
 - Closed the [S2 chapter record](./s2-progress.md) against the six published modules. Rechecked the staffing document and the binder-movement counterexample.
 
-- Replaced the standalone reviewer launcher with a [native read-only reviewer](./orchestration.md#invoking-the-roles) that can follow references from the passage.
+- Replaced the standalone reviewer launcher with a native read-only reviewer that can follow references from the passage.
 
-- Introduced the [two-pass workflow](./orchestration.md) and moved Lean conventions and book wiring to the [implementer’s guide](./implementation.md). S1 and S2 are complete.
+- Introduced the two-pass workflow and moved Lean conventions and book wiring to the [implementer’s guide](../../.agents/skills/logic-dsl-implementation/SKILL.md). S1 and S2 are complete.
 
 ## 2026-11-27
 
@@ -162,7 +166,7 @@
   by signature name. [Q1 query contract](./s2-progress.md#query-contract)
 
 - Added Verso HTML generation to the [pre-commit hook](../../.githooks/pre-commit)
-  and updated the [tutorial workflow](./implementation.md#preparing-a-teaching-module).
+  and updated the [tutorial workflow](../../.agents/skills/logic-dsl-implementation/SKILL.md#preparing-a-teaching-module).
 
 - Checked the [chapter transitions](./s2-progress.md) against the tutorial guide.
   Revised the introductions to terms, free occurrences, grouping, and the
@@ -236,12 +240,12 @@
 
 - Renamed the shared modules and the appendix to Utilities. Introduced each
   utility by its behavior and made its definition optional reading.
-  [Teaching module guidance](./implementation.md#preparing-a-teaching-module)
+  [Teaching module guidance](../../.agents/skills/logic-dsl-implementation/SKILL.md#preparing-a-teaching-module)
 
 - Included the frontend utility modules in a linked appendix in the
   [Verso book](../../Book.lean). Introduced answer formatting before its
   first use in F0 and connected the Q1 call to that earlier explanation.
-  [Teaching module guidance](./implementation.md#preparing-a-teaching-module)
+  [Teaching module guidance](../../.agents/skills/logic-dsl-implementation/SKILL.md#preparing-a-teaching-module)
 
 ## 2026-11-25
 
@@ -283,10 +287,10 @@
   [chapter guide](./s1-progress.md) and limited the overview's
   implementation section to project-wide guidance.
 
-- Recorded [how to prepare the teaching modules for the book](./implementation.md#preparing-a-teaching-module)
+- Recorded [how to prepare the teaching modules for the book](../../.agents/skills/logic-dsl-implementation/SKILL.md#preparing-a-teaching-module)
   after review of the live F0 chapter. Deferred further styling changes.
 
-- Built the [F0 HTML tutorial](./implementation.md#preparing-a-teaching-module) with the Manual
+- Built the [F0 HTML tutorial](../../.agents/skills/logic-dsl-implementation/SKILL.md#preparing-a-teaching-module) with the Manual
   genre from the Basic Book template. The chapter includes the five Lean
   modules in reading order. The earlier literate site used a module index
   and rendered some code tokens in black against a dark background under
@@ -332,7 +336,7 @@
   tuples with Lean's standard list and pair representation.
 
 - Restored derived `Repr` for the three F0 AST structures and removed the
-  printer lesson. The [implementer’s guide](./implementation.md#executable-examples-and-proofs) records
+  printer lesson. The [implementer’s guide](../../.agents/skills/logic-dsl-implementation/SKILL.md#executable-examples-and-proofs) records
   the bottom-up AST convention and the preference for structures for
   single-constructor nodes, including parameterized ones.
 
@@ -401,7 +405,7 @@
 
 - Introduced `CoreM` at its first use in the [grammar](../../LogicDsl/Logics/Relational/F0/Grammar.lean)
   and connected it to source diagnostics in the [elaborator](../../LogicDsl/Logics/Relational/F0/Elaboration.lean).
-  Simplified two `map` calls and clarified the [readability guidance](./implementation.md#executable-examples-and-proofs).
+  Simplified two `map` calls and clarified the [readability guidance](../../.agents/skills/logic-dsl-implementation/SKILL.md#executable-examples-and-proofs).
 
 ## 2026-11-24
 
@@ -453,13 +457,13 @@
 - Moved the choice between inferred arities and declared signatures before
   the first Lean structure in [F0](../../LogicDsl/Logics/Relational/F0.lean).
   Recorded how the agreed lineage guides feature selection and how the reader
-  participates in each design choice in the [writing guide](./writing-lean-tutorials.md#planning-the-reading-order).
+  participates in each design choice in the [writing guide](../../.agents/skills/logic-dsl-writing/SKILL.md#planning-the-reading-order).
 
 - Revised the [F0 signature examples](../../LogicDsl/Logics/Relational/F0.lean)
   to explain the option of inferring arity, check a missing argument against
   the declaration, and pretty-print an atom using its position labels. Added
   guidance on naming arguments and intermediate values in tutorial examples
-  to the [implementer’s guide](./implementation.md#executable-examples-and-proofs).
+  to the [implementer’s guide](../../.agents/skills/logic-dsl-implementation/SKILL.md#executable-examples-and-proofs).
 
 - Added the abstract syntax section to the [F0 tutorial](../../LogicDsl/Logics/Relational/F0.lean).
   Lean checked the signature and ground atom for the employment example,

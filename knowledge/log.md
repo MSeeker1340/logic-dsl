@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-01
+
+- Moved implementation and writing instructions out of the bundle into self-contained repository skills. The phase records carry chapter evidence between passes.
+
 ## 2026-11-30
 
 - Recorded the S5 typed predicate and constructor declarations. Focused checks,
@@ -38,11 +42,11 @@
 
 ## 2026-11-28
 
-- Moved the [writer’s guide](./project/writing-lean-tutorials.md) from references to project guidance and linked it to the [adversarial review loop](./project/orchestration.md#writing-pass).
+- Moved the [writer’s guide](../.agents/skills/logic-dsl-writing/SKILL.md) from references to project guidance and linked it to the adversarial review loop.
 
-- The [writer](./project/writing-lean-tutorials.md#writing-for-the-html-tutorial) now identifies the passage by location. The [reviewer](./project/orchestration.md#writing-pass) can follow its references in the same checkout.
+- The [writer](../.agents/skills/logic-dsl-writing/SKILL.md#writing-for-the-html-tutorial) now identifies the passage by location. The reviewer can follow its references in the same checkout.
 
-- Separated [implementation and editorial work](./project/orchestration.md). The implementer supplies evidence for the maintainer’s notes, the [writer](./project/writing-lean-tutorials.md) drafts from that revision, and a fresh reviewer reads the selected passage.
+- Separated implementation and editorial work. The implementer supplies evidence for the maintainer’s notes, the [writer](../.agents/skills/logic-dsl-writing/SKILL.md) drafts from that revision, and a fresh reviewer reads the selected passage.
 
 ## 2026-11-27
 
@@ -53,7 +57,7 @@
   and [theory article](./theory/conjunctive-queries.md). The [document example](./project/s2-progress.md#the-chapters-final-program)
   traces how an insertion changes the query result.
 
-- Added a reader-context review to the [tutorial writing guide](./project/writing-lean-tutorials.md)
+- Added a reader-context review to the [tutorial writing guide](../.agents/skills/logic-dsl-writing/SKILL.md)
   and applied it to the introductions in the [Q1 chapter](./project/s2-progress.md).
 
 ## 2026-11-26
@@ -62,11 +66,11 @@
   [query notation comparison](./references/query-notation.md) with the
   shared signature and relation-body representation.
 
-- Applied the [tutorial writing guide](./project/writing-lean-tutorials.md#writing-an-increment-in-this-project)
+- Applied the [tutorial writing guide](../.agents/skills/logic-dsl-writing/SKILL.md#writing-an-increment-in-this-project)
   to the explanations connecting syntax, evaluation, and the scope law in
   [Chapter 2](./project/s2-progress.md).
 
-- Applied the [guidance for teaching recursive types](./project/implementation.md#executable-examples-and-proofs)
+- Applied the [guidance for teaching recursive types](../.agents/skills/logic-dsl-implementation/SKILL.md#executable-examples-and-proofs)
   in the [Q1 formula walkthrough](./project/s2-progress.md#1-from-ground-atoms-to-formulas--abstractsyntaxlean).
 
 - Consolidated the [Q1 contract](./project/s2-progress.md#query-contract)
@@ -91,7 +95,7 @@
   superseded notation proposals. Repository instructions point to the
   roadmap for chapter planning and to the writing guide for teaching.
 
-- Connected the [F0 HTML build](./project/implementation.md#preparing-a-teaching-module) to the
+- Connected the [F0 HTML build](../.agents/skills/logic-dsl-implementation/SKILL.md#preparing-a-teaching-module) to the
   [literate renderer comparison](./references/lean.md#literate-tutorial-renderers).
 
 - Aligned the [F0 tutorial](./project/s1-progress.md) and its writing guidance
