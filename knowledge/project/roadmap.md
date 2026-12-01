@@ -3,7 +3,7 @@ type: Project Plan
 title: "Logic DSL Roadmap"
 description: "Sets out the tutorial chapters in reading order, their learning outcomes, and the two passes for future development."
 tags: ["roadmap", "phases", "logic-languages", "implementation"]
-timestamp: 2026-12-01T06:02:53Z
+timestamp: 2026-12-01T07:11:01Z
 ---
 
 # Logic DSL Roadmap
@@ -21,7 +21,7 @@ chapter starts from what the reader can already explain and do.
 | S3 (complete) · [Many-sorted facts and queries (Q1S)](./s3-progress.md) | Extend Q1 relation signatures with argument sorts. A definition keeps its signature and formula body. | Use the signatures to explain why one join is well-sorted and why another would require a variable to have incompatible sorts. [Sorted signatures](./surface-language-specification.md#q1s) |
 | S4 (implementation pass complete; D2 proof follow-up recorded) · Datalog (D1, D2) | Add universally quantified rule sentences to the relational vocabulary. Develop positive recursion first, then safe, stratified negation. | Explain a named query result by deriving reachable pairs to a least fixed point, then show how a negated premise tests absence once the relevant lower stratum is complete. The implementation pass is closed; formal results for stratification and per-stratum closure remain follow-up work. [Rules and queries](./surface-language-specification.md#d1-and-d2) · [Implementation and proof record](./s4-progress.md) |
 | S5 (implementation pass complete; writing deferred pending serious rewrite) · [Horn programming (P1)](./s5-progress.md) | Extend clause terms with declared constructors. Use unification and goal search to answer a named query. | Trace a substitution back to the clauses that justify it and explain how search order or a resource limit affects which answers are found. [Horn example](./surface-language-specification.md#p1) · [Implementation and writing-readiness record](./s5-progress.md) |
-| S6 · Relational modeling (R1, M1) | Give `def` a relation-valued body in R1. In M1, add constraint sentences and a bounded model request. | Evaluate a relation expression over supplied relations, then explain which relations a solver may choose for `#query model for 3;` and what the chosen scope bounds. [Expressions and model finding](./surface-language-specification.md#r1-and-m1) |
+| S6 (implementation pass complete) · [Relational modeling (R1, M1)](./s6-progress.md) | Give `def` a relation-valued body in R1. In M1, add constraint sentences and a bounded model request. | Evaluate a relation expression over supplied relations, then explain which relations a solver may choose for `#query model for 3;` and what the chosen scope bounds. [Expressions and model finding](./surface-language-specification.md#r1-and-m1) |
 | S7 · Description logics (O1, O2) | Develop concept and role declarations and inclusion axioms. Extend the ontology with individual names and assertions. | Explain a `#check` result by showing why the claim holds in every model of the ontology or by giving a countermodel. [Ontology checks](./surface-language-specification.md#o1-and-o2) |
 | S8 · Graphs (G1, G2, Q2, V1) | Represent triples with a declared ternary relation and graph-local blank nodes. Use that graph for schema inference, pattern matching, and validation. | Distinguish a triple entailed by the schema, a projected query result that retains duplicate matches, and a `#validate` report identifying assignments that falsify a named predicate. [Graph inference](./surface-language-specification.md#g1-and-g2) · [Querying](./surface-language-specification.md#q2) · [Validation](./surface-language-specification.md#v1) |
 
@@ -34,7 +34,6 @@ chapter starts from what the reader can already explain and do.
   point theorem like positive D1; its semantics is the ordered composition of
   these per-stratum closures. This follow-up does not hold up the completed
   S4 implementation pass.
-- **S6.** What does the numeric scope in an M1 model request bound?
 - **S8.** What is the scope of blank-node declarations, how does G2
   assign schema meanings to property values, and which nodes does V1
   validate?

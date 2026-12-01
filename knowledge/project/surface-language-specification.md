@@ -3,7 +3,7 @@ type: Language Design
 title: "Logic DSL Surface Language Specification"
 description: "Specifies conventions shared across the language family and illustrates them with examples from individual fragments."
 tags: ["surface-syntax", "language-lineage", "examples"]
-timestamp: 2026-11-29T00:00:00Z
+timestamp: 2026-12-01T07:11:01Z
 ---
 
 # Surface language specification
@@ -97,8 +97,7 @@ the facts visible at each request.
 
 M1 uses `#query model for 3;` to request one model satisfying the declarations
 and constraints in the current context. The `model` argument selects model
-finding, and `for` introduces the finite search scope. M1's design specifies
-what the numeric bound measures.
+finding, and `for` bounds the total number of atoms in one shared domain.
 
 An inline form such as `#query (p) formula;` could elaborate to a request-local
 definition and a name-only request. The inline header would supply the
@@ -296,10 +295,17 @@ contract and outputs.
 ## R1 and M1
 
 R1 definitions have relation-valued bodies. Here `Works` relates people to
-organizations and `Located` relates organizations to countries. M1 adds a
-constraint over the relations and uses `#query model` to request one satisfying
-model within a finite scope. M1's design determines what the bound measures.
-[Alloy commands and scopes](https://alloytools.org/spec.html#command-section)
+organizations and `Located` relates organizations to countries. R1 answers
+`#query InCountry;` using the supplied facts. Its expressions combine
+projection `π(…)`, composition `·`, union `∪`, difference `∖`, and
+positive transitive closure `⁺`.
+
+M1 adds closed constraint sentences and uses `#query model for 3;` to
+search nonempty domains of at most three atoms. Distinct quoted names in
+the constraints count toward the scope. The search chooses tuples for
+signature-only relations and evaluates definitions in each candidate model.
+[S6 contract and worked models](./s6-progress.md)
+· [Alloy commands and scopes](https://alloytools.org/spec.html#command-section)
 
 | Logic DSL | Alloy |
 |---|---|

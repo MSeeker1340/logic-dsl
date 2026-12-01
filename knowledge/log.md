@@ -2,6 +2,9 @@
 
 ## 2026-12-01
 
+- Added R1 and M1 to the Lean library and Verso book. The [S6 phase record](./project/s6-progress.md)
+  connects their executable examples with the updated surface contract and roadmap.
+
 - Moved implementation and writing instructions out of the bundle into self-contained repository skills. The phase records carry chapter evidence between passes.
 
 ## 2026-11-30

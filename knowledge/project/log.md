@@ -2,6 +2,10 @@
 
 ## 2026-12-01
 
+- Completed the S6 implementation pass. The [phase record](./s6-progress.md)
+  explains R1 evaluation, M1 scope and tuple choices, the checked employment
+  and reachability examples, and verification limits.
+
 - Adopted direct main-session ownership of implementation and writing. The user selects the pass. Independent reader review is the sole delegated role. The pass instructions now live in repository skills.
 
 ## 2026-11-30
