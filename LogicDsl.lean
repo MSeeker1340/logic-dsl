@@ -4,6 +4,8 @@ import LogicDsl.Logics.Relational.Q1S
 import LogicDsl.Logics.Relational.D1
 import LogicDsl.Logics.Relational.D2
 import LogicDsl.Logics.Relational.P1
+import LogicDsl.Logics.Relational.R1
+import LogicDsl.Logics.Relational.M1
 
 /-!
 # Logic DSL project
@@ -13,4 +15,6 @@ then extend it with conjunctive queries in `LogicDsl.Logics.Relational.Q1`,
 sorts in `LogicDsl.Logics.Relational.Q1S`, and recursive rules in
 `LogicDsl.Logics.Relational.D1` and `LogicDsl.Logics.Relational.D2`.
 `LogicDsl.Logics.Relational.P1` adds compound terms and searches for proofs.
+`LogicDsl.Logics.Relational.R1` evaluates relational expressions, and
+`LogicDsl.Logics.Relational.M1` searches for bounded models of constraints.
 -/

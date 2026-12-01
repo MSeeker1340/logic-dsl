@@ -8,6 +8,8 @@ import LogicDsl.Logics.Relational.Q1S
 import LogicDsl.Logics.Relational.D1
 import LogicDsl.Logics.Relational.D2
 import LogicDsl.Logics.Relational.P1
+import LogicDsl.Logics.Relational.R1
+import LogicDsl.Logics.Relational.M1
 
 open Verso.Genre Manual
 
@@ -99,6 +101,30 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 {includeLiterate "." LogicDsl.Logics.Relational.P1.Search "Searching for proofs" (level := 2)}
 
 {includeLiterate "." LogicDsl.Logics.Relational.P1.Document "Querying list membership" (level := 2)}
+
+# Relational modeling
+
+{includeLiterate "." LogicDsl.Logics.Relational.R1.AbstractSyntax "Relation expressions" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.R1.Grammar "Writing relation expressions" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.R1.Elaboration "Checking columns" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.R1.Evaluation "Computing tuples" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.R1.Document "Querying supplied relations" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.M1.AbstractSyntax "Sentences about relations" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.M1.Grammar "Writing constraints" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.M1.Elaboration "Checking constraint sentences" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.M1.Evaluation "Evaluating a candidate model" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.M1.Search "Searching within a scope" (level := 2)}
+
+{includeLiterate "." LogicDsl.Logics.Relational.M1.Document "Finding a model" (level := 2)}
 
 # Utilities
 %%%
