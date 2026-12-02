@@ -3,7 +3,7 @@ type: Project Reference
 title: "Relational Modeling"
 description: "Records the R1 relational algebra and M1 bounded model-search contracts, checked examples, and verification limits."
 tags: ["relational-algebra", "model-finding", "r1", "m1", "tutorial"]
-timestamp: 2026-12-01T07:11:01Z
+timestamp: 2026-12-02T00:00:00Z
 ---
 
 # Relational modeling
@@ -22,35 +22,39 @@ A signature-only declaration introduces a primitive relation whose tuples come
 from the facts above a request. A definition computes a relation from its
 body. Every body reference must already be declared. Facts can supply tuples
 for primitive relations only. A named query recomputes the definitions in
-declaration order using the facts at that position. Results are sets of rows,
+declaration order using the facts at that position. Results are sets of tuples,
 formatted in lexicographic order with the declared position labels.
 
-- `π(person, org) Works` selects the listed columns in that order.
-  A projection label must name one column of the operand and each requested
-  label must be distinct. Projection removes duplicate rows. An empty
-  projection produces the empty tuple exactly when the input has a row.
-- `Works · Located` matches the last column of `Works` with the first
-  column of `Located`. Each input needs at least one column. The joined
-  row keeps the other columns in their original order. If the labels
-  of those columns repeat, a projection using such a label is ambiguous.
+- `π(person, org) Works` selects the indicated tuple positions in that
+  order. Each requested label must identify exactly one position of the
+  operand and may appear only once in the projection. Duplicate resulting
+  tuples count once. An empty projection produces the empty tuple exactly
+  when the input contains at least one tuple.
+- `Works · Located` composes two relations by matching the last value of
+  a `Works` tuple with the first value of a `Located` tuple. Both relations
+  must have positive arity. The resulting tuple contains the remaining
+  values from the left tuple followed by those from the right tuple.
+  If a label identifies more than one of those positions, a projection
+  using that label is ambiguous.
 - `A ∪ B` and `A ∖ B` require equal arities and compare tuples by position.
   Their output takes its labels from the left operand.
 - `⁺ Edge` denotes reachability by a path of positive length and requires
-  two columns. It retains the operand's labels. A cycle can make a
+  a binary relation. It retains the operand's labels. A cycle can make a
   vertex reachable from itself.
 
-A definition's header must have the same length as the expression's output.
-Its labels become the column names for later uses, so the header can rename
-columns. Projection and closure bind more tightly than composition.
-Composition binds more tightly than union and difference. Binary operators
-at the same precedence associate to the left. Parentheses override grouping.
-R1 uses one universe of unsorted values and compares join keys by equality.
+The header of a definition must give one label per position produced by the
+expression. These labels identify the positions when later expressions refer
+to the defined relation. Projection and closure bind more tightly than
+composition. Composition binds more tightly than union and difference.
+Binary operators at the same precedence associate to the left. Parentheses
+override grouping. R1 uses one domain of unsorted values.
 
 In the [R1 document](../../LogicDsl/Logics/Relational/R1/Document.lean), Alice
 works at the lab and the clinic. Initially only the lab is located in New
-Zealand, so the first `InCountry` query gives one Alice–NZ row. After the
-clinic gets the same location and Bob starts working there, the two matches
-for Alice collapse to one row, and Bob supplies a second row:
+Zealand, so the first `InCountry` query gives the tuple pairing Alice with
+New Zealand. After the clinic gets the same location and Bob starts working
+there, both matches for Alice yield the same tuple, and Bob contributes a
+second tuple.
 
 ```text
 [{person: "alice", country: "nz"}, {person: "bob", country: "nz"}]
@@ -68,7 +72,7 @@ A sentence can also constrain a derived relation.
 
 Formulas admit named atoms, unary membership `p ∈ Employed`, tuple membership
 `(p, o) ∈ Works`, term equality, the connectives `¬`, `∧`, `∨`, `→`, and
-the quantifiers `∃` and `∀`. Membership requires one term per column.
+the quantifiers `∃` and `∀`. Membership requires one term per tuple position.
 Negation binds tightest among the connectives, followed by conjunction,
 disjunction, and implication. Binary connectives associate to the right.
 A formula in a quantifier's scope can use the bound names. Each quantifier
@@ -94,10 +98,10 @@ size can grow exponentially in the total number of candidate tuples.
 The [M1 document](../../LogicDsl/Logics/Relational/M1/Document.lean) requires
 Alice to be a person, all people to be employed, and all employment tuples
 to have distinct endpoints. Alice is required by the first sentence.
-The second requires a row starting with Alice in `Works`, because
-`Employed` projects its first column. The third rules out
+The second requires a `Works` tuple with Alice in the first position,
+because `Employed` projects that position. The third rules out
 `Works("alice", "alice")`. The request for scope 1 exhausts its candidates.
-The request for scope 3 returns this two-atom model:
+The request for scope 3 returns a two-atom model.
 
 ```text
 Domain = ["alice", "$0"]
@@ -122,9 +126,15 @@ of primitive tuples. The ordered definitions then determine the rest of
 the model. This reasoning assumes well-formed declarations and closed
 constraints, as checked by document elaboration.
 
+## Writing handoff
+
+Introduce relations, tuples, and tuple positions through the employment and
+reachability examples. Reserve database terminology for a later sidenote with
+SQL comparisons, after the logic has been introduced.
+
 ## Verification and limits
 
-Checked implementation revision: `9a83ebe`.
+The original implementation was checked at revision `9a83ebe`.
 
 - `lake build LogicDsl.Logics.Relational.R1 LogicDsl.Logics.Relational.M1`
   and `lake build` checked the modules and their public examples.
@@ -134,6 +144,9 @@ Checked implementation revision: `9a83ebe`.
   sequential constraints, scope zero, fresh names, and unbound variables.
 - The implementation commit hook validated OKF, built Lean, and regenerated
   the Verso book.
+- The terminology revision passed `lake --quiet build` and exact checks
+  for composition, its positive-arity diagnostics, and the bounded
+  reachability example through the aggregate import.
 
 The worked outputs are executable observations. Lean checks termination of
 the definitions, including descent into parsed syntax and the finite tuple

@@ -108,7 +108,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Relational.R1.Grammar "Writing relation expressions" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.R1.Elaboration "Checking columns" (level := 2)}
+{includeLiterate "." LogicDsl.Logics.Relational.R1.Elaboration "Checking labels and arity" (level := 2)}
 
 {includeLiterate "." LogicDsl.Logics.Relational.R1.Evaluation "Computing tuples" (level := 2)}
 

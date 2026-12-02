@@ -28,8 +28,8 @@ private def renderModel (declarations : Array R1.Declaration) (model : Model) : 
   let domain := "[" ++ String.intercalate ", " (model.domain.map reprStr) ++ "]"
   let relations := declarations.toList.map fun declaration =>
     let signature := declaration.signature
-    let rows := model.relations[signature.name]?.getD []
-    signature.name ++ " = " ++ Utilities.formatAssignments signature.labels rows
+    let tuples := model.relations[signature.name]?.getD []
+    signature.name ++ " = " ++ Utilities.formatAssignments signature.labels tuples
   String.intercalate "\n" (("Domain = " ++ domain) :: relations)
 
 private def elabDocument (items : Array (TSyntax `m1Item)) : CoreM Unit := do

@@ -7,8 +7,8 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-An expression's columns follow its tuple positions. The declaration header
-can give those columns new names for subsequent uses of the relation.
+An expression's labels identify its tuple positions. The declaration header
+can give those positions new labels for subsequent uses of the relation.
 -/
 
 namespace LogicDsl.R1
@@ -21,7 +21,7 @@ structure Context where
   signatures : F0.Context := {}
   declarations : Array Declaration := #[]
 
-/-- The checked expression together with its ordered column labels. -/
+/-- The checked expression together with its ordered position labels. -/
 def elabExpr (signatures : F0.Context) (source : TSyntax `r1Expr) :
     CoreM (Expr × List String) := do
   match source with
@@ -31,42 +31,42 @@ def elabExpr (signatures : F0.Context) (source : TSyntax `r1Expr) :
   | `(r1Expr| ($body:r1Expr)) =>
     elabExpr signatures body
   | `(r1Expr| π($labels:ident,*) $input:r1Expr) =>
-    let (body, columns) ← elabExpr signatures input
+    let (body, inputLabels) ← elabExpr signatures input
     let projected ← distinctNames labels.getElems fun label =>
       m!"duplicate projection label '{label}'"
     let positions ← labels.getElems.toList.mapM fun label => do
       let name := identifierName label
-      let locations := (columns.zipIdx).filter (fun (column, _) => column == name)
+      let locations := (inputLabels.zipIdx).filter (fun (label, _) => label == name)
       match locations with
       | [(_, position)] => pure position
       | [] => throwErrorAt label "unknown projection label '{name}'"
       | _ => throwErrorAt label "ambiguous projection label '{name}'"
     return (.project positions body, projected)
   | `(r1Expr| ⁺ $input:r1Expr) =>
-    let (body, columns) ← elabExpr signatures input
-    unless columns.length == 2 do
+    let (body, inputLabels) ← elabExpr signatures input
+    unless inputLabels.length == 2 do
       throwErrorAt input "transitive closure requires a binary relation"
-    return (.closure body, columns)
+    return (.closure body, inputLabels)
   | `(r1Expr| $left:r1Expr · $right:r1Expr) =>
-    let (lhs, leftColumns) ← elabExpr signatures left
-    let (rhs, rightColumns) ← elabExpr signatures right
-    let _ :: rightTail := rightColumns
-      | throwErrorAt right "composition requires a column on the right"
-    if leftColumns.isEmpty then
-      throwErrorAt left "composition requires a column on the left"
-    return (.join lhs rhs, leftColumns.dropLast ++ rightTail)
+    let (lhs, leftLabels) ← elabExpr signatures left
+    let (rhs, rightLabels) ← elabExpr signatures right
+    let _ :: rightTail := rightLabels
+      | throwErrorAt right "composition requires the right operand to have positive arity"
+    if leftLabels.isEmpty then
+      throwErrorAt left "composition requires the left operand to have positive arity"
+    return (.compose lhs rhs, leftLabels.dropLast ++ rightTail)
   | `(r1Expr| $left:r1Expr ∪ $right:r1Expr) =>
-    let (lhs, leftColumns) ← elabExpr signatures left
-    let (rhs, rightColumns) ← elabExpr signatures right
-    unless leftColumns.length == rightColumns.length do
+    let (lhs, leftLabels) ← elabExpr signatures left
+    let (rhs, rightLabels) ← elabExpr signatures right
+    unless leftLabels.length == rightLabels.length do
       throwErrorAt right "union requires operands of equal arity"
-    return (.union lhs rhs, leftColumns)
+    return (.union lhs rhs, leftLabels)
   | `(r1Expr| $left:r1Expr ∖ $right:r1Expr) =>
-    let (lhs, leftColumns) ← elabExpr signatures left
-    let (rhs, rightColumns) ← elabExpr signatures right
-    unless leftColumns.length == rightColumns.length do
+    let (lhs, leftLabels) ← elabExpr signatures left
+    let (rhs, rightLabels) ← elabExpr signatures right
+    unless leftLabels.length == rightLabels.length do
       throwErrorAt right "difference requires operands of equal arity"
-    return (.difference lhs rhs, leftColumns)
+    return (.difference lhs rhs, leftLabels)
   | _ => throwErrorAt source "expected a relational expression"
 termination_by sizeOf source.raw
 decreasing_by
@@ -84,8 +84,8 @@ def elabDeclaration (context : Context) (source : TSyntax `r1Decl) : CoreM Conte
   let signatures ← F0.elabDeclaration context.signatures header
   let signature ← F0.lookupRelation signatures name
   let checkedBody ← body.mapM fun expression => do
-    let (checked, columns) ← elabExpr context.signatures expression
-    F0.checkArity signature expression columns.length
+    let (checked, labels) ← elabExpr context.signatures expression
+    F0.checkArity signature expression labels.length
     pure checked
   return { signatures, declarations := context.declarations.push ⟨signature, checkedBody⟩ }
 

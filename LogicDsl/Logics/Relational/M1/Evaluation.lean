@@ -19,7 +19,7 @@ structure Model where
 def Formula.eval (model : Model) (assignment : Q1.Assignment) : Formula → Bool
   | .member terms relation =>
     match terms.mapM (Q1.Term.value assignment) with
-    | some row => (relation.eval model.relations).contains row
+    | some tuple => (relation.eval model.relations).contains tuple
     | none => false
   | .equal left right =>
     match left.value assignment, right.value assignment with

@@ -1,5 +1,11 @@
 # Update Log
 
+## 2026-12-02
+
+- Aligned S6's literate source and phase record with the logic terminology.
+  The [writing handoff](./s6-progress.md#writing-handoff) reserves database
+  terminology for a later SQL sidenote.
+
 ## 2026-12-01
 
 - Completed the S6 implementation pass. The [phase record](./s6-progress.md)

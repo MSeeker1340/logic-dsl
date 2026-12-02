@@ -4,8 +4,8 @@ set_option doc.verso true
 
 namespace LogicDsl.M1
 
-/-- All rows of the given arity over this domain, including the empty row at arity zero. -/
-def tuples (domain : List String) : Nat → R1.Rows
+/-- All tuples of the given arity over this domain, including the empty tuple at arity zero. -/
+def tuples (domain : List String) : Nat → R1.Tuples
   | 0 => [[]]
   | arity + 1 =>
     let tails := tuples domain arity
@@ -41,7 +41,7 @@ def findModel (declarations : Array R1.Declaration) (constraints : Array Formula
       | some _ => []
       | none =>
         let signature := declaration.signature
-        (tuples domain signature.labels.length).map (fun row => ⟨signature.name, row⟩)
+        (tuples domain signature.labels.length).map (fun tuple => ⟨signature.name, tuple⟩)
     if let some model := search declarations constraints domain {} candidates then
       return some model
   return none

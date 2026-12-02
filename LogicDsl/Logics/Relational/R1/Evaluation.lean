@@ -6,17 +6,17 @@ set_option doc.verso.suggestions false
 
 namespace LogicDsl.R1
 
-abbrev Rows := List (List String)
-abbrev Instance := Std.HashMap String Rows
+abbrev Tuples := List (List String)
+abbrev Instance := Std.HashMap String Tuples
 
-/-- Join on the final column of the left input and the initial column of the right input. -/
-def join (left right : Rows) : Rows :=
-  let rows := left.flatMap fun lhs =>
+/-- Compose two relations by matching the last value of a left tuple with the first value of a right tuple. -/
+def compose (left right : Tuples) : Tuples :=
+  let tuples := left.flatMap fun lhs =>
     right.filterMap fun
-      | key :: suffix =>
-        if lhs.getLast? == some key then some (lhs.dropLast ++ suffix) else none
+      | first :: suffix =>
+        if lhs.getLast? == some first then some (lhs.dropLast ++ suffix) else none
       | [] => none
-  rows.eraseDups
+  tuples.eraseDups
 
 /-!
 After processing a vertex, the relation includes every path whose interior
@@ -25,33 +25,33 @@ become reachable from itself.
 -/
 
 /-- Positive transitive closure of a binary relation. -/
-def transitiveClosure (edges : Rows) : Rows :=
+def transitiveClosure (edges : Tuples) : Tuples :=
   let vertices := edges.flatten.eraseDups
   vertices.foldl (init := edges.eraseDups) fun paths vertex =>
-    let incoming := paths.filter fun row => row.getLast? == some vertex
-    let outgoing := paths.filter fun row => row.head? == some vertex
-    (paths ++ join incoming outgoing).eraseDups
+    let incoming := paths.filter fun tuple => tuple.getLast? == some vertex
+    let outgoing := paths.filter fun tuple => tuple.head? == some vertex
+    (paths ++ compose incoming outgoing).eraseDups
 
-/-- Evaluate against the relations supplying the already available relations. -/
-def Expr.eval (relations : Instance) : Expr → Rows
+/-- Evaluate an expression using the relations available so far. -/
+def Expr.eval (relations : Instance) : Expr → Tuples
   | .relation name => relations[name]?.getD []
   | .project positions input =>
-    let rows := input.eval relations
-    (rows.map fun row => positions.filterMap (row[·]?)).eraseDups
-  | .join left right => R1.join (left.eval relations) (right.eval relations)
+    let tuples := input.eval relations
+    (tuples.map fun tuple => positions.filterMap (tuple[·]?)).eraseDups
+  | .compose left right => R1.compose (left.eval relations) (right.eval relations)
   | .union left right => (left.eval relations ++ right.eval relations).eraseDups
   | .difference left right =>
     let excluded := right.eval relations
-    (left.eval relations).filter fun row => !excluded.contains row
+    (left.eval relations).filter fun tuple => !excluded.contains tuple
   | .closure input => transitiveClosure (input.eval relations)
 
 /-- Compute all declared relations in source order, using facts for primitive relations. -/
 def evaluate (declarations : Array Declaration) (facts : F0.FactSet) : Instance :=
   declarations.foldl (init := {}) fun relations declaration =>
     let name := declaration.signature.name
-    let rows := match declaration.body with
+    let tuples := match declaration.body with
       | none => facts.tuples name
       | some body => body.eval relations
-    relations.insert name rows
+    relations.insert name tuples
 
 end LogicDsl.R1

@@ -13,7 +13,7 @@ namespace LogicDsl.R1
 inductive Expr where
   | relation (name : String)
   | project (positions : List Nat) (input : Expr)
-  | join (left right : Expr)
+  | compose (left right : Expr)
   | union (left right : Expr)
   | difference (left right : Expr)
   | closure (input : Expr)
