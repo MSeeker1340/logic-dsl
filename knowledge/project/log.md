@@ -2,6 +2,10 @@
 
 ## 2026-12-02
 
+- Switched positive transitive closure to postfix `Edge⁺` in R1 and M1.
+  The [S6 record](./s6-progress.md#checked-models) describes the zero-step
+  semantics for a future M1 `Edge*` operator.
+
 - Aligned S6's literate source and phase record with the logic terminology.
   The [writing handoff](./s6-progress.md#writing-handoff) reserves database
   terminology for a later SQL sidenote.

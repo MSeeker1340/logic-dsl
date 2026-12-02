@@ -298,7 +298,7 @@ R1 definitions have relation-valued bodies. Here `Works` relates people to
 organizations and `Located` relates organizations to countries. R1 answers
 `#query InCountry;` using the supplied facts. Its expressions combine
 projection `π(…)`, composition `·`, union `∪`, difference `∖`, and
-positive transitive closure `⁺`.
+positive transitive closure `Edge⁺`.
 
 M1 adds closed constraint sentences and uses `#query model for 3;` to
 search nonempty domains of at most three atoms. Distinct quoted names in

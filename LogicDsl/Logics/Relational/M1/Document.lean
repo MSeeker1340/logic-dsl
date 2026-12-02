@@ -74,7 +74,7 @@ excludes that edge, so a satisfying graph needs a third vertex.
 
 dsl {
   def Edge(src, dst);
-  ("start", "end") ∈ ⁺ Edge;
+  ("start", "end") ∈ Edge⁺;
   ¬ Edge("start", "end");
   #query model for 2; -- No model within scope 2.
   #query model for 3;

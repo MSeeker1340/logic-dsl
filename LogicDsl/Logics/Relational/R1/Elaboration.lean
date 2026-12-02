@@ -42,7 +42,7 @@ def elabExpr (signatures : F0.Context) (source : TSyntax `r1Expr) :
       | [] => throwErrorAt label "unknown projection label '{name}'"
       | _ => throwErrorAt label "ambiguous projection label '{name}'"
     return (.project positions body, projected)
-  | `(r1Expr| ⁺ $input:r1Expr) =>
+  | `(r1Expr| $input:r1Expr ⁺) =>
     let (body, inputLabels) ← elabExpr signatures input
     unless inputLabels.length == 2 do
       throwErrorAt input "transitive closure requires a binary relation"

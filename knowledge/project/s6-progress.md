@@ -38,14 +38,15 @@ formatted in lexicographic order with the declared position labels.
   using that label is ambiguous.
 - `A ∪ B` and `A ∖ B` require equal arities and compare tuples by position.
   Their output takes its labels from the left operand.
-- `⁺ Edge` denotes reachability by a path of positive length and requires
+- `Edge⁺` denotes reachability by a path of positive length and requires
   a binary relation. It retains the operand's labels. A cycle can make a
   vertex reachable from itself.
 
 The header of a definition must give one label per position produced by the
 expression. These labels identify the positions when later expressions refer
-to the defined relation. Projection and closure bind more tightly than
-composition. Composition binds more tightly than union and difference.
+to the defined relation. Postfix closure binds more tightly than projection.
+Both bind more tightly than composition, which binds more tightly than union
+and difference.
 Binary operators at the same precedence associate to the left. Parentheses
 override grouping. R1 uses one domain of unsorted values.
 
@@ -114,6 +115,10 @@ The graph document requires `"start"` to reach `"end"` and forbids the
 direct edge. Scope 2 fails, since loops cannot take a path from one named
 vertex to the other. Scope 3 succeeds with `"start" → "$0" → "end"`.
 
+A future M1 `Edge*` expression can extend `Edge⁺` with the zero-step pairs
+`(vertex, vertex)` for every atom in the candidate domain, including atoms
+absent from `Edge`.
+
 ## Why finite search is enough within the scope
 
 The search fixes one representative domain for each permitted size. The
@@ -147,6 +152,8 @@ The original implementation was checked at revision `9a83ebe`.
 - The terminology revision passed `lake --quiet build` and exact checks
   for composition, its positive-arity diagnostics, and the bounded
   reachability example through the aggregate import.
+- The postfix revision passed `lake --quiet build` and exact checks
+  combining closure with grouping, projection, and composition.
 
 The worked outputs are executable observations. Lean checks termination of
 the definitions, including descent into parsed syntax and the finite tuple
