@@ -218,4 +218,38 @@ theorem transitiveClosure_isLeastFixedPoint (edges : Tuples) (binary : IsBinary 
     | single edge => exact (fixed _ _).mpr (Or.inl edge)
     | step edge _ ih => exact (fixed _ _).mpr (Or.inr ⟨_, edge, ih⟩)
 
+/-!
+# Sidenote on relational database design
+
+Suppose the clinic moves to another country. Alice and Bob both work there.
+In the employment example, we can change the clinic's country in `Located`
+once. The next `InCountry` query uses the new country for both clinic
+employees. Alice also keeps her New Zealand result through the lab.
+Storing employment and location separately saves us from repeating the
+clinic's country for every employee. This illustrates how Codd's relational
+model uses operations on relations to reason about redundancy. [Codd's 1970 paper](https://research.ibm.com/publications/a-relational-model-of-data-for-large-shared-data-banks)
+
+In SQL, we can store the same facts as rows in two tables, `works(person, org)`
+and `located(org, country)`. For instance, `Works("alice", "lab")` gives
+one row of `works` with `alice` in the `person` column and `lab` in the
+`org` column. With all the example facts in place, the query below computes
+`Works · Located`.
+`AS` gives each table a short name, so `w.person` means the `person`
+column of `works`. `JOIN … ON` matches rows with the same organization.
+`SELECT` keeps the person and country from each match.
+
+```
+SELECT DISTINCT w.person, l.country
+FROM works AS w
+JOIN located AS l ON w.org = l.org;
+```
+
+Before the clinic moves, Alice's lab and clinic matches both yield the row
+`('alice', 'nz')`. Plain `SELECT` returns both copies. `SELECT DISTINCT`
+keeps one copy of each person–country pair, as R1 does. The same idea
+handles `π(person) Works`. In SQL, `SELECT DISTINCT person FROM works`
+keeps each person once, even if they work at several organizations.
+[PostgreSQL SELECT reference](https://www.postgresql.org/docs/18/sql-select.html)
+-/
+
 end LogicDsl.R1

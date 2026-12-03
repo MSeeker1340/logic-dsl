@@ -169,7 +169,7 @@ constraints, as checked by document elaboration.
 ## Writing handoff
 
 Introduce relations, tuples, and tuple positions through the employment and
-reachability examples. The [book's database sidenote](../../Book.lean)
+reachability examples. The [database sidenote](../../LogicDsl/Logics/Relational/R1/Laws.lean)
 follows the R1 laws. It reuses the employment facts to explain why a
 database can store employment and location separately and derive
 person–country pairs with a SQL join. The SQL example was checked in SQLite

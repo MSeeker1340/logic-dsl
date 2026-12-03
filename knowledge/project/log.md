@@ -2,8 +2,8 @@
 
 ## 2026-12-03
 
-- Added a sidenote after the R1 laws connecting the employment example to
-  relational database design and SQL. See the [S6 writing handoff](./s6-progress.md#writing-handoff).
+- Added a sidenote in the R1 laws module connecting the employment example
+  to relational database design and SQL. See the [S6 writing handoff](./s6-progress.md#writing-handoff).
 
 - Proved in Lean that R1 positive closure computes exactly the positive paths
   and is the least fixed point of the reachability equation over binary input.
