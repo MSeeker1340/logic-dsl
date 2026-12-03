@@ -9,6 +9,20 @@ namespace LogicDsl.R1
 abbrev Tuples := List (List String)
 abbrev Instance := Std.HashMap String Tuples
 
+/-- The Cartesian product concatenates every left tuple with every right tuple. -/
+def product (left right : Tuples) : Tuples :=
+  (left.flatMap fun lhs => right.map (lhs ++ ·)).eraseDups
+
+def SelectionOperand.value (tuple : List String) : SelectionOperand → Option String
+  | .position index => tuple[index]?
+  | .literal value => some value
+
+/-- Selection compares two values from the tuple or the written literals. -/
+def SelectionOperand.matches (left right : SelectionOperand) (tuple : List String) : Bool :=
+  match left.value tuple, right.value tuple with
+  | some lhs, some rhs => lhs == rhs
+  | _, _ => false
+
 /-- Compose two relations by matching the last value of a left tuple with the first value of a right tuple. -/
 def compose (left right : Tuples) : Tuples :=
   let tuples := left.flatMap fun lhs =>
@@ -38,9 +52,11 @@ def transitiveClosure (edges : Tuples) : Tuples :=
 /-- Evaluate an expression using the relations available so far. -/
 def Expr.eval (relations : Instance) : Expr → Tuples
   | .relation name => relations[name]?.getD []
+  | .select left right input => (input.eval relations).filter (left.matches right)
   | .project positions input =>
     let tuples := input.eval relations
     (tuples.map fun tuple => positions.filterMap (tuple[·]?)).eraseDups
+  | .product left right => R1.product (left.eval relations) (right.eval relations)
   | .compose left right => R1.compose (left.eval relations) (right.eval relations)
   | .union left right => (left.eval relations ++ right.eval relations).eraseDups
   | .difference left right =>

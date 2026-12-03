@@ -11,6 +11,19 @@ same tuples belong to both.
 
 namespace LogicDsl.R1
 
+/-- A selection keeps precisely the input tuples that pass its test. -/
+theorem mem_eval_select (relations : Instance) (left right : SelectionOperand)
+    (input : Expr) (tuple : List String) :
+    tuple ∈ (Expr.select left right input).eval relations ↔
+      tuple ∈ input.eval relations ∧ left.matches right tuple = true := by
+  simp [Expr.eval]
+
+/-- A product tuple concatenates one tuple from each operand. -/
+theorem mem_product {left right : Tuples} {tuple : List String} :
+    tuple ∈ product left right ↔
+      ∃ first ∈ left, ∃ second ∈ right, tuple = first ++ second := by
+  simp [product, eq_comm]
+
 /-- A composite tuple comes from two tuples with one shared connecting value. -/
 theorem mem_compose {left right : Tuples} {tuple : List String} :
     tuple ∈ compose left right ↔
@@ -236,7 +249,8 @@ one row of `works` with `alice` in the `person` column and `lab` in the
 `Works · Located`.
 `AS` gives each table a short name, so `w.person` means the `person`
 column of `works`. `JOIN … ON` matches rows with the same organization.
-`SELECT` keeps the person and country from each match.
+`SELECT` keeps the person and country from each match. This is the same
+product, selection, and projection we used to define `InCountry` in R1.
 
 ```
 SELECT DISTINCT w.person, l.country

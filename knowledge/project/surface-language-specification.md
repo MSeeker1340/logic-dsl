@@ -3,7 +3,7 @@ type: Language Design
 title: "Logic DSL Surface Language Specification"
 description: "Specifies conventions shared across the language family and illustrates them with examples from individual fragments."
 tags: ["surface-syntax", "language-lineage", "examples"]
-timestamp: 2026-12-01T07:11:01Z
+timestamp: 2026-12-03T00:00:00Z
 ---
 
 # Surface language specification
@@ -294,16 +294,25 @@ contract and outputs.
 
 ## R1 and M1
 
-R1 definitions have relation-valued bodies. Here `Works` relates people to
-organizations and `Located` relates organizations to countries. R1 answers
-`#query InCountry;` using the supplied facts. Its expressions combine
-projection `π(…)`, composition `·`, union `∪`, difference `∖`, and
-positive transitive closure `Edge⁺`.
+R1 embeds classical relational algebra over finite sets of tuples. A
+definition can rename tuple positions in its header. The classical
+operations are selection `σ(…)`, projection `π(…)`, Cartesian product
+`×`, union `∪`, and difference `∖`. Selection compares two labeled
+positions or compares a position with a quoted literal. For example,
+`σ(org = "lab") Works` keeps the employment tuples for the lab.
+
+Here `Works` relates people to organizations and `Located` relates
+organizations to countries. Product, selection on the matching
+organization values, and projection onto person and country compute
+`InCountry`. Positional composition `Works · Located` expresses that
+sequence directly. R1 then extends the classical algebra with positive
+transitive closure `Edge⁺`.
 
 M1 adds closed constraint sentences and uses `#query model for 3;` to
 search nonempty domains of at most three atoms. Distinct quoted names in
-the constraints count toward the scope. The search chooses tuples for
-signature-only relations and evaluates definitions in each candidate model.
+the visible definitions and constraints count toward the scope. The search
+chooses tuples for signature-only relations and evaluates definitions in
+each candidate model.
 [S6 contract and worked models](./s6-progress.md)
 · [Alloy commands and scopes](https://alloytools.org/spec.html#command-section)
 

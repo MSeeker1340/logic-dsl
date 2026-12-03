@@ -46,11 +46,25 @@ elab_rules : command
   | `(dsl { $[$items:r1Item;]* }) => liftCoreM (elabDocument items)
   | `(dsl r1 { $[$items:r1Item;]* }) => liftCoreM (elabDocument items)
 
+/-!
+To recover the country for an employment fact, pair each employment tuple
+with every location tuple. Call the organization from the location tuple
+`site` so we can distinguish it from `org` in the employment tuple.
+Selection keeps the pairs where those two values agree. Projection keeps
+the person and country. Composition `Works · Located` does these three
+steps together in this case.
+-/
+
 dsl {
   def Works(person, org);
   def Located(org, country);
   def Employed(person) := π(person) Works;
-  def InCountry(person, country) := Works · Located;
+  def Location(site, country) := Located;
+  def Candidates(person, org, site, country) := Works × Location;
+  def Matching(person, org, site, country) := σ(org = site) Candidates;
+  def InCountry(person, country) := π(person, country) Matching;
+  def InCountryByComposition(person, country) := Works · Located;
+  def LabWork(person, org) := σ(org = "lab") Works;
   Works("alice", "lab");
   Works("alice", "clinic");
   Located("lab", "nz");
@@ -58,10 +72,14 @@ dsl {
   Located("clinic", "nz");
   Works("bob", "clinic");
   #query InCountry; -- [{person: "alice", country: "nz"}, {person: "bob", country: "nz"}]
+  #query InCountryByComposition; -- [{person: "alice", country: "nz"}, {person: "bob", country: "nz"}]
+  #query LabWork; -- [{person: "alice", org: "lab"}]
   #query Employed; -- [{person: "alice"}, {person: "bob"}]
 }
 
 /-!
+# Positive transitive closure
+
 Which places can we reach without a direct connection? First combine the
 trails and shuttles. Composing these connections with themselves gives
 paths of exactly two steps. Closure allows any positive number of steps.

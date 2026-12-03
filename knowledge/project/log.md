@@ -2,6 +2,10 @@
 
 ## 2026-12-03
 
+- Anchored R1 in classical relational algebra in the overview and roadmap.
+  Added selection and Cartesian product, demonstrated renaming in a
+  worked join, and accounted for literal selection values in M1 scope.
+
 - Extended the R1 database sidenote with SQL counterparts for union,
   difference, and positive closure, using the trail-and-shuttle graph.
 

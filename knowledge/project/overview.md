@@ -3,18 +3,18 @@ type: Project Overview
 title: "Logic DSL Project"
 description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-11-28T08:34:00Z
+timestamp: 2026-12-03T00:00:00Z
 ---
 
 # Logic DSL Project
 
-This project introduces formal logic by showing how to develop small
-domain-specific languages (DSLs) in Lean. Each stage pairs a written account
-of a design problem with the definitions, executable examples, and proofs
-that let a reader work through it. Readers learn Lean metaprogramming along
-the way, as a language construct calls for a new embedding technique.
+This project introduces established logical formalisms through small
+executable embeddings in Lean. Each stage pairs a written account of a
+modeling or reasoning problem with definitions, examples, and proofs that
+let a reader work through it. Readers learn Lean metaprogramming as each
+formalism calls for new surface notation or checks.
 
-The DSLs we develop are languages for **logic-based modeling**. An author describes
+These embeddings support **logic-based modeling**. An author describes
 a domain by naming its objects and relations and writing logical statements
 about them. The design problem is deciding what those statements let the
 author express and infer. Facts can describe a given arrangement, rules can
@@ -32,8 +32,9 @@ branches. To derive consequences recursively, we add rules. To find structures
 satisfying constraints, we must also say which relations a solver is free to
 choose. The lineage shows where each such decision enters the development.
 
-Each node below is a teaching fragment. Solid arrows add constructs
-within a branch. Dotted arrows mark a change of semantics or a comparison.
+Each node below labels an implementation and teaching stage. Solid arrows
+add constructs within a branch. Dotted arrows mark a change of semantics or
+a comparison.
 The common notation and the forms available in each fragment are defined in
 the [Logic DSL Surface Language Specification](./surface-language-specification.md).
 
@@ -55,11 +56,11 @@ flowchart TD
     Q1 -->|"add recursive rule definitions"| D1
 
     subgraph Modeling["Relational modeling"]
-        R1["R1 · Relational algebra<br/>composition, union, difference, closure"]
+        R1["R1 · Classical relational algebra in Lean<br/>selection, projection, product, union, difference, renaming<br/>extension: positive transitive closure"]
         M1["M1 · Alloy-style finite models<br/>quantifiers, constraints, bounded search"]
         R1 -->|"add formulas and model-finding commands"| M1
     end
-    Q1 -.->|"translate positive query fragment"| R1
+    Q1 -.->|"express conjunctive queries with relational operations"| R1
 
     subgraph Ontologies["Description logics"]
         O1["O1 · ALC terminology<br/>Boolean concepts, role restrictions, TBox"]
@@ -91,6 +92,13 @@ to Q1S keeps the query language and adds sorts to relation signatures, so a
 join can be checked for compatible argument sorts before it runs. D1 can be
 developed directly from Q1 because recursion is independent of that sort
 discipline. [Sorted signature examples](./surface-language-specification.md#q1s)
+
+R1 develops classical relational algebra over finite, set-valued relations.
+Product, selection, and projection express a join as a sequence of
+operations on relations. After the classical core, R1 introduces positive
+transitive closure for reachability. M1 uses these expressions in constraints
+and searches for interpretations of the primitive relations.
+[Relational modeling roadmap](./roadmap.md#phases)
 
 The branches also provide points of comparison. Starting with the same graph,
 one can ask which triples follow from a schema, which variable assignments
@@ -126,7 +134,7 @@ are written with `#check`.
 | Conjunctive queries (Q1, Q1S) | Which assignments match these facts? | Answers form a set over the finite active domain. Repeated variables require the same value, and existential witnesses can be omitted from the output. In Q1S, argument sorts constrain assignments. |
 | Datalog (D1, D2) | Which facts follow from these inputs and rules? | Function-free positive rules yield a least fixed point over the finite domain of input and rule constants. D2 admits stratified negation. [Semantics](../theory/datalog.md) · [Implementation](./s4-progress.md) |
 | Horn programming (P1) | Which substitutions solve this goal? | Search uses fresh clause variables and unification of finite terms with an occurs-check. Search order affects which answers are found. Reaching a resource limit leaves the goal unresolved. |
-| Relational algebra and finite modeling (R1, M1) | What relation does an expression denote? Which structures satisfy these constraints? | R1 evaluates expressions over supplied relations. M1 searches for a satisfying model within an upper bound on the size of the shared domain. [Implementation](./s6-progress.md) |
+| Relational algebra and finite modeling (R1, M1) | What relation does an expression denote? Which structures satisfy these constraints? | R1 evaluates classical relational algebra over supplied relations and adds positive closure as an extension. M1 searches for a satisfying model within an upper bound on the size of the shared domain. [Implementation](./s6-progress.md) |
 | Description logics (O1, O2) | What follows from these axioms and assertions? | A consequence holds in every model. Domains are nonempty, can contain unnamed elements, and can interpret distinct individual names as the same element. |
 | Graphs and schema inference (G1, G2) | What does a graph assert or entail? | Triples use symbolic names and existentially interpreted graph-local blank nodes. G2 adds consequences licensed by the selected schema rules. |
 | Graph queries (Q2) | Which mappings match this graph pattern? | Simple matching yields bag-valued results. Projection retains multiplicities. A query can take a materialized graph as its input. |

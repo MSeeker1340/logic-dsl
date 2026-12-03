@@ -18,6 +18,10 @@ gives their common notation.
 
 ## R1 contract
 
+R1 develops classical relational algebra over finite sets of tuples, then
+adds positive transitive closure. A definition header supplies renaming,
+including when its body is just a reference to an existing relation.
+
 A signature-only declaration introduces a primitive relation whose tuples come
 from the facts above a request. A definition computes a relation from its
 body. Every body reference must already be declared. Facts can supply tuples
@@ -25,7 +29,15 @@ for primitive relations only. A named query recomputes the definitions in
 declaration order using the facts at that position. Results are sets of tuples,
 formatted in lexicographic order with the declared position labels.
 
-- `π(person, org) Works` selects the indicated tuple positions in that
+- `σ(org = "lab") Works` keeps each input tuple whose organization is the
+  lab. Either side of the equality can be a position label or a quoted
+  literal. A position label must identify exactly one input position.
+  Selection preserves the input positions and their labels.
+- `Works × Location` concatenates every left tuple with every right tuple.
+  Its labels are the two input label lists in order. A definition can
+  rename repeated labels so a later selection or projection can refer to
+  each position separately.
+- `π(person, org) Works` keeps the indicated tuple positions in that
   order. Each requested label must identify exactly one position of the
   operand and may appear only once in the projection. Duplicate resulting
   tuples count once. An empty projection produces the empty tuple exactly
@@ -38,28 +50,36 @@ formatted in lexicographic order with the declared position labels.
   using that label is ambiguous.
 - `A ∪ B` and `A ∖ B` require equal arities and compare tuples by position.
   Their output takes its labels from the left operand.
-- `Edge⁺` denotes reachability by a path of positive length and requires
-  a binary relation. It retains the operand's labels. A cycle can make a
-  vertex reachable from itself.
 
 The header of a definition must give one label per position produced by the
 expression. These labels identify the positions when later expressions refer
-to the defined relation. Postfix closure binds more tightly than projection.
-Both bind more tightly than composition, which binds more tightly than union
-and difference.
+to the defined relation. Selection and projection bind more tightly than
+product and composition, which bind more tightly than union and difference.
 Binary operators at the same precedence associate to the left. Parentheses
-override grouping. R1 uses one domain of unsorted values.
+override grouping. R1 uses a single unsorted domain. Equalities are the
+primitive selection tests. Nested selections express conjunction, union
+combines alternative selections, and difference removes tuples that pass
+a selection.
 
 In the [R1 document](../../LogicDsl/Logics/Relational/R1/Document.lean), Alice
-works at the lab and the clinic. Initially only the lab is located in New
-Zealand, so the first `InCountry` query gives the tuple pairing Alice with
-New Zealand. After the clinic gets the same location and Bob starts working
-there, both matches for Alice yield the same tuple, and Bob contributes a
-second tuple.
+works at the lab and the clinic. The document renames the organization
+position of `Located` to `site`, pairs employment with location using
+product, selects `org = site`, and projects person and country. Composition
+gives the same answer on this example. Initially only the lab is located in
+New Zealand, so the first `InCountry` query gives the tuple pairing Alice
+with New Zealand. After the clinic gets the same location and Bob starts
+working there, both matches for Alice yield the same tuple, and Bob
+contributes a second tuple.
 
 ```text
 [{person: "alice", country: "nz"}, {person: "bob", country: "nz"}]
 ```
+
+### Positive transitive closure
+
+`Edge⁺` denotes reachability by a path of positive length and requires
+a binary relation. It retains the operand's labels and binds more tightly
+than the prefix operators. A cycle can make a vertex reachable from itself.
 
 The same [R1 document](../../LogicDsl/Logics/Relational/R1/Document.lean)
 combines trails and shuttles by union. Composition gives paths of exactly
@@ -71,8 +91,8 @@ remaining pairs onto their destination gives `"park"` and `"station"`.
 ## R1 laws
 
 [Lean's proofs](../../LogicDsl/Logics/Relational/R1/Laws.lean) characterize
-membership in projection, composition, union, and difference. In the
-composition law, the witness is a value shared by the final position of the
+membership in selection, product, projection, composition, union, and
+difference. In the composition law, the witness is a value shared by the final position of the
 left tuple and the initial position of the right tuple. The projection law
 uses the position indices produced by elaboration. Those indices are valid
 for each input tuple in a well-formed document.
@@ -118,8 +138,8 @@ request. Requests preserve the context.
 
 `#query model for n;` searches **one shared, nonempty domain with at most
 `n` atoms**, starting from the smallest possible size. Every distinct
-quoted name in the visible constraints names a distinct atom and counts
-toward the bound. The search may add unnamed atoms, displayed with fresh
+quoted name in the visible definitions and constraints names a distinct
+atom and counts toward the bound. The search may add unnamed atoms, displayed with fresh
 labels such as `"$0"` that cannot collide with visible literals. For a
 domain of size `k`, an arity-`a` primitive relation has `k^a` possible
 tuples. A nullary relation has one possible tuple, the empty tuple.
@@ -169,7 +189,9 @@ constraints, as checked by document elaboration.
 ## Writing handoff
 
 Introduce relations, tuples, and tuple positions through the employment and
-reachability examples. The [database sidenote](../../LogicDsl/Logics/Relational/R1/Laws.lean)
+reachability examples. Use the employment example to develop the classical
+operations before introducing positive closure with the graph example.
+The [database sidenote](../../LogicDsl/Logics/Relational/R1/Laws.lean)
 follows the R1 laws. It reuses the employment facts to explain why a
 database can store employment and location separately and derive
 person–country pairs with a SQL join. The trail-and-shuttle comparison
@@ -199,6 +221,11 @@ The original implementation was checked at revision `9a83ebe`.
   checks and the full build. Exact-output checks through the public R1
   import covered the graph document and a cycle with positive paths
   returning to their starting vertices.
+- The classical core revision passed `lake --quiet build` and exact-output
+  checks through the aggregate entry point. They covered label and literal
+  selection, ambiguous and unknown labels, product with a nullary
+  relation, agreement of the employment join with composition, and scope
+  counting for literals in both M1 definitions and constraint expressions.
 
 The worked outputs are executable observations. Lean checks termination of
 the definitions, including descent into parsed syntax and the finite tuple

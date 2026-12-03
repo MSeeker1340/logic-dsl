@@ -30,7 +30,10 @@ private def search (declarations : Array R1.Declaration) (constraints : Array Fo
 /-- Search nonempty domains of size at most scope, starting with the smallest. -/
 def findModel (declarations : Array R1.Declaration) (constraints : Array Formula)
     (scope : Nat) : Option Model := Id.run do
-  let named := (constraints.toList.flatMap Formula.constants).eraseDups.mergeSort
+  let declarationNames := declarations.toList.flatMap fun declaration =>
+    (declaration.body.map R1.Expr.constants).getD []
+  let constraintNames := constraints.toList.flatMap Formula.constants
+  let named := (declarationNames ++ constraintNames).eraseDups.mergeSort
   let smallest := max 1 named.length
   for size in [smallest : scope + 1] do
     let fresh := (List.range size).map fun index => s!"${index}"

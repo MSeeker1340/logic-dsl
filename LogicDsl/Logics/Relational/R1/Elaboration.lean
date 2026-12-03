@@ -21,6 +21,23 @@ structure Context where
   signatures : F0.Context := {}
   declarations : Array Declaration := #[]
 
+private def elabPosition (labels : List String) (operation : String) (label : Ident) :
+    CoreM Nat := do
+  let name := identifierName label
+  let locations := labels.zipIdx.filter (fun (candidate, _) => candidate == name)
+  match locations with
+  | [(_, position)] => return position
+  | [] => throwErrorAt label "unknown {operation} label '{name}'"
+  | _ => throwErrorAt label "ambiguous {operation} label '{name}'"
+
+private def elabSelectionOperand (labels : List String) (source : TSyntax `r1SelectionOperand) :
+    CoreM SelectionOperand := do
+  match source with
+  | `(r1SelectionOperand| $label:ident) =>
+    return .position (← elabPosition labels "selection" label)
+  | `(r1SelectionOperand| $value:str) => return .literal value.getString
+  | _ => throwErrorAt source "expected a position label or a literal"
+
 /-- The checked expression together with its ordered position labels. -/
 def elabExpr (signatures : F0.Context) (source : TSyntax `r1Expr) :
     CoreM (Expr × List String) := do
@@ -30,17 +47,16 @@ def elabExpr (signatures : F0.Context) (source : TSyntax `r1Expr) :
     return (.relation signature.name, signature.labels)
   | `(r1Expr| ($body:r1Expr)) =>
     elabExpr signatures body
+  | `(r1Expr| σ($left:r1SelectionOperand = $right:r1SelectionOperand) $input:r1Expr) =>
+    let (body, labels) ← elabExpr signatures input
+    let lhs ← elabSelectionOperand labels left
+    let rhs ← elabSelectionOperand labels right
+    return (.select lhs rhs body, labels)
   | `(r1Expr| π($labels:ident,*) $input:r1Expr) =>
     let (body, inputLabels) ← elabExpr signatures input
     let projected ← distinctNames labels.getElems fun label =>
       m!"duplicate projection label '{label}'"
-    let positions ← labels.getElems.toList.mapM fun label => do
-      let name := identifierName label
-      let locations := (inputLabels.zipIdx).filter (fun (label, _) => label == name)
-      match locations with
-      | [(_, position)] => pure position
-      | [] => throwErrorAt label "unknown projection label '{name}'"
-      | _ => throwErrorAt label "ambiguous projection label '{name}'"
+    let positions ← labels.getElems.toList.mapM (elabPosition inputLabels "projection")
     return (.project positions body, projected)
   | `(r1Expr| $input:r1Expr ⁺) =>
     let (body, inputLabels) ← elabExpr signatures input
@@ -55,6 +71,10 @@ def elabExpr (signatures : F0.Context) (source : TSyntax `r1Expr) :
     if leftLabels.isEmpty then
       throwErrorAt left "composition requires the left operand to have positive arity"
     return (.compose lhs rhs, leftLabels.dropLast ++ rightTail)
+  | `(r1Expr| $left:r1Expr × $right:r1Expr) =>
+    let (lhs, leftLabels) ← elabExpr signatures left
+    let (rhs, rightLabels) ← elabExpr signatures right
+    return (.product lhs rhs, leftLabels ++ rightLabels)
   | `(r1Expr| $left:r1Expr ∪ $right:r1Expr) =>
     let (lhs, leftLabels) ← elabExpr signatures left
     let (rhs, rightLabels) ← elabExpr signatures right
