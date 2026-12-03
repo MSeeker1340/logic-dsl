@@ -114,6 +114,8 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Relational.R1.Document "Querying supplied relations" (level := 2)}
 
+{includeLiterate "." LogicDsl.Logics.Relational.R1.Laws "Laws of relational expressions" (level := 2)}
+
 {includeLiterate "." LogicDsl.Logics.Relational.M1.AbstractSyntax "Sentences about relations" (level := 2)}
 
 {includeLiterate "." LogicDsl.Logics.Relational.M1.Grammar "Writing constraints" (level := 2)}

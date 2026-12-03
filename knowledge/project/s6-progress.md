@@ -3,7 +3,7 @@ type: Project Reference
 title: "Relational Modeling"
 description: "Records the R1 relational algebra and M1 bounded model-search contracts, checked examples, and verification limits."
 tags: ["relational-algebra", "model-finding", "r1", "m1", "tutorial"]
-timestamp: 2026-12-02T00:00:00Z
+timestamp: 2026-12-03T00:00:00Z
 ---
 
 # Relational modeling
@@ -60,6 +60,28 @@ second tuple.
 ```text
 [{person: "alice", country: "nz"}, {person: "bob", country: "nz"}]
 ```
+
+The same [R1 document](../../LogicDsl/Logics/Relational/R1/Document.lean)
+combines trails and shuttles by union. Composition gives paths of exactly
+two steps, and positive closure also finds the three-step path from the lab
+to the station. Difference removes every directly connected pair, including
+the lab and museum pair that also has a two-step path. Projecting the
+remaining pairs onto their destination gives `"park"` and `"station"`.
+
+## R1 laws
+
+[Lean's proofs](../../LogicDsl/Logics/Relational/R1/Laws.lean) characterize
+membership in projection, composition, union, and difference. In the
+composition law, the witness is a value shared by the final position of the
+left tuple and the initial position of the right tuple. The projection law
+uses the position indices produced by elaboration. Those indices are valid
+for each input tuple in a well-formed document.
+
+For every supplied instance, `A · (B ∪ C)` contains exactly the same
+tuples as `(A · B) ∪ (A · C)`. The theorem compares membership so the
+order of the underlying Lean lists plays no role. A separate theorem
+proves that positive closure retains every input edge. The graph example
+checks additional paths on one concrete input.
 
 ## M1 contract
 
@@ -154,10 +176,13 @@ The original implementation was checked at revision `9a83ebe`.
   reachability example through the aggregate import.
 - The postfix revision passed `lake --quiet build` and exact checks
   combining closure with grouping, projection, and composition.
+- The R1 example and laws passed focused Lean checks and the full build.
+  An exact-output check ran the graph document through the public R1 import.
 
 The worked outputs are executable observations. Lean checks termination of
 the definitions, including descent into parsed syntax and the finite tuple
-search. The model-search argument above and the positive closure invariant
-are informal. Solver soundness and completeness against an independent
+search. Lean proves that closure retains the original edges. The full path
+characterization of closure and the model-search argument above are informal.
+Solver soundness and completeness against an independent
 semantics remain possible proof goals. The implementation uses no external
 solver. A bounded counterexample request remains a surface extension.

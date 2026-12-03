@@ -1,4 +1,5 @@
 import LogicDsl.Logics.Relational.R1.Document
+import LogicDsl.Logics.Relational.R1.Laws
 
 /-!
 # Relational algebra
@@ -8,4 +9,5 @@ import LogicDsl.Logics.Relational.R1.Document
 3. [Checking labels and arity](./R1/Elaboration.lean)
 4. [Computing tuples](./R1/Evaluation.lean)
 5. [Querying supplied relations](./R1/Document.lean)
+6. [Laws of relational expressions](./R1/Laws.lean)
 -/

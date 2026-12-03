@@ -61,4 +61,43 @@ dsl {
   #query Employed; -- [{person: "alice"}, {person: "bob"}]
 }
 
+/-!
+Which places can we reach without a direct connection? First combine the
+trails and shuttles. Composing these connections with themselves gives
+paths of exactly two steps. Closure allows any positive number of steps.
+Subtract the direct connections from the closure, then keep only the
+destination of each remaining pair.
+-/
+
+dsl {
+  def Trail(src, dst);
+  def Shuttle(src, dst);
+  Trail("lab", "library");
+  Trail("library", "museum");
+  Trail("museum", "park");
+  Shuttle("park", "station");
+  Shuttle("lab", "museum");
+  def Direct(src, dst) := Trail ∪ Shuttle;
+  def TwoSteps(src, dst) := Direct · Direct;
+  def Reach(src, dst) := Direct⁺;
+  def Indirect(src, dst) := Reach ∖ Direct;
+  def IndirectDestination(dst) := π(dst) Indirect;
+  #query TwoSteps;
+  -- [{src: "lab", dst: "museum"}, {src: "lab", dst: "park"},
+  --  {src: "library", dst: "park"}, {src: "museum", dst: "station"}]
+  #query Indirect;
+  -- [{src: "lab", dst: "park"}, {src: "lab", dst: "station"},
+  --  {src: "library", dst: "park"}, {src: "library", dst: "station"},
+  --  {src: "museum", dst: "station"}]
+  #query IndirectDestination; -- [{dst: "park"}, {dst: "station"}]
+}
+
+/-!
+The museum is two steps from the lab via the library. The direct shuttle
+from the lab to the museum excludes that pair from `Indirect`. The shortest
+path from the lab to the station takes three steps via the museum and the
+park. That pair belongs to `Indirect`. Both the lab and the library yield
+the park as an indirect destination, so the projection counts it once.
+-/
+
 end LogicDsl.R1

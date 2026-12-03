@@ -1,5 +1,11 @@
 # Update Log
 
+## 2026-12-03
+
+- Added an R1 graph document using the full expression vocabulary and
+  proved tuple-membership laws, composition over union, and edge
+  preservation by closure. See the [S6 record](./s6-progress.md#r1-laws).
+
 ## 2026-12-02
 
 - Switched positive transitive closure to postfix `Edge⁺` in R1 and M1.
