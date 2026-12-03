@@ -24,13 +24,16 @@ vertices come from the processed vertices. A vertex on a cycle can therefore
 become reachable from itself.
 -/
 
+/-- Add the pairs obtained by composing paths through the given vertex. -/
+def extendThrough (paths : Tuples) (vertex : String) : Tuples :=
+  let incoming := paths.filter fun tuple => tuple.getLast? == some vertex
+  let outgoing := paths.filter fun tuple => tuple.head? == some vertex
+  (paths ++ compose incoming outgoing).eraseDups
+
 /-- Positive transitive closure of a binary relation. -/
 def transitiveClosure (edges : Tuples) : Tuples :=
   let vertices := edges.flatten.eraseDups
-  vertices.foldl (init := edges.eraseDups) fun paths vertex =>
-    let incoming := paths.filter fun tuple => tuple.getLast? == some vertex
-    let outgoing := paths.filter fun tuple => tuple.head? == some vertex
-    (paths ++ compose incoming outgoing).eraseDups
+  vertices.foldl (init := edges.eraseDups) extendThrough
 
 /-- Evaluate an expression using the relations available so far. -/
 def Expr.eval (relations : Instance) : Expr → Tuples

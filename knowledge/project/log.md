@@ -2,6 +2,10 @@
 
 ## 2026-12-03
 
+- Proved in Lean that R1 positive closure computes exactly the positive paths
+  and is the least fixed point of the reachability equation over binary input.
+  See the [S6 record](./s6-progress.md#r1-laws).
+
 - Added an R1 graph document using the full expression vocabulary and
   proved tuple-membership laws, composition over union, and edge
   preservation by closure. See the [S6 record](./s6-progress.md#r1-laws).

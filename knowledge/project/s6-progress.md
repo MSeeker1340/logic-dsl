@@ -79,9 +79,22 @@ for each input tuple in a well-formed document.
 
 For every supplied instance, `A · (B ∪ C)` contains exactly the same
 tuples as `(A · B) ∪ (A · C)`. The theorem compares membership so the
-order of the underlying Lean lists plays no role. A separate theorem
-proves that positive closure retains every input edge. The graph example
-checks additional paths on one concrete input.
+order of the underlying Lean lists plays no role.
+
+For binary input, `transitiveClosure_isLeastFixedPoint` proves that the
+relation computed for `Edge⁺` is the smallest solution of
+`X = Edge ∪ (Edge · X)` under inclusion. The proof characterizes the
+computed pairs as positive-length paths. Each evaluation step keeps old
+pairs and combines paths through one vertex. Processing a new vertex
+preserves the ability to combine paths through any previously processed
+vertex. The first edge of a path supplies such a vertex for combining
+that edge with the rest of the path. Conversely, each new pair comes
+from concatenating two paths. The path characterization also shows why
+any solution of the equation contains all computed pairs.
+
+The equation is the same one expressed by the two positive reachability
+rules in [D1](./s4-progress.md). R1's theorem concerns its own evaluator
+and assumes every input tuple has arity two.
 
 ## M1 contract
 
@@ -176,13 +189,15 @@ The original implementation was checked at revision `9a83ebe`.
   reachability example through the aggregate import.
 - The postfix revision passed `lake --quiet build` and exact checks
   combining closure with grouping, projection, and composition.
-- The R1 example and laws passed focused Lean checks and the full build.
-  An exact-output check ran the graph document through the public R1 import.
+- The R1 example, laws, and least fixed-point theorem passed focused Lean
+  checks and the full build. Exact-output checks through the public R1
+  import covered the graph document and a cycle with positive paths
+  returning to their starting vertices.
 
 The worked outputs are executable observations. Lean checks termination of
 the definitions, including descent into parsed syntax and the finite tuple
-search. Lean proves that closure retains the original edges. The full path
-characterization of closure and the model-search argument above are informal.
+search. Lean proves the path characterization and least fixed-point property
+of positive closure. The model-search argument above is informal.
 Solver soundness and completeness against an independent
 semantics remain possible proof goals. The implementation uses no external
 solver. A bounded counterexample request remains a surface extension.
