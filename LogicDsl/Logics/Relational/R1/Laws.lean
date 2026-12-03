@@ -250,6 +250,46 @@ keeps one copy of each person–country pair, as R1 does. The same idea
 handles `π(person) Works`. In SQL, `SELECT DISTINCT person FROM works`
 keeps each person once, even if they work at several organizations.
 [PostgreSQL SELECT reference](https://www.postgresql.org/docs/18/sql-select.html)
+
+## Indirect connections in SQL
+
+Store the trail and shuttle facts as `trail(src, dst)` and
+`shuttle(src, dst)`. The first `UNION` below combines their rows to give
+`Direct`, counting any shared pair once. `WITH` names two intermediate
+results, `direct` and `reach`, each with columns `src` and `dst`.
+`RECURSIVE` lets the second `SELECT` in `reach` use the new pairs from
+the preceding round. The final `EXCEPT` keeps pairs in `reach` that are
+absent from `direct`.
+
+```
+WITH RECURSIVE direct(src, dst) AS (
+  SELECT src, dst FROM trail
+  UNION
+  SELECT src, dst FROM shuttle
+), reach(src, dst) AS (
+  SELECT src, dst FROM direct
+  UNION
+  SELECT d.src, r.dst
+  FROM direct AS d JOIN reach AS r ON d.dst = r.src
+)
+SELECT src, dst FROM reach
+EXCEPT
+SELECT src, dst FROM direct;
+```
+
+`reach` starts with the single-edge pairs. The join matches the end of a
+direct edge (`d.dst`) to the start of a newly found path (`r.src`).
+For instance, it joins lab → library to library → museum and returns
+lab → museum by selecting `d.src` and `r.dst`. The recursive `UNION`
+adds each pair at most once. Even with cycles, there are only finitely
+many pairs, so a round eventually adds none. This computes the least
+fixed point of `X = Direct ∪ (Direct · X)`, the relation R1 calls `Direct⁺`.
+[PostgreSQL recursive queries](https://www.postgresql.org/docs/18/queries-with.html#QUERIES-WITH-RECURSIVE)
+
+The result corresponds to `Reach ∖ Direct`. It omits lab → museum
+because the shuttle connects them directly. It includes lab → station,
+which has a path through the museum and the park and has no direct connection.
+[PostgreSQL set operations](https://www.postgresql.org/docs/18/queries-union.html)
 -/
 
 end LogicDsl.R1

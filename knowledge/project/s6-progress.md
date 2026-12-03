@@ -172,9 +172,11 @@ Introduce relations, tuples, and tuple positions through the employment and
 reachability examples. The [database sidenote](../../LogicDsl/Logics/Relational/R1/Laws.lean)
 follows the R1 laws. It reuses the employment facts to explain why a
 database can store employment and location separately and derive
-person–country pairs with a SQL join. The SQL example was checked in SQLite
-against the R1 results, including the repeated match for Alice and the
-effect of updating the clinic's country.
+person–country pairs with a SQL join. The trail-and-shuttle comparison
+then uses `UNION`, a recursive query, and `EXCEPT` for the remaining R1
+operators. Both SQL examples were checked in SQLite against the R1 results.
+Additional checks covered repeated employment matches, a location update,
+a shared graph edge, and a cycle.
 
 ## Verification and limits
 

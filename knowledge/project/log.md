@@ -2,6 +2,9 @@
 
 ## 2026-12-03
 
+- Extended the R1 database sidenote with SQL counterparts for union,
+  difference, and positive closure, using the trail-and-shuttle graph.
+
 - Added a sidenote in the R1 laws module connecting the employment example
   to relational database design and SQL. See the [S6 writing handoff](./s6-progress.md#writing-handoff).
 
