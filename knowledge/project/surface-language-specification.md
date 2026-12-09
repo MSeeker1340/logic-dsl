@@ -20,6 +20,9 @@ these conventions. Each fragment's chapter owns its detailed language contract.
   followed by a semicolon, including the final item. The item grammar describes
   the declaration, sentence, or request itself. Declarations and sentences
   extend the context for subsequent items.
+- Resolve names and interpret requests using the DSL document's own
+  vocabulary and semantics. Lean provides the parser and host for the
+  implementation.
 - Write facts, rules, model constraints, and ontology axioms directly as
   sentences. Each fragment determines its admitted sentence forms.
 - Use `def` to introduce vocabulary explicitly, including predicates, term
@@ -148,9 +151,8 @@ as an inconclusive result. R1's relation-valued expressions serve as inputs
 to the constraints introduced by M1.
 
 M1 could use `#check sentence for 3;` to search for a counterexample within the
-stated scope. O1/O2 check whether a sentence follows from the current
-ontology, using a Lean proof or a verified countermodel as evidence. G2 would
-check entailment under its graph semantics. A failed claim is a reported
+stated scope. O1/O2 decide whether a sentence follows from the current
+ontology. G2 would check entailment under its graph semantics. A failed claim is a reported
 result, distinct from a diagnostic about the form or names of the sentence.
 
 ## Open language choices
@@ -341,12 +343,10 @@ A compound concept can also be asserted, as in `(∃ Works.⊤)(alice);`.
 An interpretation assigns each name a denotation. Two names may denote the
 same element, and a domain may include elements with no declared name.
 
-`#check` uses the ontology preceding the request. A plain request tries to
-prove the claim in Lean. Append `using` followed by a Lean proof term for
-entailment, or `with countermodel` followed by a Lean term that supplies a
-model and proves it satisfies the ontology and falsifies the claim. Either
-term can name a theorem or use a parenthesized `(by …)` block. Failed
-automatic proof search reports `Inconclusive`.
+`#check sentence;` uses the ontology preceding the request. The checker
+reports `Entailed.` if the sentence holds in every model and
+`Not entailed.` if a model falsifies it. Both fragments decide the result
+from the ontology sentences and the claim.
 [S7 implementation record](./s7-progress.md) · [OWL Manchester syntax](https://www.w3.org/TR/owl2-manchester-syntax/)
 
 | Logic DSL | OWL Manchester syntax and reasoner |

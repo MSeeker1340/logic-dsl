@@ -9,5 +9,5 @@
 - [Positive and stratified Datalog](./s4-progress.md) - Records the S4 D1/D2 implementation, inherited Q1 formula checks and definitions, rule/query contract, verification limits, and deferred D1 proof-complexity review.
 - [Horn programming](./s5-progress.md) - Records the P1 contract and implementation, examples, verification limits, and the serious rewrite required before writing.
 - [Relational modeling](./s6-progress.md) - Records R1 relational expressions, M1 bounded model finding, and checked examples for both.
-- [Description logics](./s7-progress.md) - Records the completed O1/O2 implementation, evidence contract, and checked entailment and countermodel examples.
+- [Description logics](./s7-progress.md) - Records the completed O1/O2 implementation, entailment procedure, and worked countermodels.
 - [Update log](./log.md) - Newest-first changes in this scope.

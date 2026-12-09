@@ -107,9 +107,11 @@ ALC and is not itself a tutorial on ALC reasoning algorithms.
 The [OWL 2 primer](https://www.w3.org/TR/owl-primer/), §5.2, explains property restrictions and open-world
 reasoning; §4.7 explains the absence of a unique-name assumption. These distinctions
 motivate the unnamed-parent and shared-denotation examples. O1/O2 define
-model-theoretic entailment and verify worked examples in Lean. A complete
-description-logic reasoner remains a possible extension.
-[S7 implementation record](../project/s7-progress.md)
+model-theoretic entailment and verify worked examples in Lean. For general
+ALC inclusions, [Baader’s lecture notes on type elimination](https://lat.inf.tu-dresden.de/teaching/ws2017-2018/DL/dl4ho.pdf#page=23)
+explain how to discard types that lack required successors. O2 adds
+assignments of surviving types to named individuals for its assertion
+checks. [S7 implementation record](../project/s7-progress.md#entailment-checks)
 
 # Graph representation, inference, querying, and validation
 

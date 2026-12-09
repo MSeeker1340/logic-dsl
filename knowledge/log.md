@@ -2,6 +2,10 @@
 
 ## 2026-12-09
 
+- Updated S7’s ontology checker and its reasoning references. O1 and
+  O2 now decide entailment directly from DSL documents.
+  [Phase record](./project/s7-progress.md#entailment-checks) · [Ontology sources](./references/logic-languages.md#ontologies)
+
 - Completed S7 across the project and reference scopes. O1 and O2 now
   check Lean proofs and explicit countermodels for ontology claims.
   [Phase record](./project/s7-progress.md) · [Ontology sources](./references/logic-languages.md#ontologies)

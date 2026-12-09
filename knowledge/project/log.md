@@ -2,6 +2,10 @@
 
 ## 2026-12-09
 
+- Replaced Lean-term evidence in O1 and O2 documents with entailment
+  checks over the DSL syntax. O1 eliminates impossible types, and O2
+  assigns surviving types to named individuals. [S7 checks](./s7-progress.md#entailment-checks)
+
 - Named the O1 countermodel in the semantics module and moved automatic
   inclusion proof search into the check module. The O1 document now
   supplies the countermodel by name. [S7 examples](./s7-progress.md#checked-examples)

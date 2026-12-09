@@ -2,6 +2,9 @@
 
 ## 2026-12-09
 
+- Added Baader’s ALC type-elimination notes as a reference for the O1
+  and O2 checkers. [Ontology sources](./logic-languages.md#ontologies)
+
 - Linked the description-logic references to the checked S7 examples of
   unnamed elements and shared denotation. [Ontology sources](./logic-languages.md#ontologies)
 

@@ -1,7 +1,7 @@
 ---
 type: Project Plan
 title: "Description logics"
-description: "Records the O1 and O2 ontology semantics, checked examples, evidence contract, and writing handoff."
+description: "Records the O1 and O2 ontology semantics, checked examples, entailment procedure, and writing handoff."
 tags: ["s7", "description-logics", "alc", "ontology", "progress"]
 timestamp: 2026-12-09T02:00:00Z
 ---
@@ -41,26 +41,69 @@ The [O2 semantics](../../LogicDsl/Logics/Description/O2/Semantics.lean)
 reuses O1 concept and inclusion satisfaction.
 [OWL 2 Direct Semantics, sections 2.2–2.5](https://www.w3.org/TR/owl2-direct-semantics/#Interpretations) · [OWL 2 Primer, sections 4.7 and 5.2](https://www.w3.org/TR/owl-primer/#Equality_and_Inequality_of_Individuals)
 
-## Evidence contract
+## Entailment checks
 
-A request checks the ontology at its position in the document. The Lean
-proposition for entailment quantifies over all interpretations at an
-arbitrary universe level. In particular, it has no domain-size parameter.
-An inconsistent ontology entails every claim under this definition.
+`#check` asks whether a sentence holds in every model of the ontology
+preceding the request. It reports `Entailed.` or `Not entailed.` The
+document contains only ontology vocabulary and sentences. The checker works
+on the elaborated ontology and reports the result without printing a
+countermodel. The semantic propositions in Lean quantify over arbitrary
+domains, and an inconsistent ontology entails every claim.
 
-The default check unfolds satisfaction and tries Lean's `grind` tactic.
-`Entailed.` reports that Lean checked a proof. A user may supply a Lean
-proof with `using` followed by a Lean term. With
-`with countermodel`, the user supplies a domain in Lean's `Type`,
-an interpretation, a proof that it satisfies every preceding sentence,
-and a proof that the claim fails there. Lean checks all of this before
-reporting `Not entailed. Countermodel verified.` The temporary theorem used
-for each check is discarded. Evidence that depends on `sorry` is rejected.
+### O1 type elimination
 
-If default proof search fails, the request reports
-`Inconclusive. Supply a proof or a countermodel.` Invalid explicit evidence
-and ill-formed sentences produce diagnostics. A complete automatic decision
-procedure and automatic countermodel construction are future work.
+The [O1 checker](../../LogicDsl/Logics/Description/O1/Check.lean) collects
+the named concepts and role restrictions appearing inside the axioms or
+claim, including within restriction fillers. A type assigns a truth value
+to each of those subexpressions at one domain element. The values of
+Boolean combinations follow from that assignment. An initial candidate
+type must satisfy every inclusion at its element.
+
+A proposed role edge must respect every true universal restriction and every
+false existential restriction on that role at the source. A true existential
+restriction needs an allowed edge to a type that satisfies its filler.
+A false universal restriction needs an allowed edge to a type that fails
+its filler. Each round removes types with a missing witness, and every
+round that changes the set removes at least one type.
+[Baader's ALC type-elimination algorithm](https://lat.inf.tu-dresden.de/teaching/ws2017-2018/DL/dl4ho.pdf#page=23)
+
+Every type realized in a model passes the initial inclusion checks. In each
+round its actual witnesses also have surviving types, so the round
+preserves the realized types. Conversely, the final nonempty set of types
+forms a model. Use a domain element for each surviving type and include
+every allowed edge between them. The witness checks and edge restrictions
+make each role restriction agree with its assigned truth value, by
+induction on the filler. Thus an inclusion fails exactly when a surviving
+type satisfies its left concept and fails its right concept.
+
+### O2 individual assignments
+
+The [O2 checker](../../LogicDsl/Logics/Description/O2/Check.lean) chooses a
+surviving type for each name mentioned by the assertions, checks its
+required concept memberships, and verifies that every asserted role edge
+is allowed. A model supplies such an assignment. Conversely, given an
+assignment, use an anonymous element for each surviving type and a named
+copy for each individual name. Include allowed edges from every element
+to the anonymous elements and add the asserted edges between named
+elements. Anonymous elements already supply every necessary witness, and
+each added edge obeys its source's restrictions. Names mentioned only in
+declarations can denote any element because the domain is nonempty.
+
+A concept assertion fails if adding the negated concept at that individual
+still leaves a model. For an inclusion, the checker also requires a
+surviving type that violates it. A positive role assertion follows if it
+was asserted or if the ontology has no model. In every other case the
+construction above can omit the requested edge. Using named copies for this
+construction is possible because the language has neither individual
+equality nor constructs that constrain how many successors an element has.
+The semantics continues to permit names to share a denotation.
+
+These arguments justify the decision procedure for the implemented
+fragment. Lean checks termination of the code and the worked countermodels
+in the semantics modules. The correspondence between the checker and the
+semantics is argued above. Enumerating candidate types can be exponential
+in the number of relevant subexpressions, and O2 can try many
+assignments of surviving types to names.
 
 ## Checked examples
 
@@ -68,18 +111,18 @@ In the [O1 document](../../LogicDsl/Logics/Description/O1/Document.lean),
 `Employed` denotes the elements with a `Works` successor in `Organization`.
 `LabStaff ⊑ Employed` makes that witness available for each member of the
 lab's staff in every model. The same witness belongs to `⊤`, proving
-`LabStaff ⊑ ∃ Works.⊤`. The second document references the theorem
-`Examples.emptyWorksCountermodel` from the
-[semantics module](../../LogicDsl/Logics/Description/O1/Semantics.lean).
-Its model has one element and no `Works` edges. The element satisfies
+`LabStaff ⊑ ∃ Works.⊤`. The second document reports `Not entailed.`
+The [semantics example](../../LogicDsl/Logics/Description/O1/Semantics.lean)
+exhibits a model with one element and no `Works` edges. The element satisfies
 `∀ Works.Organization` and fails `∃ Works.⊤`, refuting the inclusion.
 
 In the [O2 document](../../LogicDsl/Logics/Description/O2/Document.lean),
 every person has a parent who is a person. Given `Person(alice)`,
-`#check HasParent(alice)` succeeds in every model. The next check supplies a
-two-element countermodel for `Parent(alice, bob)`. Both names denote
-`false`, both elements belong to `Person`, and every element has `true`
-as its only parent. The ontology holds and `Parent(false, false)` fails.
+`#check HasParent(alice)` succeeds in every model. The next check reports
+`Not entailed.` for `Parent(alice, bob)`. In the
+[semantics example](../../LogicDsl/Logics/Description/O2/Semantics.lean),
+both names denote `false`, both elements belong to `Person`, and every
+element has `true` as its only parent. The ontology holds and `Parent(false, false)` fails.
 After the document asserts `Parent(alice, bob)`, the same check reports
 entailment.
 
@@ -91,11 +134,12 @@ what a universal restriction means at an element without successors.
 Use the parent example to introduce individual denotation and explain why
 the existence of a parent gives no particular named role edge. Compare
 these checks with M1's bounded model requests using the quantification
-over all models and the explicit countermodel.
+over all models and the worked countermodels.
 
 ## Verification
 
-The original implementation was checked at revision `4018314`.
+The DSL-only checker was verified at revision `db8cd9b`. The original
+implementation was checked at revision `4018314`.
 
 - `lake build LogicDsl.Logics.Description.O2` built O1 and O2 and ran their
   document examples. `lake --quiet build` checked the full library and executable.
@@ -111,3 +155,14 @@ The original implementation was checked at revision `4018314`.
   still has a verified countermodel.
 - The focused O1 and O2 build checked both documents again after O1
   began referencing its countermodel by name.
+- The focused O1 and O2 build checked type elimination, the document outputs,
+  and the independent semantic countermodels after Lean-term evidence was
+  removed from the document grammar.
+- `lake --quiet build` and `lake env lean /tmp/logic-dsl-s7-pure-check.lean`
+  checked the library and exact responses for repeated type elimination,
+  cyclic ontologies, restriction dualities, mandatory and absent role
+  edges, and inconsistency through the aggregate import.
+- Separate parser checks rejected the former Lean-evidence syntax. An
+  independent enumeration of one- and two-element interpretations found
+  countermodels for 148 sampled O2 checks. The checker reported
+  non-entailment for each of those checks.
