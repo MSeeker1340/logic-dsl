@@ -1,4 +1,7 @@
 import LogicDsl.Logics.Description.O1.Check
+import LogicDsl.Logics.Description.O1.Elaboration
+import LogicDsl.Logics.Description.O1.Semantics
+import Lean.Elab.Command
 
 set_option doc.verso true
 set_option doc.verso.suggestions false
@@ -10,28 +13,28 @@ open Lean Elab Command
 declare_syntax_cat o1Item
 syntax o1Decl : o1Item
 syntax o1Inclusion : o1Item
-syntax "#check" o1Inclusion (o1Evidence)? : o1Item
+syntax "#check" o1Inclusion : o1Item
 
 syntax (priority := 670) "dsl" "{" (o1Item ";")* "}" : command
 syntax "dsl" &"o1" "{" (o1Item ";")* "}" : command
 
-private def elabDocument (items : Array (TSyntax `o1Item)) : CommandElabM Unit := do
+private def elabDocument (items : Array (TSyntax `o1Item)) : CoreM Unit := do
   let mut context : Context := {}
   let mut axioms : Array Inclusion := #[]
   for item in items do
     match item with
     | `(o1Item| $source:o1Decl) =>
-      context ← liftCoreM (elabDeclaration context source)
+      context ← elabDeclaration context source
     | `(o1Item| $source:o1Inclusion) =>
-      axioms := axioms.push (← liftCoreM (elabInclusion context source))
-    | `(o1Item| #check $source:o1Inclusion $[$evidence:o1Evidence]?) =>
-      let claim ← liftCoreM (elabInclusion context source)
-      elabInclusionCheck item evidence axioms.toList claim
+      axioms := axioms.push (← elabInclusion context source)
+    | `(o1Item| #check $source:o1Inclusion) =>
+      let claim ← elabInclusion context source
+      logInfoAt item (if entails axioms.toList claim then "Entailed." else "Not entailed.")
     | _ => throwErrorAt item "unrecognized O1 item"
 
 elab_rules : command
-  | `(dsl { $[$items:o1Item;]* }) => elabDocument items
-  | `(dsl o1 { $[$items:o1Item;]* }) => elabDocument items
+  | `(dsl { $[$items:o1Item;]* }) => liftCoreM (elabDocument items)
+  | `(dsl o1 { $[$items:o1Item;]* }) => liftCoreM (elabDocument items)
 
 dsl o1 {
   def Organization(org);
@@ -45,16 +48,14 @@ dsl o1 {
 
 /-!
 If the role has no edges, every successor belongs to `Organization`
-vacuously. Existence still requires an edge. The check uses the countermodel
-proved in the semantics module.
+vacuously. Existence still requires an edge.
 -/
 
 dsl o1 {
   def Organization(org);
   def Works(person, org);
-  #check (∀ Works.Organization) ⊑ ∃ Works.⊤
-    with countermodel Examples.emptyWorksCountermodel;
-  -- Not entailed. Countermodel verified.
+  #check (∀ Works.Organization) ⊑ ∃ Works.⊤;
+  -- Not entailed.
 }
 
 end LogicDsl.O1

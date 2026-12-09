@@ -32,4 +32,23 @@ def HasCountermodel (sentences : List Sentence) (claim : Sentence) : Prop :=
   ∃ (Domain : Type u) (interpretation : Interpretation Domain),
     Satisfies interpretation sentences ∧ ¬ claim.Holds interpretation
 
+namespace Examples
+
+/-- Both names can denote the same person while their parent is unnamed. -/
+theorem unnamedParentCountermodel :
+    HasCountermodel.{0}
+      [.inclusion ⟨.named "Person", .some "Parent" (.named "Person")⟩,
+        .instanceOf "alice" (.named "Person"), .instanceOf "bob" (.named "Person")]
+      (.related "Parent" "alice" "bob") := by
+  let interpretation : Interpretation Bool :=
+    { nonempty := ⟨false⟩
+      concept := fun name _ => name = "Person"
+      role := fun name _ target => name = "Parent" ∧ target = true
+      individual := fun _ => false }
+  refine ⟨Bool, interpretation, ?_, ?_⟩
+  · simp [interpretation, Satisfies, Sentence.Holds, O1.Inclusion.Holds, O1.Concept.Holds]
+  · simp [interpretation, Sentence.Holds]
+
+end Examples
+
 end LogicDsl.O2

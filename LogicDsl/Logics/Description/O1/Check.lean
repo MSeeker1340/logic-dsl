@@ -1,66 +1,80 @@
-import LogicDsl.Logics.Description.O1.Elaboration
-import LogicDsl.Logics.Description.O1.Semantics
-import Lean.Elab.Command
-import Lean.Elab.Tactic.Grind
-import Lean.Elab.Deriving.ToExpr
-import Lean.Util.CollectAxioms
+import LogicDsl.Logics.Description.O1.AbstractSyntax
 
 set_option doc.verso true
-set_option doc.verso.suggestions false
 
 namespace LogicDsl.O1
 
-open Lean Elab Command
+/-!
+At a single domain element, the named concepts and role restrictions
+determine every Boolean combination. We enumerate their truth assignments
+and discard ones that cannot occur together in a model.
+-/
 
-deriving instance ToExpr for Concept
-deriving instance ToExpr for Inclusion
+private def Concept.atoms : Concept → List Concept
+  | .top | .bottom => []
+  | .named name => [.named name]
+  | .neg body => body.atoms
+  | .conj left right | .disj left right => left.atoms ++ right.atoms
+  | .some role filler => .some role filler :: filler.atoms
+  | .all role filler => .all role filler :: filler.atoms
 
-private def checkProof (evidence : TSyntax `term) (goal : Expr) (levels : List Name) :
-    TermElabM Unit :=
-  Term.withLevelNames levels <| Term.withoutErrToSorry do
-    let proof ← Term.elabTermEnsuringType evidence goal
-    Term.synthesizeSyntheticMVarsNoPostponing
-    let proof ← instantiateMVars proof
-    if proof.hasSorry then
-      throwErrorAt evidence "ontology evidence depends on sorry"
-    let name ← mkFreshUserName `LogicDsl.ontologyCheck
-    withOptions (Elab.async.set · false) do
-      addDecl (.thmDecl { name, levelParams := levels, type := goal, value := proof })
-    if (← collectAxioms name).contains ``sorryAx then
-      throwErrorAt evidence "ontology evidence depends on sorry"
+/-- The truth values of the named concepts and restrictions at an element. -/
+abbrev ElementType := List (Concept × Bool)
 
-/-- Report a consequence only after Lean checks a proof. Failed automatic proof
-search leaves the claim inconclusive. Explicit evidence must typecheck. -/
-def elabCheck (source : Syntax) (evidence : Option (TSyntax `o1Evidence))
-    (entailment countermodel : Expr) (automatic : TSyntax `term) : CommandElabM Unit :=
-  withoutModifyingEnv <| runTermElabM fun _ => do
-    match evidence with
-    | none =>
-      if (← observing? (checkProof automatic entailment [`u])).isSome then
-        logInfoAt source "Entailed."
-      else
-        logInfoAt source "Inconclusive. Supply a proof or a countermodel."
-    | some evidence =>
-      match evidence with
-      | `(o1Evidence| using $proof:term) =>
-        checkProof proof entailment [`u]
-        logInfoAt source "Entailed."
-      | `(o1Evidence| with countermodel $proof:term) =>
-        checkProof proof countermodel []
-        logInfoAt source "Not entailed. Countermodel verified."
-      | _ => throwErrorAt evidence "expected a proof or a countermodel"
+def ElementType.holds (element : ElementType) : Concept → Bool
+  | .top => true
+  | .bottom => false
+  | .neg body => !(element.holds body)
+  | .conj left right => element.holds left && element.holds right
+  | .disj left right => element.holds left || element.holds right
+  | atom => (element.lookup atom).getD false
 
-/-- Check an inclusion against the axioms visible at the request. -/
-def elabInclusionCheck (source : Syntax) (evidence : Option (TSyntax `o1Evidence))
-    (axioms : List Inclusion) (claim : Inclusion) : CommandElabM Unit := do
-  let premises := toExpr axioms
-  let conclusion := toExpr claim
-  let entailment := mkApp2 (mkConst ``Entails [.param `u]) premises conclusion
-  let countermodel := mkApp2 (mkConst ``HasCountermodel [.zero]) premises conclusion
-  let automatic ← `(term| by
-    simp only [Entails, Satisfies, Inclusion.Holds, Concept.Holds,
-      List.forall_mem_cons, List.not_mem_nil, imp_true_iff]
-    grind)
-  elabCheck source evidence entailment countermodel automatic
+private def assignments : List Concept → List ElementType
+  | [] => [[]]
+  | atom :: rest =>
+    (assignments rest).flatMap fun values =>
+      [(atom, false) :: values, (atom, true) :: values]
+
+/-- Every edge must respect the source's true universal restrictions and
+false existential restrictions on that role. -/
+def ElementType.allowsEdge (source : ElementType) (role : String) (target : ElementType) : Bool :=
+  source.all fun
+    | (.all restricted filler, true) => restricted != role || target.holds filler
+    | (.some restricted filler, false) => restricted != role || !(target.holds filler)
+    | _ => true
+
+private def ElementType.hasWitnesses (source : ElementType) (available : List ElementType) : Bool :=
+  source.all fun
+    | (.some role filler, true) =>
+      available.any fun target => source.allowsEdge role target && target.holds filler
+    | (.all role filler, false) =>
+      available.any fun target => source.allowsEdge role target && !(target.holds filler)
+    | _ => true
+
+private def eliminate (remainingRounds : Nat) (types : List ElementType) : List ElementType :=
+  match remainingRounds with
+  | 0 => types
+  | rounds + 1 =>
+    let supported := types.filter (fun source => source.hasWitnesses types)
+    if supported.length == types.length then types else eliminate rounds supported
+
+/-- Compute the types realizable in models of the inclusions. The additional
+concepts supply subexpressions from the assertions and the claim. -/
+def realizableTypes (axioms : List Inclusion) (concepts : List Concept) : List ElementType :=
+  let roots := axioms.flatMap (fun inclusion => [inclusion.sub, inclusion.sup]) ++ concepts
+  let atoms := (roots.flatMap Concept.atoms).eraseDups
+  let candidates := (assignments atoms).filter fun element =>
+    axioms.all fun inclusion => !(element.holds inclusion.sub) || element.holds inclusion.sup
+  -- Each round that continues removes at least one type.
+  eliminate candidates.length candidates
+
+def Inclusion.violation (claim : Inclusion) : Concept :=
+  .conj claim.sub (.neg claim.sup)
+
+/-- An inclusion fails exactly when some realizable type has its left concept
+and lacks its right concept. -/
+def entails (axioms : List Inclusion) (claim : Inclusion) : Bool :=
+  let violation := claim.violation
+  !(realizableTypes axioms [violation]).any (fun element => element.holds violation)
 
 end LogicDsl.O1

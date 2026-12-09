@@ -30,8 +30,4 @@ syntax "def" ident "(" ident,* ")" (" := " o1Concept)? : o1Decl
 declare_syntax_cat o1Inclusion
 syntax o1Concept " ⊑ " o1Concept : o1Inclusion
 
-declare_syntax_cat o1Evidence
-syntax "using " term : o1Evidence
-syntax "with " &"countermodel" term : o1Evidence
-
 end LogicDsl.O1

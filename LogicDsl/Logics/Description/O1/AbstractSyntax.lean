@@ -12,7 +12,7 @@ inductive Concept where
   | disj (left right : Concept)
   | some (role : String) (filler : Concept)
   | all (role : String) (filler : Concept)
-  deriving Repr
+  deriving Repr, BEq
 
 /-- Every member of the sub-concept must also belong to the super-concept. -/
 structure Inclusion where

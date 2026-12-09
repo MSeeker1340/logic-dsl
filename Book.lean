@@ -142,7 +142,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Description.O1.Elaboration "Checking declarations and concept expressions" (level := 3)}
 
-{includeLiterate "." LogicDsl.Logics.Description.O1.Check "Checking evidence in Lean" (level := 3)}
+{includeLiterate "." LogicDsl.Logics.Description.O1.Check "Eliminating impossible types" (level := 3)}
 
 {includeLiterate "." LogicDsl.Logics.Description.O1.Document "Checking a concept inclusion" (level := 3)}
 
@@ -155,6 +155,8 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 {includeLiterate "." LogicDsl.Logics.Description.O2.Grammar "Writing assertions" (level := 3)}
 
 {includeLiterate "." LogicDsl.Logics.Description.O2.Elaboration "Resolving individual names" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Description.O2.Check "Assigning types to individuals" (level := 3)}
 
 {includeLiterate "." LogicDsl.Logics.Description.O2.Document "Checking an assertion and its countermodel" (level := 3)}
 
