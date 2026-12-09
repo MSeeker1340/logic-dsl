@@ -26,8 +26,8 @@ set of triples. Properties are quoted names, and subject and object positions
 accept named terms or declared blank nodes.
 
 In the [G1 document](../../LogicDsl/Logics/Graph/G1/Document.lean), Alice's
-employer and the lab-class member are two occurrences of the same blank node.
-Checking that member through `workplace` returns `true`. Checking with
+employer and the workplace located in New Zealand are the same blank node.
+Checking its location through `workplace` returns `true`. Checking with
 `"workplace"` returns `false`. A check with a bare handle asks about the
 node already identified by that handle in the current document.
 
@@ -59,7 +59,7 @@ removes at least one candidate. A general soundness and completeness
 theorem against an interpretation remains open.
 
 In the [G2 document](../../LogicDsl/Logics/Graph/G2/Document.lean), the
-edge with property `"sub_class_of"` leaves the organization membership
+edge with property `"subclass"` leaves the organization membership
 check false. The explicit `subclass` statement makes that check true.
 The final check first uses `subproperty` to derive that Alice is
 affiliated with the blank-node workplace, and then uses `range` to
@@ -90,9 +90,9 @@ assigned values. Predicate bodies use triple membership, conjunction,
 implication, and existential binding.
 
 In the [V1 document](../../LogicDsl/Logics/Graph/V1/Document.lean), the
-antecedent selects the people. Alice has an employer witness and Ben does
-not, so the first report is `[{person: "ben"}]`. Adding Ben's employment
-makes the report `[]`. Q2 and V1 documents use the asserted graph at their
+antecedent selects the people through the ordinary `"has_class"` property.
+Ben lacks an employer witness, so the first report is `[{person: "ben"}]`.
+Adding Ben's employment makes the report `[]`. Q2 and V1 documents use the asserted graph at their
 request position. After calling `G2.materialize`, Lean callers can pass
 `closure.graph` to `Q2.Query.answers` or `V1.Predicate.violations` for
 ordinary edges. They can pass `closure.exportGraph "has_class"` to include

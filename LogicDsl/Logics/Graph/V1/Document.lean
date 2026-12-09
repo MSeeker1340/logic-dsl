@@ -32,14 +32,19 @@ elab_rules : command
   | `(dsl v1 { $[$items:v1Item;]* }) => liftCoreM do
     let _ ← items.foldlM elabItem ({} : Context)
 
+/-!
+The antecedent selects people by looking for an edge with the example's
+chosen property, `"has_class"`. The implication requires each selected
+person to have an employer recorded in the supplied graph.
+-/
 dsl v1 {
   def OrgGraph(subject, property, object);
   def workplace;
-  OrgGraph("alice", "is_instance_of", "person_class");
-  OrgGraph("ben", "is_instance_of", "person_class");
+  OrgGraph("alice", "has_class", "person_class");
+  OrgGraph("ben", "has_class", "person_class");
   OrgGraph("alice", "works_at", workplace);
   def EmployerPresent(person) :=
-    OrgGraph(person, "is_instance_of", "person_class") →
+    OrgGraph(person, "has_class", "person_class") →
     (∃ org, OrgGraph(person, "works_at", org));
   #validate EmployerPresent;
   -- [{person: "ben"}]

@@ -32,7 +32,7 @@ elab_rules : command
     let _ ← items.foldlM elabItem ({} : Context)
 
 /-!
-The recorded edge with property `"sub_class_of"` is an ordinary edge.
+The recorded edge with property `"subclass"` is an ordinary edge.
 The subclass statement that follows gives the instance its broader class.
 The last check needs both the subproperty and range statements.
 -/
@@ -41,7 +41,7 @@ dsl g2 {
   def workplace;
   OrgGraph("alice", "works_at", workplace);
   instance_of(workplace, "lab_class");
-  OrgGraph("lab_class", "sub_class_of", "organization_class");
+  OrgGraph("lab_class", "subclass", "organization_class");
   #check instance_of(workplace, "organization_class");
   -- false
   subclass("lab_class", "organization_class");

@@ -434,9 +434,10 @@ Use `dsl v1 { … }` for validation. `EmployerPresent` is a unary predicate
 over nodes occurring as subjects or objects in the current graph. A bare
 term in a formula is a header variable or an existential variable. Formula
 atoms use quoted property names. Formulas combine triple membership,
-conjunction, implication and existential binding. The example uses ordinary
-logical implication and is false exactly when `p` is a person with no
-recorded employer. `#validate` reports the assignments that make the named
+conjunction, implication and existential binding. The antecedent uses the
+example's chosen property, `"has_class"`, to select people. The implication
+is false exactly when the graph records that `p` is a person and supplies
+no employer for `p`. `#validate` reports the assignments that make the named
 predicate false. The document validates its recorded graph. Lean callers
 can explicitly supply ordinary edges from a G2 closure or export memberships
 under the property used by the validation predicate. The comparison assumes
@@ -446,6 +447,6 @@ the same people are identified in both graphs.
 | Logic DSL | SHACL in Turtle |
 |---|---|
 | `def EmployerPresent(p) :=` | `ex:EmployerPresent a sh:NodeShape ;` |
-| `OrgGraph(p, "is_instance_of", "person_class") →` | `sh:targetClass ex:Person ;` |
+| `OrgGraph(p, "has_class", "person_class") →` | `sh:targetClass ex:Person ;` |
 | `(∃ o, OrgGraph(p, "works_at", o));` | `sh:property [ sh:path ex:worksAt ; sh:minCount 1 ] .` |
 | `#validate EmployerPresent;` | Validate the data graph against this shape. |

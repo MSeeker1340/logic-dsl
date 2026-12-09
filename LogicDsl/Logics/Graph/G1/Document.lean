@@ -30,10 +30,10 @@ dsl g1 {
   def OrgGraph(subject, property, object);
   def workplace;
   OrgGraph("alice", "works_at", workplace);
-  OrgGraph(workplace, "is_instance_of", "lab_class");
-  #check OrgGraph(workplace, "is_instance_of", "lab_class");
+  OrgGraph(workplace, "located_in", "nz");
+  #check OrgGraph(workplace, "located_in", "nz");
   -- true
-  #check OrgGraph("workplace", "is_instance_of", "lab_class");
+  #check OrgGraph("workplace", "located_in", "nz");
   -- false
 }
 

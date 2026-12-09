@@ -2,6 +2,11 @@
 
 ## 2026-12-09
 
+- Aligned the graph examples with explicit G2 schema syntax. The G1 example
+  uses location, the G2 example distinguishes the quoted property
+  `"subclass"` from the statement form, and V1 selects people using the
+  ordinary property chosen for the example. [S8 phase record](./s8-progress.md)
+
 - Adopted explicit G2 schema statements and class memberships. Ordinary triples
   use their quoted properties as edge names. Membership export takes the
   caller's chosen property. [G2 phase record](./s8-progress.md#g2--selected-schema-closure)
