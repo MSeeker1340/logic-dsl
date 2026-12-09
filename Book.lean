@@ -10,6 +10,8 @@ import LogicDsl.Logics.Relational.D2
 import LogicDsl.Logics.Relational.P1
 import LogicDsl.Logics.Relational.R1
 import LogicDsl.Logics.Relational.M1
+import LogicDsl.Logics.Description.O1
+import LogicDsl.Logics.Description.O2
 
 open Verso.Genre Manual
 
@@ -127,6 +129,34 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 {includeLiterate "." LogicDsl.Logics.Relational.M1.Search "Searching within a scope" (level := 2)}
 
 {includeLiterate "." LogicDsl.Logics.Relational.M1.Document "Finding a model" (level := 2)}
+
+# Description logics
+
+## Concepts and roles
+
+{includeLiterate "." LogicDsl.Logics.Description.O1.AbstractSyntax "Concept expressions and inclusions" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Description.O1.Semantics "Interpreting concepts" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Description.O1.Grammar "Writing terminology" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Description.O1.Elaboration "Checking declarations and concept expressions" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Description.O1.Check "Checking evidence in Lean" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Description.O1.Document "Checking a concept inclusion" (level := 3)}
+
+## Named individuals
+
+{includeLiterate "." LogicDsl.Logics.Description.O2.AbstractSyntax "Assertions about individuals" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Description.O2.Semantics "Interpreting individual names" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Description.O2.Grammar "Writing assertions" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Description.O2.Elaboration "Resolving individual names" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Description.O2.Document "Checking an assertion and its countermodel" (level := 3)}
 
 # Utilities
 %%%

@@ -6,6 +6,8 @@ import LogicDsl.Logics.Relational.D2
 import LogicDsl.Logics.Relational.P1
 import LogicDsl.Logics.Relational.R1
 import LogicDsl.Logics.Relational.M1
+import LogicDsl.Logics.Description.O1
+import LogicDsl.Logics.Description.O2
 
 /-!
 # Logic DSL project
@@ -17,4 +19,6 @@ sorts in `LogicDsl.Logics.Relational.Q1S`, and recursive rules in
 `LogicDsl.Logics.Relational.P1` adds compound terms and searches for proofs.
 `LogicDsl.Logics.Relational.R1` evaluates relational expressions, and
 `LogicDsl.Logics.Relational.M1` searches for bounded models of constraints.
+`LogicDsl.Logics.Description.O1` checks concept inclusions, and
+`LogicDsl.Logics.Description.O2` adds assertions about named individuals.
 -/
