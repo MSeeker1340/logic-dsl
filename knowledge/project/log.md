@@ -2,6 +2,10 @@
 
 ## 2026-12-09
 
+- Closed the S7 implementation pass at the maintainer-accepted revision
+  `db8cd9b`. Rechecked both documents and recorded their reading order for
+  the [writing handoff](./s7-progress.md#writing-handoff).
+
 - Replaced Lean-term evidence in O1 and O2 documents with entailment
   checks over the DSL syntax. O1 eliminates impossible types, and O2
   assigns surviving types to named individuals. [S7 checks](./s7-progress.md#entailment-checks)

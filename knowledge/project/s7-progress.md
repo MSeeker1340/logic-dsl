@@ -8,8 +8,9 @@ timestamp: 2026-12-09T02:00:00Z
 
 # Description logics
 
-The S7 implementation pass is complete. O1 defines ALC concepts and general
-concept inclusions. O2 adds named individuals and assertions. The
+The maintainer accepted the S7 implementation at revision `db8cd9b` on
+2026-12-09. O1 defines ALC concepts and general concept inclusions.
+O2 adds named individuals and assertions. The
 [public library](../../LogicDsl.lean) imports both, and the
 [book](../../Book.lean) includes their literate sources. The
 [surface specification](./surface-language-specification.md#o1-and-o2)
@@ -128,6 +129,11 @@ entailment.
 
 ## Writing handoff
 
+Use the accepted implementation and the reading order in the
+[O1 contents](../../LogicDsl/Logics/Description/O1.lean) and
+[O2 contents](../../LogicDsl/Logics/Description/O2.lean). Both match the
+[book's section order](../../Book.lean).
+
 Start with the employment inclusion and follow its witness within an
 arbitrary interpretation. The empty-role countermodel then illustrates
 what a universal restriction means at an element without successors.
@@ -138,31 +144,22 @@ over all models and the worked countermodels.
 
 ## Verification
 
-The DSL-only checker was verified at revision `db8cd9b`. The original
-implementation was checked at revision `4018314`.
+The checks below apply to the accepted implementation.
 
-- `lake build LogicDsl.Logics.Description.O2` built O1 and O2 and ran their
-  document examples. `lake --quiet build` checked the full library and executable.
-- `lake env lean /tmp/logic-dsl-s7-check.lean` checked exact output through
-  the aggregate import. Cases covered selected and unqualified documents,
-  Boolean concepts and role restrictions, a compound assertion, sequential
-  checks, explicit entailment evidence and a countermodel, wrong vocabulary
-  kinds, forward references, duplicates, and rejection of `sorry`.
-- The implementation commit hook validated OKF, built Lean, and regenerated
+- `lake --quiet build` checked the library, the worked countermodels,
+  and the executable. The commit hook also validated OKF and regenerated
   the Verso book.
-- After the example switched to lab staff, `lake build LogicDsl.Logics.Description.O1`
-  confirmed that the revised inclusion is entailed and the second example
-  still has a verified countermodel.
-- The focused O1 and O2 build checked both documents again after O1
-  began referencing its countermodel by name.
-- The focused O1 and O2 build checked type elimination, the document outputs,
-  and the independent semantic countermodels after Lean-term evidence was
-  removed from the document grammar.
-- `lake --quiet build` and `lake env lean /tmp/logic-dsl-s7-pure-check.lean`
-  checked the library and exact responses for repeated type elimination,
+- `lake env lean` on each [O1](../../LogicDsl/Logics/Description/O1/Document.lean)
+  and [O2](../../LogicDsl/Logics/Description/O2/Document.lean) document
+  reproduced every expected `#check` result in source order.
+- `lake env lean /tmp/logic-dsl-s7-pure-check.lean` checked exact
+  responses for repeated type elimination,
   cyclic ontologies, restriction dualities, mandatory and absent role
   edges, and inconsistency through the aggregate import.
 - Separate parser checks rejected the former Lean-evidence syntax. An
   independent enumeration of one- and two-element interpretations found
   countermodels for 148 sampled O2 checks. The checker reported
   non-entailment for each of those checks.
+
+The initial Lean-evidence implementation was checked at revision
+`4018314`. Its verification history is preserved in Git.
