@@ -152,8 +152,8 @@ to the constraints introduced by M1.
 
 M1 could use `#check sentence for 3;` to search for a counterexample within the
 stated scope. O1/O2 decide whether a sentence follows from the current
-ontology. G2 checks whether a triple belongs to the closure of the current
-graph under its selected schema rules. A failed claim is a reported result,
+ontology. G2 checks whether a triple, class membership, or schema statement belongs to
+the closure of the current ontology under its selected rules. A failed claim is a reported result,
 distinct from a diagnostic about the form or names of the sentence.
 
 ## Open language choices
@@ -365,7 +365,8 @@ from the ontology sentences and the claim.
 ## G1 and G2
 
 Use `dsl g1 { … }` and `dsl g2 { … }` for graph documents. A document
-declares one ternary relation with distinct position labels. `OrgGraph` is the
+that uses ordinary triples declares one ternary relation with distinct
+position labels. `OrgGraph` is the
 name chosen here. Quoted strings name graph terms and properties. In G1, a
 declaration such as `def workplace;` introduces a blank node whose identity
 is local to the document. Later occurrences of the bare handle refer to that
@@ -374,32 +375,33 @@ position, and repeating it has the same effect as adding it once. G1 checks
 membership in the current graph. Turtle expresses the sharing by repeating
 `_:workplace`.
 
-G2 checks membership after taking the closure under the following rules.
-Schema declarations use the same triple syntax.
+G2 adds dedicated statement forms. Quoted property names in ordinary triples
+always name edges, even when their spelling resembles a schema form.
 
-| Property value | Rule |
+| G2 form | Meaning |
 |---|---|
-| `"sub_class_of"` | Compose class inclusions and pass an instance to its superclasses. |
-| `"is_instance_of"` | Record or derive membership of a node in a class. |
-| `"sub_property_of"` | Compose inclusions of named properties and copy edges to their superproperties. |
-| `"has_domain"` | Classify the subject of an edge with the specified property. |
-| `"has_range"` | Classify the object of an edge with the specified property. |
+| `subclass(narrower, broader)` | Compose class inclusions and pass an instance to its superclasses. |
+| `subproperty(narrower, broader)` | Compose property inclusions and copy edges to their superproperties. |
+| `domain(property, class)` | Classify the subject of an edge with the specified property. |
+| `range(property, class)` | Classify the object of an edge with the specified property. |
+| `instance_of(node, class)` | Assert membership of a node in a class. |
 
-The property in a domain or range declaration is named. The class can be
-named or blank. The graph supplies the initial triples. Reflexive consequences can arise
-through cycles. Distinct source IRIs can map to distinct quoted names in this
-comparison. Turtle supplies the IRI, prefix, and base syntax.
+Property arguments are quoted names. In node and class positions a quoted
+name or a declared blank handle is allowed. G2 checks ordinary triples and
+any of the five forms against the closure of the assertions visible at the
+request. Reflexive inclusions can arise through cycles. Turtle supplies its
+own IRI, prefix, and base syntax.
 [Turtle](https://www.w3.org/TR/turtle/) · [RDF blank nodes](https://www.w3.org/TR/rdf11-mt/#blank-nodes) · [SPARQL RDFS entailment](https://www.w3.org/TR/sparql11-entailment/#RDFSEntRegime)
 
 | Logic DSL | Turtle and SPARQL |
 |---|---|
 | `def OrgGraph(subject, property, object);` | |
-| `OrgGraph("lab_class", "sub_class_of", "organization_class");` | `ex:Lab rdfs:subClassOf ex:Organization .` |
-| `OrgGraph("lab", "is_instance_of", "lab_class");` | `ex:lab a ex:Lab .` |
+| `subclass("lab_class", "organization_class");` | `ex:Lab rdfs:subClassOf ex:Organization .` |
+| `instance_of("lab", "lab_class");` | `ex:lab a ex:Lab .` |
 | `def workplace;` | |
 | `OrgGraph("alice", "works_at", workplace);` | `ex:alice ex:worksAt _:workplace .` |
-| `OrgGraph(workplace, "is_instance_of", "lab_class");` | `_:workplace a ex:Lab .` |
-| `#check OrgGraph("lab", "is_instance_of", "organization_class");` | `ASK { ex:lab a ex:Organization }` under RDFS entailment |
+| `instance_of(workplace, "lab_class");` | `_:workplace a ex:Lab .` |
+| `#check instance_of("lab", "organization_class");` | `ASK { ex:lab a ex:Organization }` under RDFS entailment |
 
 ## Q2
 
@@ -412,8 +414,9 @@ notation from R1. The projection list agrees with the new header in order
 and selects columns of an earlier definition. Q2 keeps one output row per
 match, so two qualifying organizations for Alice yield two rows. A matched
 blank node is displayed with its local handle, such as `_:workplace`. The
-document queries its recorded graph. Lean callers can pass a G2-materialized
-graph explicitly.
+document queries its recorded graph. Lean callers can pass the ordinary
+edges of a G2 closure as a graph, or use `closure.exportGraph "has_class"` to
+include memberships under a chosen property name.
 [SPARQL projection and duplicates](https://www.w3.org/TR/sparql11-query/#modProjection)
 
 | Logic DSL | SPARQL |
@@ -435,8 +438,9 @@ conjunction, implication and existential binding. The example uses ordinary
 logical implication and is false exactly when `p` is a person with no
 recorded employer. `#validate` reports the assignments that make the named
 predicate false. The document validates its recorded graph. Lean callers
-can explicitly supply a G2-materialized graph. The comparison assumes the
-same people are identified in both graphs.
+can explicitly supply ordinary edges from a G2 closure or export memberships
+under the property used by the validation predicate. The comparison assumes
+the same people are identified in both graphs.
 [SHACL class targets](https://www.w3.org/TR/shacl/#targetClass) · [SHACL minimum count](https://www.w3.org/TR/shacl/#MinCountConstraintComponent)
 
 | Logic DSL | SHACL in Turtle |

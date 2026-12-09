@@ -184,6 +184,12 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 ## Schema inference
 
+{includeLiterate "." LogicDsl.Logics.Graph.G2.AbstractSyntax "Edges, schema statements, and memberships" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.G2.Grammar "Writing schema statements" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.G2.Elaboration "Resolving names in schema statements" (level := 3)}
+
 {includeLiterate "." LogicDsl.Logics.Graph.G2.Evaluation "Closing a graph under schema rules" (level := 3)}
 
 {includeLiterate "." LogicDsl.Logics.Graph.G2.Document "Checking schema consequences" (level := 3)}

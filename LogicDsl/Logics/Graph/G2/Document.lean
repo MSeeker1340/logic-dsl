@@ -1,4 +1,5 @@
 import LogicDsl.Logics.Graph.G1
+import LogicDsl.Logics.Graph.G2.Elaboration
 import LogicDsl.Logics.Graph.G2.Evaluation
 
 set_option doc.verso true
@@ -8,40 +9,49 @@ namespace LogicDsl.G2
 
 open Lean Elab Command
 
-syntax "dsl" &"g2" "{" (g1Item ";")* "}" : command
+syntax "dsl" &"g2" "{" (g2Item ";")* "}" : command
 
-private def elabItem (context : G1.Context) (item : TSyntax `g1Item) : CoreM G1.Context := do
+private def elabItem (context : Context) (item : TSyntax `g2Item) : CoreM Context := do
   match item with
-  | `(g1Item| $source:g1Input) => G1.elabInput context source
-  | `(g1Item| #check $source:g1Triple) =>
-    let triple ← G1.elabTriple context source
-    logInfoAt item (toString ((materialize context.graph).contains triple))
+  | `(g2Item| $source:g1Input) =>
+    return { context with input := ← G1.elabInput context.input source }
+  | `(g2Item| $source:g2Assertion) =>
+    return { context with assertions := context.assertions.insert (← elabAssertion context.input source) }
+  | `(g2Item| #check $source:g1Triple) =>
+    let triple ← G1.elabTriple context.input source
+    logInfoAt item (toString ((materialize context.ontology).contains (.triple triple)))
+    return context
+  | `(g2Item| #check $source:g2Assertion) =>
+    let assertion ← elabAssertion context.input source
+    logInfoAt item (toString ((materialize context.ontology).contains assertion))
     return context
   | _ => throwErrorAt item "unrecognized G2 item"
 
 elab_rules : command
-  | `(dsl g2 { $[$items:g1Item;]* }) => liftCoreM do
-    let _ ← items.foldlM elabItem ({} : G1.Context)
+  | `(dsl g2 { $[$items:g2Item;]* }) => liftCoreM do
+    let _ ← items.foldlM elabItem ({} : Context)
 
 /-!
-The first check sees the recorded graph before the class inclusion. The last
-check needs both the subproperty step and the range step.
+The recorded edge with property `"sub_class_of"` is an ordinary edge.
+The subclass statement that follows gives the instance its broader class.
+The last check needs both the subproperty and range statements.
 -/
 dsl g2 {
   def OrgGraph(subject, property, object);
   def workplace;
   OrgGraph("alice", "works_at", workplace);
-  OrgGraph(workplace, "is_instance_of", "lab_class");
-  #check OrgGraph(workplace, "is_instance_of", "organization_class");
-  -- false
+  instance_of(workplace, "lab_class");
   OrgGraph("lab_class", "sub_class_of", "organization_class");
-  #check OrgGraph(workplace, "is_instance_of", "organization_class");
+  #check instance_of(workplace, "organization_class");
+  -- false
+  subclass("lab_class", "organization_class");
+  #check instance_of(workplace, "organization_class");
   -- true
-  OrgGraph("works_at", "sub_property_of", "affiliated_with");
-  OrgGraph("affiliated_with", "has_range", "affiliation_class");
+  subproperty("works_at", "affiliated_with");
+  range("affiliated_with", "affiliation_class");
   #check OrgGraph("alice", "affiliated_with", workplace);
   -- true
-  #check OrgGraph(workplace, "is_instance_of", "affiliation_class");
+  #check instance_of(workplace, "affiliation_class");
   -- true
 }
 

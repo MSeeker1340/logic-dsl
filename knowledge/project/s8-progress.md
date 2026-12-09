@@ -41,24 +41,29 @@ theorem concerns this G1 interpretation and claims with named endpoints.
 
 ## G2 · Selected schema closure
 
-The [evaluator](../../LogicDsl/Logics/Graph/G2/Evaluation.lean) composes
-class inclusions and propagates instances, composes named property
-inclusions and lifts edges, and classifies edge subjects and objects
-using the declared domain and range. Multiple rounds let facts derived
-by one rule support another. The closure adds no fresh endpoints. A
-derived property is an existing property, a named endpoint of a schema
-triple, or `"is_instance_of"`. The finite candidate list covers those
-positions. Lean verifies that each recursive round removes at least one
-candidate. The implementation uses explicit candidate enumeration and
-pairwise rule matching.
+The surface forms `subclass`, `subproperty`, `domain`, `range`, and
+`instance_of` elaborate to dedicated constructors in the
+[G2 abstract syntax](../../LogicDsl/Logics/Graph/G2/AbstractSyntax.lean).
+Ordinary triples carry graph property names, so the same spelling can be
+used in a graph edge independently of the schema vocabulary.
 
-In the [G2 document](../../LogicDsl/Logics/Graph/G2/Document.lean), the blank
-workplace becomes an organization after the class inclusion is added.
-A second check uses the property inclusion to derive that Alice is
-affiliated with the workplace, and then the range to infer the workplace's
-affiliation class. The formal termination proof and executable checks
-support this selected closure. A general G2 soundness and completeness
-theorem against an interpretation is open.
+The [evaluator](../../LogicDsl/Logics/Graph/G2/Evaluation.lean) composes
+class and property inclusions, propagates memberships and edges along them,
+and classifies edge subjects and objects using domain and range. One
+round's conclusions can serve as premises in the next. Derived inclusions
+use endpoints from asserted inclusions. Derived edges preserve both
+endpoints of an asserted edge and use a superproperty. A derived
+membership uses a node from an edge or an asserted membership, and a
+class drawn from the schema. Lean verifies that each recursive round
+removes at least one candidate. A general soundness and completeness
+theorem against an interpretation remains open.
+
+In the [G2 document](../../LogicDsl/Logics/Graph/G2/Document.lean), the
+edge with property `"sub_class_of"` leaves the organization membership
+check false. The explicit `subclass` statement makes that check true.
+The final check first uses `subproperty` to derive that Alice is
+affiliated with the blank-node workplace, and then uses `range` to
+infer the workplace's affiliation class.
 
 ## Q2 · Matches and projection
 
@@ -88,8 +93,11 @@ In the [V1 document](../../LogicDsl/Logics/Graph/V1/Document.lean), the
 antecedent selects the people. Alice has an employer witness and Ben does
 not, so the first report is `[{person: "ben"}]`. Adding Ben's employment
 makes the report `[]`. Q2 and V1 documents use the asserted graph at their
-request position. Lean callers can explicitly pass the result of
-`G2.materialize` to `Q2.Query.answers` or `V1.Predicate.violations`.
+request position. After calling `G2.materialize`, Lean callers can pass
+`closure.graph` to `Q2.Query.answers` or `V1.Predicate.violations` for
+ordinary edges. They can pass `closure.exportGraph "has_class"` to include
+memberships using their chosen property. The resulting graph retains all
+ordinary edges and projects each membership to a triple.
 
 ## Verification and writing handoff
 
