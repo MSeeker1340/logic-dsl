@@ -26,15 +26,7 @@ private def elabDocument (items : Array (TSyntax `o1Item)) : CommandElabM Unit :
       axioms := axioms.push (← liftCoreM (elabInclusion context source))
     | `(o1Item| #check $source:o1Inclusion $[$evidence:o1Evidence]?) =>
       let claim ← liftCoreM (elabInclusion context source)
-      let premises := toExpr axioms.toList
-      let conclusion := toExpr claim
-      let entailment := mkApp2 (mkConst ``Entails [.param `u]) premises conclusion
-      let countermodel := mkApp2 (mkConst ``HasCountermodel [.zero]) premises conclusion
-      let automatic ← `(term| by
-        simp only [Entails, Satisfies, Inclusion.Holds, Concept.Holds,
-          List.forall_mem_cons, List.not_mem_nil, imp_true_iff]
-        grind)
-      elabCheck item evidence entailment countermodel automatic
+      elabInclusionCheck item evidence axioms.toList claim
     | _ => throwErrorAt item "unrecognized O1 item"
 
 elab_rules : command
@@ -53,16 +45,15 @@ dsl o1 {
 
 /-!
 If the role has no edges, every successor belongs to `Organization`
-vacuously. Existence still requires an edge.
+vacuously. Existence still requires an edge. The check uses the countermodel
+proved in the semantics module.
 -/
 
 dsl o1 {
   def Organization(org);
   def Works(person, org);
-  #check (∀ Works.Organization) ⊑ ∃ Works.⊤ with countermodel (by
-    refine ⟨Unit, ⟨⟨()⟩, fun _ _ => False, fun _ _ _ => False⟩, ?_, ?_⟩
-    · simp [Satisfies]
-    · simp [Inclusion.Holds, Concept.Holds]);
+  #check (∀ Works.Organization) ⊑ ∃ Works.⊤
+    with countermodel Examples.emptyWorksCountermodel;
   -- Not entailed. Countermodel verified.
 }
 

@@ -342,9 +342,10 @@ An interpretation assigns each name a denotation. Two names may denote the
 same element, and a domain may include elements with no declared name.
 
 `#check` uses the ontology preceding the request. A plain request tries to
-prove the claim in Lean. For explicit evidence, append `using (by …)`
-with a proof of entailment or `with countermodel (by …)` with a model
-and proofs that it satisfies the ontology and falsifies the claim. Failed
+prove the claim in Lean. Append `using` followed by a Lean proof term for
+entailment, or `with countermodel` followed by a Lean term that supplies a
+model and proves it satisfies the ontology and falsifies the claim. Either
+term can name a theorem or use a parenthesized `(by …)` block. Failed
 automatic proof search reports `Inconclusive`.
 [S7 implementation record](./s7-progress.md) · [OWL Manchester syntax](https://www.w3.org/TR/owl2-manchester-syntax/)
 

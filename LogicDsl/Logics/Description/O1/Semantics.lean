@@ -42,4 +42,20 @@ def HasCountermodel (axioms : List Inclusion) (claim : Inclusion) : Prop :=
   ∃ (Domain : Type u) (interpretation : Interpretation Domain),
     Satisfies interpretation axioms ∧ ¬ claim.Holds interpretation
 
+namespace Examples
+
+/-- A one-element domain with no role edges makes the universal restriction
+hold at its only element and the existential restriction fail there. -/
+theorem emptyWorksCountermodel :
+    HasCountermodel.{0} [] ⟨.all "Works" (.named "Organization"), .some "Works" .top⟩ := by
+  let interpretation : Interpretation Unit :=
+    { nonempty := ⟨()⟩
+      concept := fun _ _ => False
+      role := fun _ _ _ => False }
+  refine ⟨Unit, interpretation, ?_, ?_⟩
+  · simp [Satisfies]
+  · simp [interpretation, Inclusion.Holds, Concept.Holds]
+
+end Examples
+
 end LogicDsl.O1

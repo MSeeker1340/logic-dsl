@@ -50,8 +50,8 @@ An inconsistent ontology entails every claim under this definition.
 
 The default check unfolds satisfaction and tries Lean's `grind` tactic.
 `Entailed.` reports that Lean checked a proof. A user may supply a Lean
-proof with `using (by …)` or another proof term. With
-`with countermodel (by …)`, the user supplies a domain in Lean's `Type`,
+proof with `using` followed by a Lean term. With
+`with countermodel`, the user supplies a domain in Lean's `Type`,
 an interpretation, a proof that it satisfies every preceding sentence,
 and a proof that the claim fails there. Lean checks all of this before
 reporting `Not entailed. Countermodel verified.` The temporary theorem used
@@ -68,9 +68,11 @@ In the [O1 document](../../LogicDsl/Logics/Description/O1/Document.lean),
 `Employed` denotes the elements with a `Works` successor in `Organization`.
 `LabStaff ⊑ Employed` makes that witness available for each member of the
 lab's staff in every model. The same witness belongs to `⊤`, proving
-`LabStaff ⊑ ∃ Works.⊤`. The second document uses a one-element domain with
-no `Works` edges. The element satisfies `∀ Works.Organization` and fails
-`∃ Works.⊤`, refuting the inclusion between those two concepts.
+`LabStaff ⊑ ∃ Works.⊤`. The second document references the theorem
+`Examples.emptyWorksCountermodel` from the
+[semantics module](../../LogicDsl/Logics/Description/O1/Semantics.lean).
+Its model has one element and no `Works` edges. The element satisfies
+`∀ Works.Organization` and fails `∃ Works.⊤`, refuting the inclusion.
 
 In the [O2 document](../../LogicDsl/Logics/Description/O2/Document.lean),
 every person has a parent who is a person. Given `Person(alice)`,
@@ -107,3 +109,5 @@ The original implementation was checked at revision `4018314`.
 - After the example switched to lab staff, `lake build LogicDsl.Logics.Description.O1`
   confirmed that the revised inclusion is entailed and the second example
   still has a verified countermodel.
+- The focused O1 and O2 build checked both documents again after O1
+  began referencing its countermodel by name.

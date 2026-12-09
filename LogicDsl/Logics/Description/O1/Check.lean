@@ -50,4 +50,17 @@ def elabCheck (source : Syntax) (evidence : Option (TSyntax `o1Evidence))
         logInfoAt source "Not entailed. Countermodel verified."
       | _ => throwErrorAt evidence "expected a proof or a countermodel"
 
+/-- Check an inclusion against the axioms visible at the request. -/
+def elabInclusionCheck (source : Syntax) (evidence : Option (TSyntax `o1Evidence))
+    (axioms : List Inclusion) (claim : Inclusion) : CommandElabM Unit := do
+  let premises := toExpr axioms
+  let conclusion := toExpr claim
+  let entailment := mkApp2 (mkConst ``Entails [.param `u]) premises conclusion
+  let countermodel := mkApp2 (mkConst ``HasCountermodel [.zero]) premises conclusion
+  let automatic ← `(term| by
+    simp only [Entails, Satisfies, Inclusion.Holds, Concept.Holds,
+      List.forall_mem_cons, List.not_mem_nil, imp_true_iff]
+    grind)
+  elabCheck source evidence entailment countermodel automatic
+
 end LogicDsl.O1

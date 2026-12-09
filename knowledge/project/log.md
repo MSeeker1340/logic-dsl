@@ -2,6 +2,10 @@
 
 ## 2026-12-09
 
+- Named the O1 countermodel in the semantics module and moved automatic
+  inclusion proof search into the check module. The O1 document now
+  supplies the countermodel by name. [S7 examples](./s7-progress.md#checked-examples)
+
 - Restricted the O1 employment example to lab staff. The inclusion still
   shows how an existential witness transfers to a broader filler.
   [S7 examples](./s7-progress.md#checked-examples)
