@@ -3,7 +3,7 @@ type: Language Design
 title: "Logic DSL Surface Language Specification"
 description: "Specifies conventions shared across the language family and illustrates them with examples from individual fragments."
 tags: ["surface-syntax", "language-lineage", "examples"]
-timestamp: 2026-12-03T00:00:00Z
+timestamp: 2026-12-09T02:00:00Z
 ---
 
 # Surface language specification
@@ -148,10 +148,10 @@ as an inconclusive result. R1's relation-valued expressions serve as inputs
 to the constraints introduced by M1.
 
 M1 could use `#check sentence for 3;` to search for a counterexample within the
-stated scope. O1/O2 would check whether an inclusion or individual assertion
-holds in every model of the current ontology. G2 would check entailment under
-its graph semantics. A failed claim is a reported result, distinct from a
-diagnostic about the form or names of the sentence.
+stated scope. O1/O2 check whether a sentence follows from the current
+ontology, using a Lean proof or a verified countermodel as evidence. G2 would
+check entailment under its graph semantics. A failed claim is a reported
+result, distinct from a diagnostic about the form or names of the sentence.
 
 ## Open language choices
 
@@ -325,11 +325,28 @@ each candidate model.
 
 ## O1 and O2
 
-O1 uses the same `def` declaration shape for concept and role names.
-The body of the unary definition is a concept expression with an implicit
-subject. O2 declares the individual name `alice`, adds an assertion about
-her, and asks for a consequence. The ontology's interpretation determines
-the name's denotation. [OWL Manchester syntax](https://www.w3.org/TR/owl2-manchester-syntax/)
+In `dsl o1 { … }`, a `def` signature with one label introduces a
+concept and a signature with two labels introduces a role. A unary
+definition gives a name to a concept expression with an implicit subject.
+Its body can refer to preceding declarations. Concepts admit `⊤`, `⊥`,
+`¬`, `∧`, `∨`, and the role restrictions `∃ Role.Concept` and
+`∀ Role.Concept`. Negation and restrictions bind tighter than conjunction
+and disjunction. Conjunction binds tighter than disjunction, and both
+associate to the right. Parentheses delimit a compound filler.
+
+In `dsl o2 { … }`, a declaration such as `def alice;` introduces an
+individual name. `Person(alice);` asserts concept membership and
+`Works(alice, lab);` asserts a role edge between two named individuals.
+A compound concept can also be asserted, as in `(∃ Works.⊤)(alice);`.
+An interpretation assigns each name a denotation. Two names may denote the
+same element, and a domain may include elements with no declared name.
+
+`#check` uses the ontology preceding the request. A plain request tries to
+prove the claim in Lean. For explicit evidence, append `using (by …)`
+with a proof of entailment or `with countermodel (by …)` with a model
+and proofs that it satisfies the ontology and falsifies the claim. Failed
+automatic proof search reports `Inconclusive`.
+[S7 implementation record](./s7-progress.md) · [OWL Manchester syntax](https://www.w3.org/TR/owl2-manchester-syntax/)
 
 | Logic DSL | OWL Manchester syntax and reasoner |
 |---|---|

@@ -3,7 +3,7 @@ type: Research Reference
 title: "Logic-Based Modeling Language Sources"
 description: "Assesses primary sources for the selected language fragments and the semantic boundaries between lineage branches."
 tags: ["logic-programming", "relational-modeling", "description-logics", "rdf", "primary-sources"]
-timestamp: 2026-11-25T13:31:35Z
+timestamp: 2026-12-09T02:00:00Z
 ---
 
 # Role of these sources
@@ -106,9 +106,10 @@ ALC and is not itself a tutorial on ALC reasoning algorithms.
 
 The [OWL 2 primer](https://www.w3.org/TR/owl-primer/), §5.2, explains property restrictions and open-world
 reasoning; §4.7 explains the absence of a unique-name assumption. These distinctions
-motivate the unnamed-parent and shared-denotation examples. At O1/O2, the project
-will define model-theoretic entailment and develop small verified examples;
-a complete description-logic reasoner is outside those stages' initial scope.
+motivate the unnamed-parent and shared-denotation examples. O1/O2 define
+model-theoretic entailment and verify worked examples in Lean. A complete
+description-logic reasoner remains a possible extension.
+[S7 implementation record](../project/s7-progress.md)
 
 # Graph representation, inference, querying, and validation
 

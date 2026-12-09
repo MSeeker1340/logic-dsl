@@ -1,5 +1,11 @@
 # Update Log
 
+## 2026-12-09
+
+- Completed the S7 implementation pass for O1 and O2. Recorded the
+  ontology surface forms, checked entailments, and countermodels for
+  universal restriction and an unnamed parent. [S7 record](./s7-progress.md)
+
 ## 2026-12-03
 
 - Anchored R1 in classical relational algebra in the overview and roadmap.

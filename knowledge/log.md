@@ -1,5 +1,11 @@
 # Update Log
 
+## 2026-12-09
+
+- Completed S7 across the project and reference scopes. O1 and O2 now
+  check Lean proofs and explicit countermodels for ontology claims.
+  [Phase record](./project/s7-progress.md) · [Ontology sources](./references/logic-languages.md#ontologies)
+
 ## 2026-12-01
 
 - Added R1 and M1 to the Lean library and Verso book. The [S6 phase record](./project/s6-progress.md)

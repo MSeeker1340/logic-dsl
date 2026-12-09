@@ -1,5 +1,10 @@
 # Update Log
 
+## 2026-12-09
+
+- Linked the description-logic references to the checked S7 examples of
+  unnamed elements and shared denotation. [Ontology sources](./logic-languages.md#ontologies)
+
 ## 2026-12-01
 
 - Updated the Lean resource links to the Lake configuration and book source. The OKF reference now covers the bundle format and validation tooling.
