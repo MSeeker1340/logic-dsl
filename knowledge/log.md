@@ -2,6 +2,10 @@
 
 ## 2026-12-09
 
+- Updated G2's Lean implementation, book sections, and surface contract for
+  explicit schema forms and opt-in class membership export.
+  [S8 phase record](./project/s8-progress.md)
+
 - Completed the final implementation phase. Registered G1, G2, Q2, and V1
   in the public Lean library and Verso book, and recorded their checked
   contracts and examples. [S8 phase record](./project/s8-progress.md)

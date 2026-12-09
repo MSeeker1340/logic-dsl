@@ -8,9 +8,9 @@ timestamp: 2026-12-09T06:29:05Z
 
 # Graphs
 
-S8 completes the implementation pass at checked source revision `5dc4838`.
-The four graph fragments are public
-through [LogicDsl](../../LogicDsl.lean), with literate sections registered in
+S8 completed the implementation pass at revision `5dc4838`. The
+maintainer accepted the explicit G2 syntax, verified at revision `b142232`.
+The four graph fragments are public through [LogicDsl](../../LogicDsl.lean), with literate sections registered in
 [Book.lean](../../Book.lean). The [surface specification](./surface-language-specification.md#g1-and-g2)
 records the document tags and request behavior. The
 [graph language sources](../references/logic-languages.md#graph-representation-inference-querying-and-validation)
@@ -100,6 +100,16 @@ memberships using their chosen property. The resulting graph retains all
 ordinary edges and projects each membership to a triple.
 
 ## Verification and writing handoff
+
+The G2 revision passed `lake --quiet build LogicDsl.Logics.Graph.G2`,
+direct `lake env lean` runs of G2's `Evaluation.lean` and `Document.lean`,
+and the commit hook's OKF validation, Lean build, and Verso generation.
+A focused Lean regression checked all six rules, cycles, blank-node scope,
+and that ordinary properties with the former schema spellings have no
+special interpretation. It also checked that choosing `"has_class"` at
+export exposed two people to Q2 and reported Ben's missing employer in V1.
+
+At the original S8 closeout:
 
 - `lake --quiet build LogicDsl Book` passed. The source commit hook also
   passed OKF validation, `lake --quiet build`, and Verso book generation.

@@ -2,6 +2,10 @@
 
 ## 2026-12-09
 
+- Adopted explicit G2 schema statements and class memberships. Ordinary triples
+  use their quoted properties as edge names. Membership export takes the
+  caller's chosen property. [G2 phase record](./s8-progress.md#g2--selected-schema-closure)
+
 - Closed the S8 implementation pass and the S1–S8 implementation sequence.
   G1 records graphs, G2 checks schema consequences, Q2 preserves projected
   multiplicities, and V1 reports falsifying assignments.
