@@ -64,11 +64,11 @@ procedure and automatic countermodel construction are future work.
 
 ## Checked examples
 
-In the [O1 document](../../LogicDsl/Logics/Description/O1/Document.lean), a
-person is employed if they have a `Works` successor in `Organization`.
-`Person ⊑ Employed` makes that witness available at each person in every
-model. The same witness belongs to `⊤`, proving
-`Person ⊑ ∃ Works.⊤`. The second document uses a one-element domain with
+In the [O1 document](../../LogicDsl/Logics/Description/O1/Document.lean),
+`Employed` denotes the elements with a `Works` successor in `Organization`.
+`LabStaff ⊑ Employed` makes that witness available for each member of the
+lab's staff in every model. The same witness belongs to `⊤`, proving
+`LabStaff ⊑ ∃ Works.⊤`. The second document uses a one-element domain with
 no `Works` edges. The element satisfies `∀ Works.Organization` and fails
 `∃ Works.⊤`, refuting the inclusion between those two concepts.
 
@@ -93,7 +93,7 @@ over all models and the explicit countermodel.
 
 ## Verification
 
-The checked implementation revision is `4018314`.
+The original implementation was checked at revision `4018314`.
 
 - `lake build LogicDsl.Logics.Description.O2` built O1 and O2 and ran their
   document examples. `lake --quiet build` checked the full library and executable.
@@ -104,3 +104,6 @@ The checked implementation revision is `4018314`.
   kinds, forward references, duplicates, and rejection of `sorry`.
 - The implementation commit hook validated OKF, built Lean, and regenerated
   the Verso book.
+- After the example switched to lab staff, `lake build LogicDsl.Logics.Description.O1`
+  confirmed that the revised inclusion is entailed and the second example
+  still has a verified countermodel.

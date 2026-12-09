@@ -353,11 +353,11 @@ automatic proof search reports `Inconclusive`.
 | `def Organization(org);` | `Class: Organization` |
 | `def Works(person, org);` | `ObjectProperty: works` |
 | `def Employed(person) := ∃ Works.Organization;` | `Class: Employed EquivalentTo: works some Organization` |
-| `def Person(person);` | `Class: Person` |
-| `Person ⊑ Employed;` | `SubClassOf: Employed` |
-| `#check Person ⊑ ∃ Works.⊤;` | Ask whether `Person` is a subclass of `works some owl:Thing`. |
+| `def LabStaff(person);` | `Class: LabStaff` |
+| `LabStaff ⊑ Employed;` | `SubClassOf: Employed` |
+| `#check LabStaff ⊑ ∃ Works.⊤;` | Ask whether `LabStaff` is a subclass of `works some owl:Thing`. |
 | `def alice;` | `Individual: alice` |
-| `Person(alice);` | `Types: Person` |
+| `LabStaff(alice);` | `Types: LabStaff` |
 | `#check Employed(alice);` | Ask whether `alice` is an instance of `Employed`. |
 
 ## G1 and G2

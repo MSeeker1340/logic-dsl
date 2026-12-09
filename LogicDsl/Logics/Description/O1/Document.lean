@@ -45,9 +45,9 @@ dsl o1 {
   def Organization(org);
   def Works(person, org);
   def Employed(person) := ∃ Works.Organization;
-  def Person(person);
-  Person ⊑ Employed;
-  #check Person ⊑ ∃ Works.⊤;
+  def LabStaff(person);
+  LabStaff ⊑ Employed;
+  #check LabStaff ⊑ ∃ Works.⊤;
   -- Entailed.
 }
 

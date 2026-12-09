@@ -2,6 +2,10 @@
 
 ## 2026-12-09
 
+- Restricted the O1 employment example to lab staff. The inclusion still
+  shows how an existential witness transfers to a broader filler.
+  [S7 examples](./s7-progress.md#checked-examples)
+
 - Completed the S7 implementation pass for O1 and O2. Recorded the
   ontology surface forms, checked entailments, and countermodels for
   universal restriction and an unnamed parent. [S7 record](./s7-progress.md)
