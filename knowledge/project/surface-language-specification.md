@@ -152,8 +152,9 @@ to the constraints introduced by M1.
 
 M1 could use `#check sentence for 3;` to search for a counterexample within the
 stated scope. O1/O2 decide whether a sentence follows from the current
-ontology. G2 would check entailment under its graph semantics. A failed claim is a reported
-result, distinct from a diagnostic about the form or names of the sentence.
+ontology. G2 checks whether a triple belongs to the closure of the current
+graph under its selected schema rules. A failed claim is a reported result,
+distinct from a diagnostic about the form or names of the sentence.
 
 ## Open language choices
 
@@ -363,16 +364,31 @@ from the ontology sentences and the claim.
 
 ## G1 and G2
 
-G1 uses a declared ternary relation. `OrgGraph` is the name chosen
-in this document. Named graph terms use quoted strings. In G1, a bare-name
-declaration such as `def workplace;` introduces a graph-local blank node with a
-fresh identity. Predicate signatures have argument parentheses. Each later
-occurrence of `workplace` refers to that node, and each triple enters the context
-at its own position. Turtle expresses the sharing by repeating `_:workplace`. G2 uses
-the `"sub_class_of"` and `"is_instance_of"` property values in its selected schema
-inference. Distinct source IRIs can map to distinct quoted names in this
-comparison. Turtle's IRI, prefix, and base syntax stays on the source-language
-side.
+Use `dsl g1 { … }` and `dsl g2 { … }` for graph documents. A document
+declares one ternary relation with distinct position labels. `OrgGraph` is the
+name chosen here. Quoted strings name graph terms and properties. In G1, a
+declaration such as `def workplace;` introduces a blank node whose identity
+is local to the document. Later occurrences of the bare handle refer to that
+same node in subject and object positions. Each triple is added at its own
+position, and repeating it has the same effect as adding it once. G1 checks
+membership in the current graph. Turtle expresses the sharing by repeating
+`_:workplace`.
+
+G2 checks membership after taking the closure under the following rules.
+Schema declarations use the same triple syntax.
+
+| Property value | Rule |
+|---|---|
+| `"sub_class_of"` | Compose class inclusions and pass an instance to its superclasses. |
+| `"is_instance_of"` | Record or derive membership of a node in a class. |
+| `"sub_property_of"` | Compose inclusions of named properties and copy edges to their superproperties. |
+| `"has_domain"` | Classify the subject of an edge with the specified property. |
+| `"has_range"` | Classify the object of an edge with the specified property. |
+
+The property in a domain or range declaration is named. The class can be
+named or blank. The graph supplies the initial triples. Reflexive consequences can arise
+through cycles. Distinct source IRIs can map to distinct quoted names in this
+comparison. Turtle supplies the IRI, prefix, and base syntax.
 [Turtle](https://www.w3.org/TR/turtle/) · [RDF blank nodes](https://www.w3.org/TR/rdf11-mt/#blank-nodes) · [SPARQL RDFS entailment](https://www.w3.org/TR/sparql11-entailment/#RDFSEntRegime)
 
 | Logic DSL | Turtle and SPARQL |
@@ -387,10 +403,18 @@ side.
 
 ## Q2
 
-The `StaffMatches` header binds both variables in the graph pattern. A second
-definition projects onto `p` using the projection notation from R1. Q2 keeps
-one output row per match, so two qualifying organizations for Alice yield two
-rows. [SPARQL projection and duplicates](https://www.w3.org/TR/sparql11-query/#modProjection)
+Use `dsl q2 { … }` for graph queries. The `StaffMatches` header binds both
+variables of the graph pattern. Every header variable must occur in the
+pattern, and every bare term in the pattern must be a header variable.
+Variables can occur in all three triple positions and repeated occurrences
+must agree. A second definition projects onto `p` using the projection
+notation from R1. The projection list agrees with the new header in order
+and selects columns of an earlier definition. Q2 keeps one output row per
+match, so two qualifying organizations for Alice yield two rows. A matched
+blank node is displayed with its local handle, such as `_:workplace`. The
+document queries its recorded graph. Lean callers can pass a G2-materialized
+graph explicitly.
+[SPARQL projection and duplicates](https://www.w3.org/TR/sparql11-query/#modProjection)
 
 | Logic DSL | SPARQL |
 |---|---|
@@ -403,11 +427,16 @@ rows. [SPARQL projection and duplicates](https://www.w3.org/TR/sparql11-query/#m
 
 ## V1
 
-`EmployerPresent` is a unary predicate over graph nodes. Its body uses
-ordinary logical implication. It is false exactly when `p` is a person
-with no recorded employer. `#validate` reports the assignments that make
-the named predicate false. The comparison assumes the same people are
-identified in both graphs.
+Use `dsl v1 { … }` for validation. `EmployerPresent` is a unary predicate
+over nodes occurring as subjects or objects in the current graph. A bare
+term in a formula is a header variable or an existential variable. Formula
+atoms use quoted property names. Formulas combine triple membership,
+conjunction, implication and existential binding. The example uses ordinary
+logical implication and is false exactly when `p` is a person with no
+recorded employer. `#validate` reports the assignments that make the named
+predicate false. The document validates its recorded graph. Lean callers
+can explicitly supply a G2-materialized graph. The comparison assumes the
+same people are identified in both graphs.
 [SHACL class targets](https://www.w3.org/TR/shacl/#targetClass) · [SHACL minimum count](https://www.w3.org/TR/shacl/#MinCountConstraintComponent)
 
 | Logic DSL | SHACL in Turtle |

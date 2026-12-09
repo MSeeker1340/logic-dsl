@@ -2,6 +2,10 @@
 
 ## 2026-12-09
 
+- Completed the final implementation phase. Registered G1, G2, Q2, and V1
+  in the public Lean library and Verso book, and recorded their checked
+  contracts and examples. [S8 phase record](./project/s8-progress.md)
+
 - Updated S7’s ontology checker and its reasoning references. O1 and
   O2 now decide entailment directly from DSL documents.
   [Phase record](./project/s7-progress.md#entailment-checks) · [Ontology sources](./references/logic-languages.md#ontologies)

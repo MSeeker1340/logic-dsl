@@ -2,6 +2,11 @@
 
 ## 2026-12-09
 
+- Closed the S8 implementation pass and the S1–S8 implementation sequence.
+  G1 records graphs, G2 checks schema consequences, Q2 preserves projected
+  multiplicities, and V1 reports falsifying assignments.
+  [Phase record and writing handoff](./s8-progress.md)
+
 - Closed the S7 implementation pass at the maintainer-accepted revision
   `db8cd9b`. Rechecked both documents and recorded their reading order for
   the [writing handoff](./s7-progress.md#writing-handoff).

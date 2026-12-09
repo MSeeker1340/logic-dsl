@@ -23,7 +23,7 @@ chapter starts from what the reader can already explain and do.
 | S5 (implementation pass complete; writing deferred pending serious rewrite) · [Horn programming (P1)](./s5-progress.md) | Extend clause terms with declared constructors. Use unification and goal search to answer a named query. | Trace a substitution back to the clauses that justify it and explain how search order or a resource limit affects which answers are found. [Horn example](./surface-language-specification.md#p1) · [Implementation and writing-readiness record](./s5-progress.md) |
 | S6 (implementation pass complete) · [Relational modeling (R1, M1)](./s6-progress.md) | Implement the classical set-valued algebra in R1 using selection, projection, Cartesian product, union, difference, and renaming. Introduce positive transitive closure as an extension. M1 adds constraint sentences and a bounded model request. | Derive a join from product, selection, and projection. Explain positive closure through its least fixed point. Show which relations the solver may choose for `#query model for 3;` and what the scope bounds. [Expressions and model finding](./surface-language-specification.md#r1-and-m1) |
 | S7 (implementation accepted) · [Description logics (O1, O2)](./s7-progress.md) | Develop concept and role declarations and inclusion axioms. Extend the ontology with individual names and assertions. | Explain a `#check` result by showing why the claim holds in every model of the ontology or by giving a countermodel. [Ontology checks](./surface-language-specification.md#o1-and-o2) · [Writing handoff](./s7-progress.md#writing-handoff) |
-| S8 · Graphs (G1, G2, Q2, V1) | Represent triples with a declared ternary relation and graph-local blank nodes. Use that graph for schema inference, pattern matching, and validation. | Distinguish a triple entailed by the schema, a projected query result that retains duplicate matches, and a `#validate` report identifying assignments that falsify a named predicate. [Graph inference](./surface-language-specification.md#g1-and-g2) · [Querying](./surface-language-specification.md#q2) · [Validation](./surface-language-specification.md#v1) |
+| S8 (implementation pass complete) · [Graphs (G1, G2, Q2, V1)](./s8-progress.md) | Represent triples with a declared ternary relation and graph-local blank nodes. Use that graph for schema inference, pattern matching, and validation. | Distinguish a triple entailed by the schema, a projected query result that retains duplicate matches, and a `#validate` report identifying assignments that falsify a named predicate. [Graph inference](./surface-language-specification.md#g1-and-g2) · [Querying](./surface-language-specification.md#q2) · [Validation](./surface-language-specification.md#v1) |
 
 ## Open questions for later chapters
 
@@ -34,14 +34,10 @@ chapter starts from what the reader can already explain and do.
   point theorem like positive D1; its semantics is the ordered composition of
   these per-stratum closures. This follow-up does not hold up the completed
   S4 implementation pass.
-- **S8.** What is the scope of blank-node declarations, how does G2
-  assign schema meanings to property values, and which nodes does V1
-  validate?
 
 ## Working within a phase
 
-S1 and S2 have completed implementations and published tutorial chapters.
-For subsequent work, select the phase with the user. The first pass delivers
-the DSL, its checks, and maintainer notes in the phase record. Use a separate
-writing pass when the user selects material for the tutorial. Keep the
-fragment's formation rules, request behavior and open questions in its record.
+The implementation pass is complete for S1 through S8. Each phase record
+holds the DSL contract, checks, and maintainer notes. S1 and S2 have published
+tutorial chapters. A separate writing pass begins when the user selects
+material for the tutorial.
