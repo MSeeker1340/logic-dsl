@@ -90,14 +90,16 @@ assigned values. Predicate bodies use triple membership, conjunction,
 implication, and existential binding.
 
 In the [V1 document](../../LogicDsl/Logics/Graph/V1/Document.lean), the
-antecedent selects the people through the ordinary `"has_class"` property.
-Ben lacks an employer witness, so the first report is `[{person: "ben"}]`.
-Adding Ben's employment makes the report `[]`. Q2 and V1 documents use the asserted graph at their
-request position. After calling `G2.materialize`, Lean callers can pass
-`closure.graph` to `Q2.Query.answers` or `V1.Predicate.violations` for
-ordinary edges. They can pass `closure.exportGraph "has_class"` to include
-memberships using their chosen property. The resulting graph retains all
-ordinary edges and projects each membership to a triple.
+antecedent selects people assigned to a project. Ben lacks an employer
+witness, so the first report is `[{person: "ben"}]`. Adding Ben's employment
+makes the report `[]`.
+
+Q2 and V1 documents use the asserted graph at their request position.
+After calling `G2.materialize`, Lean callers can pass `closure.graph` to
+`Q2.Query.answers` or `V1.Predicate.violations` for ordinary edges.
+To include class memberships, callers can supply their chosen property
+to `closure.exportGraph`. The resulting graph retains all ordinary edges
+and projects each membership to a triple.
 
 ## Verification and writing handoff
 

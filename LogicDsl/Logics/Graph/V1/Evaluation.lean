@@ -32,9 +32,9 @@ private def assignments (nodes : List Node) : List String → List (List Node ×
 
 /-!
 The domain consists of the subject and object nodes in the supplied graph.
-A node outside the class target makes the implication true. A node inside
-the target needs an employer witness. The report keeps just the assignments
-where the predicate is false.
+The report keeps the assignments where the predicate is false. In the
+employment example, that means a project assignment exists and an employer
+witness is missing.
 -/
 def Predicate.violations (predicate : Predicate) (graph : Graph) : List (List Node) :=
   let nodes := graph.nodes

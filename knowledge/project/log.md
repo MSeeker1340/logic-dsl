@@ -2,6 +2,10 @@
 
 ## 2026-12-09
 
+- Reworked the V1 employer example to select people through project
+  assignments, with a matching SHACL subjects-of target in the
+  [surface specification](./surface-language-specification.md#v1).
+
 - Aligned the graph examples with explicit G2 schema syntax. The G1 example
   uses location, the G2 example distinguishes the quoted property
   `"subclass"` from the statement form, and V1 selects people using the

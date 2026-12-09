@@ -33,18 +33,17 @@ elab_rules : command
     let _ ← items.foldlM elabItem ({} : Context)
 
 /-!
-The antecedent selects people by looking for an edge with the example's
-chosen property, `"has_class"`. The implication requires each selected
-person to have an employer recorded in the supplied graph.
+The antecedent selects anyone assigned to a project. The implication
+requires each selected person to have an employer recorded in the graph.
 -/
 dsl v1 {
   def OrgGraph(subject, property, object);
   def workplace;
-  OrgGraph("alice", "has_class", "person_class");
-  OrgGraph("ben", "has_class", "person_class");
+  OrgGraph("alice", "assigned_to", "field_survey");
+  OrgGraph("ben", "assigned_to", "sample_catalog");
   OrgGraph("alice", "works_at", workplace);
   def EmployerPresent(person) :=
-    OrgGraph(person, "has_class", "person_class") →
+    (∃ project, OrgGraph(person, "assigned_to", project)) →
     (∃ org, OrgGraph(person, "works_at", org));
   #validate EmployerPresent;
   -- [{person: "ben"}]

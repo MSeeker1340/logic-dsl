@@ -415,8 +415,8 @@ and selects columns of an earlier definition. Q2 keeps one output row per
 match, so two qualifying organizations for Alice yield two rows. A matched
 blank node is displayed with its local handle, such as `_:workplace`. The
 document queries its recorded graph. Lean callers can pass the ordinary
-edges of a G2 closure as a graph, or use `closure.exportGraph "has_class"` to
-include memberships under a chosen property name.
+edges of a G2 closure as a graph, or call `closure.exportGraph` with the property
+name to use for class memberships.
 [SPARQL projection and duplicates](https://www.w3.org/TR/sparql11-query/#modProjection)
 
 | Logic DSL | SPARQL |
@@ -434,19 +434,17 @@ Use `dsl v1 { … }` for validation. `EmployerPresent` is a unary predicate
 over nodes occurring as subjects or objects in the current graph. A bare
 term in a formula is a header variable or an existential variable. Formula
 atoms use quoted property names. Formulas combine triple membership,
-conjunction, implication and existential binding. The antecedent uses the
-example's chosen property, `"has_class"`, to select people. The implication
-is false exactly when the graph records that `p` is a person and supplies
-no employer for `p`. `#validate` reports the assignments that make the named
-predicate false. The document validates its recorded graph. Lean callers
-can explicitly supply ordinary edges from a G2 closure or export memberships
-under the property used by the validation predicate. The comparison assumes
-the same people are identified in both graphs.
-[SHACL class targets](https://www.w3.org/TR/shacl/#targetClass) · [SHACL minimum count](https://www.w3.org/TR/shacl/#MinCountConstraintComponent)
+conjunction, implication and existential binding. The antecedent selects
+anyone assigned to a project. The implication is false when the graph
+records a project assignment and gives no employer for that person.
+`#validate` reports the assignments that make the named predicate false.
+The document validates its recorded graph. Lean callers can also supply
+an explicitly prepared graph.
+[SHACL subjects-of targets](https://www.w3.org/TR/shacl/#targetSubjectsOf) · [SHACL minimum count](https://www.w3.org/TR/shacl/#MinCountConstraintComponent)
 
 | Logic DSL | SHACL in Turtle |
 |---|---|
 | `def EmployerPresent(p) :=` | `ex:EmployerPresent a sh:NodeShape ;` |
-| `OrgGraph(p, "has_class", "person_class") →` | `sh:targetClass ex:Person ;` |
+| `(∃ project, OrgGraph(p, "assigned_to", project)) →` | `sh:targetSubjectsOf ex:assignedTo ;` |
 | `(∃ o, OrgGraph(p, "works_at", o));` | `sh:property [ sh:path ex:worksAt ; sh:minCount 1 ] .` |
 | `#validate EmployerPresent;` | Validate the data graph against this shape. |
