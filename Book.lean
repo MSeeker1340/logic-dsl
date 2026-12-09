@@ -13,6 +13,12 @@ import LogicDsl.Logics.Relational.M1
 import LogicDsl.Logics.Description.O1
 import LogicDsl.Logics.Description.O2
 
+import LogicDsl.Logics.Graph.G1
+import LogicDsl.Logics.Graph.G1.Answers
+import LogicDsl.Logics.Graph.G2
+import LogicDsl.Logics.Graph.Q2
+import LogicDsl.Logics.Graph.V1
+
 open Verso.Genre Manual
 
 #doc (Manual) "Logic DSLs in Lean" =>
@@ -159,6 +165,52 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 {includeLiterate "." LogicDsl.Logics.Description.O2.Check "Assigning types to individuals" (level := 3)}
 
 {includeLiterate "." LogicDsl.Logics.Description.O2.Document "Checking an assertion and its countermodel" (level := 3)}
+
+# Graphs
+
+## Graphs and blank nodes
+
+{includeLiterate "." LogicDsl.Logics.Graph.G1.AbstractSyntax "Nodes and triples" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.G1.Semantics "Giving blank nodes witnesses" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.G1.Grammar "Writing triples" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.G1.Elaboration "Resolving graph names" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.G1.Document "Recording a graph" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.G1.Answers "Displaying graph terms" (level := 3)}
+
+## Schema inference
+
+{includeLiterate "." LogicDsl.Logics.Graph.G2.Evaluation "Closing a graph under schema rules" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.G2.Document "Checking schema consequences" (level := 3)}
+
+## Graph queries
+
+{includeLiterate "." LogicDsl.Logics.Graph.Q2.AbstractSyntax "Patterns and projections" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.Q2.Grammar "Writing graph queries" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.Q2.Elaboration "Resolving pattern variables" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.Q2.Evaluation "Matching and projecting" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.Q2.Document "Querying a graph" (level := 3)}
+
+## Graph validation
+
+{includeLiterate "." LogicDsl.Logics.Graph.V1.AbstractSyntax "Predicates over graph nodes" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.V1.Grammar "Writing validation predicates" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.V1.Elaboration "Resolving validation variables" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.V1.Evaluation "Finding falsifying assignments" (level := 3)}
+
+{includeLiterate "." LogicDsl.Logics.Graph.V1.Document "Validating a graph" (level := 3)}
 
 # Utilities
 %%%
