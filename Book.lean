@@ -24,24 +24,29 @@ open Verso.Genre Manual
 
 #doc (Manual) "Logic DSLs in Lean" =>
 
-Suppose we record which towns a traveler can reach in a single trip.
-Which towns can the traveler reach in several trips? The facts describe
-individual journeys. A rule for joining journeys lets us reason about
-routes of any length. In this book we build domain-specific languages in Lean to
-explore choices like this one. What can we express in a language, and
-what counts as an answer to a question we write in it?
+A logic specifies a *syntax* for its expressions and a *semantics* that
+assigns them meaning. In this book we implement a family of logics as
+domain-specific languages (DSLs) in Lean. For each language we connect the
+meaning of its expressions to the reasoning procedures we implement.
 
-We begin with facts and queries. From there the languages take different
-directions. We use rules to derive facts and search for proofs. We use
-constraints to describe possible arrangements and search for one that fits.
-In description logic we ask what must hold in every arrangement allowed by
-our statements. With graphs we can ask which connections match a pattern,
-which further connections follow from rules about edge labels, and where
-a requirement fails.
+We start with finite relations. A ground atom names a relation and supplies
+a value for each argument. The atom holds when the tuple of those values belongs
+to the relation. Conjunctive queries combine atoms that can share variables.
+An answer supplies values for the requested variables so that all the atoms
+hold together. These first languages give us a basis for comparing
+several forms of reasoning. Datalog derives facts by applying rules, while
+Horn programs search for proofs of a goal. Relational algebra computes
+relations from other relations. Constraints on those relations let us search
+for a satisfying model within a bound on the size of its domain. Description logics ask which
+statements hold in every model of a set of axioms. The graph languages
+represent connections as triples and use that representation for inference,
+pattern matching, and constraint validation.
 
-The examples assume familiarity with Lean programming and basic tactics.
-As we design each language, we give its statements a written form,
-represent them in Lean, and run examples to see what their meaning entails.
+We assume familiarity with Lean programming, basic tactics, and informal
+reasoning with connectives and quantifiers. We introduce formal notation
+and Lean metaprogramming as each language requires them. Worked examples
+trace the definitions on concrete inputs, and proofs establish properties
+that hold across inputs.
 
 The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 

@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Clarified the audience and the role of examples. Introductions state the logical concept and its role in the language. Worked examples show how the definition behaves. [Reader background](./overview.md#reader-background)
+
 - Revised the opening chapters and completed first-reader review of all eleven sections, including the transition from ground facts to a shared witness. [F0 review](./s1-progress.md#december-writing-review) · [Q1 review](./s2-progress.md#december-writing-review)
 
 ## 2026-12-09

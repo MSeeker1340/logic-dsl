@@ -1,26 +1,23 @@
 ---
 type: Project Overview
 title: "Logic DSL Project"
-description: "Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together."
+description: "Defines the book’s scope, language lineage, reader prerequisites, and role of worked examples."
 tags: ["project", "logic-languages", "relational-modeling", "ontologies", "lean"]
-timestamp: 2026-12-09T02:00:00Z
+timestamp: 2026-12-10T02:12:32Z
 ---
 
 # Logic DSL Project
 
-This project introduces established logical formalisms through small
-executable embeddings in Lean. Each stage pairs a written account of a
-modeling or reasoning problem with definitions, examples, and proofs that
-let a reader work through it. Readers learn Lean metaprogramming as each
-formalism calls for new surface notation or checks.
+The book develops the syntax, semantics, and reasoning procedures of
+selected logical formalisms by implementing them as small languages in
+Lean. Each fragment gives a precise account of what its expressions mean
+and what constitutes an answer to a query or check. Comparing fragments
+shows how a change in the language changes the reasoning it supports.
 
-These embeddings support **logic-based modeling**. An author describes
-a domain by naming its objects and relations and writing logical statements
-about them. The design problem is deciding what those statements let the
-author express and infer. Facts can describe a given arrangement, rules can
-derive further facts, and constraints can describe which arrangements are
-possible. Developing these capabilities in separate increments lets readers
-see what each one contributes.
+The shared subject is **logic-based modeling**. A vocabulary names the
+objects and relations of interest. Facts assert what holds, rules specify
+what can be derived, and constraints restrict the interpretations that
+count as models. The implementations make these distinctions executable.
 [Terminology and sources](../references/logic-languages.md#terminology)
 
 ## Language lineage
@@ -153,3 +150,9 @@ The chapters introduce formal notation and concepts such as variable
 assignments, binding scope, and satisfaction as the implementations need them.
 They also introduce Lean syntax extensions, elaboration, and macros at their
 first use.
+
+Write for Lean programmers who want to understand these formalisms well
+enough to implement them and reason about their behavior. Introduce a
+concept directly through its definition and its role in the language.
+In the example sections, instantiate the definition, calculate an answer,
+or vary an input to expose a semantic distinction.

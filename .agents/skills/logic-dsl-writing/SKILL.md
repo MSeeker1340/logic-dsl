@@ -16,16 +16,13 @@ reason to inspect the first Lean definition.
 
 ## Introducing a concept
 
-1. **State the motivation in general terms.** Start from something the reader
-   already knows how to do. Identify the further capability they need or the
-   question they still cannot answer. Check any claim about earlier material
-   against what the reader actually built. As a drafting test, remove the
-   story, sample names, and data. The reader should still have a reason
-   to learn the concept.
-2. **Introduce the idea before illustrating it.** Name the concept and say
-   in ordinary language how it addresses that need. Give the reader enough
-   to recognize the idea at work. Its internal parts can wait until the
-   reader understands what the whole is for.
+1. **Start with the concept.** Name it, define it using the reader’s
+   existing vocabulary, and state its role in the language. Assume ordinary
+   Lean, basic tactics, and informal reasoning with connectives and
+   quantifiers. Introduce unfamiliar formal notation at first use.
+2. **Identify the design decision.** Explain what the construct lets us
+   express or check and what information its representation must preserve.
+   Ground this explanation in the semantics and the preceding definitions.
 3. **Choose an example for the distinction it reveals.** Decide what the
    reader should notice, then choose the smallest case in which it matters.
    Work through the decisive step. If two interpretations seem plausible,
@@ -82,8 +79,8 @@ inferring a relation's arity from its first use saves a declaration. Wanting
 to catch a missing argument even on that first use gives us a reason to
 declare the positions in advance.
 
-Within a selected phase, each round begins with a question that readers can
-answer by hand. People and organizations provide the running examples for
+In the worked example, pose a question that readers can answer by hand
+using the concept just introduced. People and organizations provide examples for
 relational queries, and directed graphs provide examples for reachability.
 A comparison with a familiar language helps pin down the expected answer.
 For instance, comparing a query with SQL requires specifying whether two

@@ -1,6 +1,6 @@
 # Project
 
-- [Logic DSL Project](./overview.md) - Introduces the project's purpose, the logic behind its language lineage, and how its articles, Lean examples, and proofs fit together.
+- [Logic DSL Project](./overview.md) - Defines the book’s scope, language lineage, reader prerequisites, and role of worked examples.
 - [Logic DSL Surface Language Specification](./surface-language-specification.md) - Specifies conventions shared across the language family and illustrates them with examples from individual fragments.
 - [Logic DSL Roadmap](./roadmap.md) - Sets out the tutorial chapters in reading order, their learning outcomes, and the two passes for future development.
 - [A Language for Recording Facts](./s1-progress.md) - Records the first chapter’s reviewed reading order, employment example, and handoff to Q1.
