@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-10
+
+- Revised the opening chapters and completed first-reader review of all eleven sections, including the transition from ground facts to a shared witness. [F0 review](./s1-progress.md#december-writing-review) · [Q1 review](./s2-progress.md#december-writing-review)
+
 ## 2026-12-09
 
 - Reworked the V1 employer example to select people through project

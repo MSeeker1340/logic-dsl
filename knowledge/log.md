@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-10
+
+- The opening Verso chapters now hide Lean file setup and carry the staffing example from fact membership through binder movement. [F0 review](./project/s1-progress.md#december-writing-review) · [Q1 review](./project/s2-progress.md#december-writing-review)
+
 ## 2026-12-09
 
 - Updated G2's Lean implementation, book sections, and surface contract for

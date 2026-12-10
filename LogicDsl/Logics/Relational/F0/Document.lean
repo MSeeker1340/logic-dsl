@@ -50,14 +50,12 @@ are the answers its requests report. That gives `elabDocument` its result type
 When a query runs, we pass the signature's labels and the tuples'
 constant names to `Utilities.formatAssignments`. It puts the labels
 in signature order, quotes the values as in a fact, and sorts the
-results for display. The tuples passed to the formatter are the answers to the query.
+results for display. As the loop advances, a declaration changes the
+context and an assertion changes the fact set. Each request reads both
+as they stand at that point and logs its answer at the request.
 -/
 
 private def elabDocument (items : Array (TSyntax `f0Item)) : CoreM Unit := do
-  -- temporary: Lean passes these `let mut` values through `forIn` as a pair.
-  -- `context ← elabDeclaration context decl` binds the action's result before
-  -- rebinding `context`. `facts := facts.insert atom` rebinds `facts` directly.
-  -- Each iteration yields the next pair. Earlier values keep their contents.
   let mut context : Context := {}
   let mut facts : FactSet := {}
   for item in items do
@@ -69,14 +67,10 @@ private def elabDocument (items : Array (TSyntax `f0Item)) : CoreM Unit := do
       facts := facts.insert atom
     | `(f0Item| #check $source:f0Atom) =>
       let atom ← elabAtom context source
-      -- temporary: The whole check item supplies the range of this information
-      -- message. VS Code marks that range with a blue squiggle.
       logInfoAt item (toString (facts.contains atom))
     | `(f0Item| #query $relation:ident) =>
       let signature ← lookupRelation context relation
       let tuples := facts.tuples signature.name
-      -- temporary: The whole query item supplies the range for its answer.
-      -- Logging returns `()` and elaboration continues with the next item.
       logInfoAt item (Utilities.formatAssignments signature.labels tuples)
     | _ => throwErrorAt item "unrecognized F0 item"
 
@@ -109,16 +103,12 @@ dsl {
   --  {person: "ben", org: "clinic"}]
 }
 
--- temporary: Uncomment the block to see Lean underline the second `Works`
--- and report `relation 'Works' is already declared`.
-/-
-dsl {
-  def Works(person, org);
-  def Works(person, org);
-}
--/
-
 /-!
+The declaration gives Alice’s first check a meaning, but `Works` is
+still empty. Recording her atom changes the second result to `true`.
+After Ben’s assertion, the query lists two pairs, with the person
+first in each because `person` is the first label in the declaration.
+
 Who works at the lab? From the two answers above we can pick the one whose
 `org` is `"lab"` and read off its `person`, `"alice"`. We did that selection
 ourselves. The labels tell us how to read each answer. How could we ask

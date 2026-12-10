@@ -33,16 +33,21 @@ declare_syntax_cat q1Atom
 syntax ident "(" q1Term,* ")" : q1Atom
 
 /-!
-Parentheses let us group a smaller formula. The category between the
+Lean uses *precedence* to decide which forms fit in an operand
+position. An operand accepts a form when its precedence meets the
+minimum for that position. Parentheses let us group a smaller formula. The category between the
 parentheses defaults to a minimum precedence of `0`, so it can contain
-any form in that category. The parenthesized formula as a whole gets
-Lean's maximum precedence.
+any form in that category. The parentheses as a whole have maximum
+precedence. A bare atom can also start a formula. Its rule has Lean’s
+default leading precedence, high enough for either side of `∧`.
 
 We used `∧` for conjunction on paper, so we use it in the grammar as
 well. In the schematic chain `t1 ∧ t2 ∧ t3`, each `t` stands for an
 operand. Without parentheses, the chain could group as `(t1 ∧ t2) ∧ t3`
 or `t1 ∧ (t2 ∧ t3)`. We want a single default grouping, with the
-second conjunction inside the first one's right operand.
+second conjunction inside the first one's right operand. We give
+conjunction precedence 35 and require 36 on its left, but only 35 on its
+right. An atom clears either threshold.
 -/
 
 declare_syntax_cat q1Formula
@@ -51,11 +56,6 @@ syntax "(" q1Formula ")" : q1Formula
 syntax:35 q1Formula:36 " ∧ " q1Formula:35 : q1Formula
 
 /-!
-Lean gives each syntax rule a precedence. The `35` in `syntax:35`
-is the precedence of a conjunction as a whole. A number after an
-operand's category is a minimum precedence for that operand. Our rule
-uses `q1Formula:36` on the left and `q1Formula:35` on the right.
-
 In the left grouping, the outer conjunction would need `t1 ∧ t2`
 as its left operand. That inner conjunction has precedence `35`, which
 falls short of `36`. The right grouping puts `t2 ∧ t3` in the right
@@ -74,11 +74,19 @@ we can combine the binders in one prefix. The shorter spelling
 
 syntax "∃ " ident+ ", " q1Formula:0 : q1Formula
 
+/-!
+Once we can write the condition, we can give it a name. In
+`def StaffInNewZealand(person) := …`, the F0 declaration to the left
+of `:=` names the relation and the positions we want to report. The
+formula on the right says which values qualify.
+-/
+
 declare_syntax_cat q1Definition
 syntax f0Decl " := " q1Formula : q1Definition
 
 /-!
-Lean's `ident+` requires at least one name. After the comma,
+How does the parser find the end of a binder's body? In the existential
+rule, `ident+` requires at least one name. After the comma,
 `q1Formula:0` starts a formula parse at minimum precedence `0`.
 Lean first reads an atom or another form that can begin a formula.
 Then it keeps extending what it has read as long as the next token

@@ -4,17 +4,20 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-When we describe some part of the world, we choose what matters for the
-questions we want to ask. The subject of our description is its *domain*.
-An *object* is an individual thing we distinguish in that domain. Naming
-objects lets us refer to the same thing in more than one statement.
+Suppose we want to record who works where. We need names for the people
+and organizations we want to talk about, and a way to say how they are
+related. The objects we have chosen form our *domain*. A name lets us
+refer to the same object in several statements.
 
-What can we say about those objects? A *relation* expresses a property of
-one object or a connection among several. We write D for the set of objects in our domain. An *n-tuple* is an ordered sequence of
-n objects, and Dⁿ is the set of all such tuples. A relation with n
-positions is a subset of Dⁿ. It holds of some objects, taken in a given
-order, exactly when their tuple belongs to that subset. Exchanging two
-positions can therefore change whether the relation holds.
+A *relation* can express a property of one object or a connection among
+several. For employment, we take two objects in order, the person first
+and the organization second. Saying that Alice works at the lab makes a
+claim about the pair (Alice, lab). Exchanging the names changes the claim.
+
+In general, if our domain is D, an *n-tuple* is an ordered sequence of
+n objects from D. We write Dⁿ for the set of all such tuples. A relation
+with n positions is a subset of Dⁿ. It holds for a particular tuple
+exactly when the tuple belongs to that subset.
 
 A relation name lets us refer to one such set. A *fact* names the relation
 and the objects in order, asserting that their tuple belongs to the set.
@@ -35,7 +38,7 @@ objects to expect?
 -/
 
 /-!
-**Representing declarations and statements in Lean**
+# Representing declarations and statements in Lean
 
 The *abstract syntax* of a language describes the constructs we can build
 and the parts each one contains. Each use of a construct has an
@@ -133,7 +136,7 @@ example :
 end Examples
 
 /-!
-**Finding the signature for an atom**
+# Finding the signature for an atom
 
 Our check takes two inputs, but the atom itself gives us only the relation's
 name and its arguments. Where do we get the signature to check it against?
@@ -172,9 +175,6 @@ def Context.declare (context : Context) (signature : Signature) : Except String 
 namespace Examples
 
 -- Can we find the relation named by the atom before and after the declaration?
--- temporary: `show T from` gives the `do` block the expected type `T`. Here
--- `←` continues on `Except.ok` and propagates `Except.error`. `return` wraps
--- the pair in `Except.ok`, and `#eval` displays the whole `Except` value.
 #eval show Except String (Bool × Bool) from do
   let before : Context := {}
   let after ← before.declare worksSignature
@@ -213,7 +213,7 @@ Why does the reversed atom still fit? The labels tell us how to read the two
 positions, but both positions accept any constant from the same domain. To
 express that the worker must be a person and the employer an organization, we
 would need to distinguish kinds of objects, called *sorts*, and specify the
-sort each position accepts. We return to this question in the planned chapter
+sort each position accepts. We return to this question in the chapter
 on many-sorted facts and queries.
 -/
 
@@ -223,7 +223,7 @@ end Examples
 We can now write an F0 atom entirely in Lean. Even this short claim asks
 the reader to look through a record and a list to see who works where.
 How could we write the same atom as a relation applied directly to its
-arguments? That question gives us a reason to design a written form for facts.
+arguments?
 -/
 
 end LogicDsl.F0

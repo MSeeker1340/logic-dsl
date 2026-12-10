@@ -7,15 +7,10 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-We can now find the people who satisfy the staffing formula. In
-Chapter 1, `#query` let us retrieve the tuples of a named relation.
-To use the same request for the staffing formula, we need a definition
-that gives it a name and specifies which variables to report.
-
-An F0 signature already gives us a name and ordered position labels.
-In a relation definition, those labels name the output parameters the
-formula can use. We distinguish a definition from a signature alone by putting
-`:=` and the formula after the header.
+F0’s `#query Works` retrieved recorded tuples. We now have a second way
+to answer a request. When the named relation has a formula body, its
+header tells us which values to collect and the body tells us which
+tuples to keep. Consider the definition we can now run in a document.
 
 ```
 def StaffInNewZealand(person) := ∃ org, Works(person, org) ∧ Located(org, "nz");
@@ -23,6 +18,10 @@ def StaffInNewZealand(person) := ∃ org, Works(person, org) ∧ Located(org, "n
 
 `#query StaffInNewZealand` reports the values of `person` that satisfy
 the body using the facts visible at the query's position.
+
+Both chapters use the spelling `dsl { … }`, and a block containing only
+ground facts fits both grammars. The higher parser priority makes Lean
+try the Q1 command first, so those same facts can occur in a Q1 block.
 -/
 
 namespace LogicDsl.Q1
@@ -111,6 +110,11 @@ dsl {
 }
 
 /-!
+The lab witnesses the first query for Alice and the existential check.
+Ben’s only recorded employer is the clinic, for which we have no
+New Zealand location fact. Recording Bob’s employment gives the same
+stored formula a second answer at the last request.
+
 The body of `StaffInNewZealand` uses `org` in both atoms. In the
 grammar section, moving a parenthesis changed which atoms were in the
 scope of `org`. When can we move an existential across a conjunction

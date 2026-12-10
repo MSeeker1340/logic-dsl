@@ -3,7 +3,7 @@ type: Project Reference
 title: "Conjunctive Queries"
 description: "Records the completed S2 chapter, its query contract, executable results, and scope law."
 tags: ["q1", "conjunctive-queries", "tutorial"]
-timestamp: 2026-11-28T08:57:00Z
+timestamp: 2026-12-10T01:31:25Z
 ---
 
 # Conjunctive queries
@@ -135,6 +135,15 @@ to [S3](./surface-language-specification.md#q1s).
   domain. A query reports each satisfying output tuple once, in lexicographic
   order and with labels in header order. Each document starts with
   empty declarations and facts.
+
+## December writing review
+
+The reviewer followed the open person position from F0 into a formula with
+a shared workplace witness. The grammar introduces named formulas before
+elaboration puts header variables in scope. The evaluator explains why a
+closed check can start with an empty assignment, and the scope law traces
+the witness through both directions of the proof. All six sections passed
+the final reading. The executable listings and proofs match `5a525a3`.
 
 ## Verification
 

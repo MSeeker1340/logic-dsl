@@ -61,8 +61,7 @@ the name of the signature. Between the parentheses we find its two labels,
 no way to read `org` immediately after `person`. If we add a comma after
 `org`, the parser expects a third label and finds the closing parenthesis.
 
-We can try these predictions in Lean. The toolchain's `Lean.Parser.Extension`
-module, imported above, provides `runParserCategory`. It takes the current
+We can try these predictions in Lean. Lean's `Lean.Parser.Extension` module provides `runParserCategory`. It takes the current
 Lean environment (where our grammar rules are registered), the category's
 name, and the text. It succeeds if the rule consumes the entire input.
 
@@ -131,10 +130,9 @@ end Examples
 
 /-!
 Why does the last input parse? A single string is a valid comma-separated
-list. The parser recognizes how each item was written. We can already
-work with signatures and ground atoms in Lean. How can we build those
-values from the trees our grammar recognizes? That translation takes
-us from the written form to the abstract syntax.
+list. To tell whether `Works("alice")` has all its arguments we need
+the declaration of `Works`. How can we bring its signature into the
+translation from a parsed tree to a ground atom?
 -/
 
 end LogicDsl.F0

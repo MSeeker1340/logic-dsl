@@ -22,8 +22,17 @@ open Lean
 `Utilities.identifierName` reads the author's spelling from a Lean
 identifier, discarding the scope marks that Lean uses for its own names.
 `Utilities.distinctNames` reads labels in the order they were written and
-reports a duplicate at its second occurrence. These are shared utilities.
-Their results give us the names and labels for the declaration.
+reports a duplicate at its second occurrence. Each label will identify
+one field in a query answer, so the positions need distinct labels.
+The Utilities appendix gives both implementations.
+
+In the quotation pattern below, the category before the bar selects the
+grammar. The pattern after the bar describes a declaration in that
+grammar. Matching it against `def Works(person, org)` binds `$relation`
+to the identifier `Works` and `$labels` to the separated list of labels.
+The call to `getElems` extracts the label nodes in order, skipping the
+commas. The captures retain their source locations, so `throwErrorAt relation`
+can point to the name if a second declaration tries to reuse it.
 -/
 
 open LogicDsl.Utilities (identifierName distinctNames)
@@ -34,13 +43,6 @@ We use `CoreM` here so that Lean can report an error at the offending name.
 On success the result is the extended F0 declaration context. -/
 def elabDeclaration (context : Context) (source : TSyntax `f0Decl) : CoreM Context := do
   match source with
-  -- A quotation pattern starts with a backtick. Before the bar we select the
-  -- grammar and after it we write the form to match. Each dollar sign binds
-  -- part of the tree. In our example, $relation:ident captures Works and
-  -- $labels:ident,* captures the comma-separated identifiers person and org.
-  -- temporary: In pattern position, Lean compiles the quotation into
-  -- kind checks and child extraction on `source.raw`, binding the captures
-  -- from the existing syntax tree.
   | `(f0Decl| def $relation:ident ($labels:ident,*)) =>
     let name := identifierName relation
     -- Label order determines position. A duplicate is reported at its second occurrence.
@@ -50,9 +52,6 @@ def elabDeclaration (context : Context) (source : TSyntax `f0Decl) : CoreM Conte
     match context.declare signature with
     | .ok extended => return extended
     -- The duplicate-name error points to the offending identifier.
-    -- temporary: The first argument to `throwErrorAt` is the syntax
-    -- reference whose range Lean highlights in the editor. See the commented
-    -- duplicate declaration in `F0/Document.lean`.
     | .error message => throwErrorAt relation message
   | _ => throwErrorAt source "expected a relation declaration"
 
@@ -65,15 +64,9 @@ apart. Which signature should a lookup of `Works` return?
 namespace Examples
 
 def employmentContext : CoreM Context := do
-  -- temporary: In expression position this quotation has type
-  -- `CoreM (TSyntax `f0Decl)`. It uses the current source reference and
-  -- macro scope to build the tree. `←` binds the resulting syntax.
   let declaration ← `(f0Decl| def Works(person, org))
   elabDeclaration {} declaration
 
--- temporary: `#eval` runs this `CoreM` action in Lean's current environment.
--- `←` binds the resulting context. `return` wraps the optional lookup result
--- in `CoreM` for `#eval` to display.
 #eval show CoreM (Option Signature) from do
   let context ← employmentContext
   return context["Works"]?
@@ -96,9 +89,10 @@ def checkArity (signature : Signature) (source : Syntax) (argumentCount : Nat) :
 
 /-!
 In `Works("alice", "lab")` the arguments are string literals. Each one
-contributes a constant to the atom, in the order it was written. The same
-translation gives `Works("alice")` just one constant. Once we have built
-that atom, we can compare its argument count with the declared signature.
+contributes a constant in the order it was written. After `getElems`
+extracts the argument nodes, `TSyntax.getString` reads the string
+value from each one. For `Works("alice")` this gives just one name.
+We build the atom only when the count agrees with the signature.
 -/
 
 def elabAtom (context : Context) (source : TSyntax `f0Atom) : CoreM GroundAtom := do

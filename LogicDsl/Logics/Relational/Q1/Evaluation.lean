@@ -93,6 +93,14 @@ def Formula.eval (facts : FactSet) (domain : List String) : Formula → Assignme
   | .exists name body, assignment =>
     domain.any fun value => body.eval facts domain (assignment.insert name value)
 
+/-!
+A closed formula supplies a binder for every variable occurrence.
+Its evaluation can therefore start with an empty assignment. The
+caller of `holds` must establish that the formula is closed. In a
+document we do this by elaborating a check with no names in scope. On an
+empty active domain, an existential has no witness and returns `false`.
+-/
+
 /-- The truth value of a closed formula over the active domain of the recorded facts. -/
 def Formula.holds (formula : Formula) (facts : FactSet) : Bool :=
   formula.eval facts (activeDomain facts) Assignment.empty
@@ -100,7 +108,7 @@ def Formula.holds (formula : Formula) (facts : FactSet) : Bool :=
 /-!
 The earlier test fixed Alice's name. If we put `person` in that
 position, we can ask which people qualify under
-`∃ org, Works(person, org) ∧ Located(org, "nz")`. We try each candidate
+`∃ org, Works(person, org) ∧ Located(org, "nz")`. We try each active-domain value
 for `person` and keep the ones that make the formula hold. With several free variables,
 we also need an order for reporting their values. The evaluator can
 take an ordered list of names, bind the first to each candidate in
@@ -150,9 +158,10 @@ does this give when the only output is `person`?
 end Examples
 
 /-!
-The Lean example calls the evaluator directly with the staffing formula
-and its output variable. How can we give that formula a name so we can
-query it from a `dsl` document?
+The result is `[["alice"]]`. The evaluator tries Alice once for the
+output position. The lab and the clinic each justify a yes answer to
+that one test. How can a `#query` request run the same test using the
+output names and formula we stored for a relation?
 -/
 
 end LogicDsl.Q1

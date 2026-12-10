@@ -64,6 +64,12 @@ private def withEmployment := emptyFacts.insert employment
 end Examples
 
 /-!
+Inserting Alice’s atom twice leaves the set with one member. The reversed
+atom also fits the signature, but its ordered arguments differ from those
+of the stored atom, so the membership test returns `false`.
+
+# Reading back a relation
+
 Membership answers a question about one specified tuple. To read back an
 entire relation, we can use just its name. The argument lists of the
 atoms with that name are the relation's tuples.

@@ -9,9 +9,9 @@ set_option doc.verso.suggestions false
 /-!
 In F0, `elabAtom` took a declaration context and a parsed atom. It
 looked up the relation's signature and checked the argument count
-before returning a `GroundAtom`. We want the same interface for
-elaborating Q1 formulas.
-[F0's elaborator pattern](A-language-for-recording-facts/#Logic-DSLs-in-Lean--A-language-for-recording-facts--From-surface-syntax-to-an-abstract-syntax-tree--The-pattern-behind-___elabDeclaration___-and-___elabAtom___)
+before returning a `GroundAtom`. A formula can also contain variables.
+For the staffing question, the caller supplies a candidate for `person`.
+While checking the formula we only need to know that this name is available.
 
 The signature still tells us which relation an atom names and how many
 arguments it takes. What does it tell us about `org` in
@@ -65,14 +65,15 @@ def elabAtom (context : FormulaContext) (source : TSyntax `q1Atom) : CoreM Atom 
   F0.checkArity signature source arguments.getElems.size
   -- Each term can fail its scope check. mapM collects the terms in order
   -- or propagates the first error.
-  -- temporary: `List.mapM` fixes the `List` shape and is generic in the
-  -- effect monad. Here it traverses a `List (TSyntax `q1Term)` with
-  -- `elabTerm context.scope : TSyntax `q1Term → CoreM Term`. The resulting
-  -- `CoreM (List Term)` action runs each term action from left to right.
-  -- The tail-recursive loop prepends results to `bs : List Term` and
-  -- reverses `bs` once at the end.
   let terms ← arguments.getElems.toList.mapM (elabTerm context.scope)
   return ⟨signature.name, terms⟩
+
+/-!
+At a conjunction both branches inherit the current scope. At a binder
+only the call on its body receives the new names. The context can grow
+as we descend, but each call takes a smaller piece of syntax. We use
+`sizeOf source.raw` as the measure that justifies the recursion.
+-/
 
 /-- The formula denoted by the input in the given relation and variable contexts. -/
 def elabFormula (context : FormulaContext) (source : TSyntax `q1Formula) : CoreM Formula := do
@@ -117,21 +118,10 @@ sees only `["person"]` when it checks `org`.
 
 # Why the walk terminates
 
-Lean uses definitions in proofs as well as in programs. A term of
-type `False` is a proof of a contradiction. If Lean accepted
-`def loop : False := loop`, the name `loop` would already have that
-type, even though evaluating it would run forever. Lean therefore
-requires ordinary recursive definitions to terminate.
-
-Each recursive call follows a child of the parsed syntax. The
-`context` can grow when we enter a binder, so it is the size of the
-syntax, `sizeOf source.raw`, that decreases. The `termination_by`
-clause names this measure.
-
-The proof uses the kind check that a quotation pattern performs
-before it extracts a child. That check lets us apply a general
-syntax-size lemma. Its proof is in the appendix.
-[Smaller syntax children](Utilities/#Logic-DSLs-in-Lean--Utilities--Smaller-syntax-children)
+Each quotation pattern checks the kind of syntax node before extracting
+its children. The proof uses that check to apply the size lemma from
+the Utilities appendix. It establishes that each child in a recursive
+call is smaller than the node that matched.
 
 # Checking the two parses
 
@@ -157,9 +147,6 @@ has one `Formula.exists` around a `Formula.conj`, the same shape we
 built by hand in §2.1.
 -/
 
--- temporary: The inline `←` builds the quoted syntax in `CoreM` before
--- passing it to `readStaffFormula`. `#eval` runs the action and displays
--- the inner `Except` value, including any diagnostic caught by the helper.
 #eval show CoreM (Except String Formula) from do
   readStaffFormula (← `(q1Formula| ∃ org, Works(person, org) ∧ Located(org, "nz")))
 
@@ -206,6 +193,19 @@ Except.error "relation 'Works' expects 2 arguments, got 1"
 -/
 
 end Examples
+
+/-!
+# Giving a checked formula a name
+
+Where does the initial scope for `person` come from in a document?
+In `def StaffInNewZealand(person) := …`, the header supplies it.
+The header also reserves the name, so a later declaration cannot reuse it.
+
+We store the checked body under that name. A query can then retrieve it.
+An atom *inside* a body looks up a relation whose tuples come from recorded
+facts, such as `Works`. The lookup therefore uses `tupleSignatures`,
+which leaves formula-defined names out of the context for atoms.
+-/
 
 /-- Declared relation signatures and the bodies of formula-defined relations. -/
 structure DefinitionContext where

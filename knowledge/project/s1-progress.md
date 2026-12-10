@@ -3,7 +3,7 @@ type: Module Plan
 title: "A Language for Recording Facts"
 description: "Records the first chapter's reading order and verified example."
 tags: ["f0", "relational-facts", "tutorial"]
-timestamp: 2026-11-26T03:05:11Z
+timestamp: 2026-12-10T01:31:25Z
 ---
 
 # A language for recording facts
@@ -17,6 +17,14 @@ The [library entry point](../../LogicDsl/Logics/Relational/F0.lean) links the
 five teaching modules in book order. The modules use only imports from the
 host toolchain and the project's own library. The final module embeds the
 document as a Lean command and reports its requests through Lean's message log.
+
+## December writing review
+
+The reviewer followed all five sections from the ordered employment pair to
+the two labeled answers. The elaboration section now explains how a quotation
+recovers the label nodes and why labels must be distinct. The closing
+question carries into Q1 as `Works(person, "lab")`. The reviewer signed off on
+the five sections and the handoff. The executable listings match `5a525a3`.
 
 ## Approved reading order
 

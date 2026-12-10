@@ -29,6 +29,8 @@ A formula rewrite should preserve truth however we supply the facts,
 the domain of possible witnesses, and the assignment of free variables.
 Two formulas are equivalent if they give the same result for every
 choice of these inputs, using the same inputs for both formulas.
+A document supplies the active domain of its facts. The law below
+works for any list supplied as the witness domain.
 -/
 
 /-- Two formulas are equivalent when they have the same truth value
@@ -49,7 +51,9 @@ agreement on its own free variables. For an existential, we compare
 the two evaluations one witness at a time. Using the same witness on
 both sides makes the bound name agree even if the outer assignments
 disagreed. Every other free name of the body was already free in the
-enclosing formula.
+enclosing formula. This is why the induction generalizes over both
+assignments. In the existential case we need the induction hypothesis
+for the assignments *after* inserting the witness.
 -/
 
 /-- Agreement on the free variables suffices for equal evaluation. -/
@@ -57,15 +61,8 @@ private theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (
     (first second : Assignment)
     (agree : ∀ name ∈ formula.freeVariables, first[name]? = second[name]?) :
     formula.eval facts domain first = formula.eval facts domain second := by
-  -- temporary: `generalizing` reverts both assignments before induction.
-  -- Each induction hypothesis then quantifies over both, so the existential
-  -- case can instantiate it with the assignments extended by a witness.
-  -- Lean also reverts and reintroduces the dependent `agree` hypothesis
-  -- while keeping `facts` and `domain` fixed.
   induction formula generalizing first second with
   | «exists» name body ih =>
-    -- temporary: Use the same candidate witness on both sides and show that
-    -- the updated assignments agree on every free name in the body.
     simp only [Formula.eval]
     apply List.any_congr rfl
     intro value
@@ -78,20 +75,14 @@ private theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (
       apply agree
       exact List.mem_filter.mpr ⟨present, by simpa using bound⟩
   | conj left right leftIH rightIH =>
-    -- temporary: Restrict agreement to each conjunct's free names, then
-    -- apply the corresponding induction hypothesis to each side.
     simp only [Formula.eval]
     rw [leftIH first second (fun name present => agree name (List.mem_append_left _ present))]
     rw [rightIH first second (fun name present => agree name (List.mem_append_right _ present))]
   | atom a =>
-    -- temporary: The relation and facts are fixed, so it suffices to show
-    -- that the argument list evaluates to the same optional tuple.
     simp only [Formula.eval]
     congr 1
     simp only [Formula.freeVariables] at agree
     generalize a.arguments = arguments at agree ⊢
-    -- temporary: Compare one term at a time. Constants supply their own
-    -- values, and agreement gives equal lookups for variables.
     induction arguments with
     | nil => rfl
     | cons term rest ih =>
@@ -107,6 +98,12 @@ and a witness for the combined body still works for the left
 conjunct. Agreement preserves the right conjunct in both directions.
 If the domain is empty, both formulas are false because neither
 existential has a witness.
+
+In Lean we prove equality of the two Boolean results by showing that each
+is true exactly when the other is. Rewriting `List.any` with
+`List.any_eq_true` gives the witness, its membership in the domain, and
+the successful test. The last two branches rearrange this evidence,
+using the same witness in each direction.
 -/
 
 /-- An existential can extend across a conjunction when it binds

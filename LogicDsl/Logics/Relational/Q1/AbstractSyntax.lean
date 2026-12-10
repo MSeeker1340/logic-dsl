@@ -2,23 +2,25 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-A *formula* expresses a condition that we can test against the recorded
-facts. In Chapter 1, `#check` asked whether a given ground atom had
-been asserted by that point in the document. We also want to ask whether
-several facts hold together and agree on a value, even when we do not
-know that value in advance. To express such a condition,
-we can join atoms with “and” and say “there exists a value” for a
-variable they share.
+Who works at the lab? In F0 we read through all the pairs in
+`Works` to find Alice. Suppose we could write `Works(person, "lab")`,
+leaving the first position open. For each name we try for `person`,
+we get a ground atom that F0 already knows how to check.
 
-For example, which people work for an organization in New Zealand?
-The condition on a person is
+What if the workplace itself is unknown? To find people who work in
+New Zealand, introduce a second relation, `Located(org, country)`.
+We need a workplace that occurs in both facts, as the employer in
+`Works` and as the organization in `Located`. A *formula* expresses
+such a condition. Here is the notation we will build for it.
 
 ```
 ∃ org, (Works(person, org) ∧ Located(org, "nz"))
 ```
 
-The formula asks whether there is a New Zealand organization where
-the person works. With `Works("alice", "lab")`, `Works("ben", "clinic")`,
+For a given `person`, the formula reads “there exists an `org` such that
+the person works there and that organization is in New Zealand.” A value
+of `org` that makes both claims true is a *witness*. We want to report
+the person’s name, so finding one witness suffices. With `Works("alice", "lab")`, `Works("ben", "clinic")`,
 and `Located("lab", "nz")` recorded, the lab makes both atoms hold for
 Alice. For Ben,
 the employment atom requires the clinic, and we have no fact locating
