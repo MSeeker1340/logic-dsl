@@ -73,8 +73,6 @@ and Lean metaprogramming as each language requires them. Worked examples
 trace the definitions on concrete inputs, and proofs establish properties
 that hold across inputs.
 
-In Chapters 1 and 2, each `#eval` result appears below its example.
-
 The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 # A language for recording facts
