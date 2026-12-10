@@ -7,9 +7,9 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Each request searches all declarations and sentences above it. The displayed
-domain includes atoms that occur in no tuple. When several DSLs are imported,
-`dsl m1 { … }` selects this language explicitly.
+Each request searches all declarations and sentences above it. The
+displayed domain includes atoms that occur in no tuple. When several
+DSLs are imported, `dsl m1 { … }` selects this language explicitly.
 -/
 
 namespace LogicDsl.M1
@@ -24,15 +24,19 @@ syntax "#query" &"model" " for " num : m1Item
 syntax (priority := 680) "dsl" "{" (m1Item ";")* "}" : command
 syntax "dsl" &"m1" "{" (m1Item ";")* "}" : command
 
-private def renderModel (declarations : Array R1.Declaration) (model : Model) : String :=
-  let domain := "[" ++ String.intercalate ", " (model.domain.map reprStr) ++ "]"
+private def renderModel (declarations : Array R1.Declaration) (model :
+    Model) : String :=
+  let domain := "[" ++ String.intercalate ", " (model.domain.map
+    reprStr) ++ "]"
   let relations := declarations.toList.map fun declaration =>
     let signature := declaration.signature
     let tuples := model.relations[signature.name]?.getD []
-    signature.name ++ " = " ++ Utilities.formatAssignments signature.labels tuples
+    signature.name ++ " = " ++ Utilities.formatAssignments
+      signature.labels tuples
   String.intercalate "\n" (("Domain = " ++ domain) :: relations)
 
-private def elabDocument (items : Array (TSyntax `m1Item)) : CoreM Unit := do
+private def elabDocument (items : Array (TSyntax `m1Item)) : CoreM Unit
+    := do
   let mut context : R1.Context := {}
   let mut constraints : Array Formula := #[]
   for item in items do
@@ -40,11 +44,13 @@ private def elabDocument (items : Array (TSyntax `m1Item)) : CoreM Unit := do
     | `(m1Item| $source:r1Decl) =>
       context ← R1.elabDeclaration context source
     | `(m1Item| $source:m1Formula) =>
-      constraints := constraints.push (← elabFormula ⟨context.signatures, []⟩ source)
+      constraints := constraints.push (← elabFormula
+        ⟨context.signatures, []⟩ source)
     | `(m1Item| #query model for $bound:num) =>
       let scope := bound.getNat
       match findModel context.declarations constraints scope with
-      | some model => logInfoAt item (renderModel context.declarations model)
+      | some model => logInfoAt item (renderModel context.declarations
+        model)
       | none => logInfoAt item s!"No model within scope {scope}."
     | _ => throwErrorAt item "unrecognized M1 item"
 
@@ -64,8 +70,9 @@ dsl {
 }
 
 /-!
-Two named vertices can reach each other by a single edge. Here the constraint
-excludes that edge, so a satisfying graph needs a third vertex.
+Two named vertices can reach each other by a single edge. Here the
+constraint excludes that edge, so a satisfying graph needs a third
+vertex.
 -/
 
 dsl {

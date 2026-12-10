@@ -8,22 +8,24 @@ set_option doc.verso.suggestions false
 
 /-!
 So far we can write a declaration or a ground atom in F0. To use them
-together, we still write Lean code to pass the declaration context to the
-atom elaborator and insert the resulting atom into the fact set. How could
-an author declare relations, assert facts, and ask questions in one F0 program?
+together, we still write Lean code to pass the declaration context to
+the atom elaborator and insert the resulting atom into the fact set. How
+could an author declare relations, assert facts, and ask questions in
+one F0 program?
 
-A single `dsl { … }` block gives Lean an order in which to process
-the items. A bare atom asserts a fact. We also need two ways to ask
-for a result. For “Have we recorded this atom?” we use `#check` followed
-by the atom. For “Which tuples belong to this relation?” we use `#query`
+A single `dsl { … }` block gives Lean an order in which to process the
+items. A bare atom asserts a fact. We also need two ways to ask for a
+result. For “Have we recorded this atom?” we use `#check` followed by
+the atom. For “Which tuples belong to this relation?” we use `#query`
 followed by its name. The `#` marks a request, following Lean's
 convention for commands such as `#eval`.
 
 A check takes the same ground atom that we can assert as a fact. A query
 needs only the declared relation name. Both are items inside the block.
-The block itself is a Lean *command*, a form we can write at the top level
-of a Lean file. The star in its rule repeats the whole parenthesized group.
-Each repetition consumes one item and its terminating semicolon.
+The block itself is a Lean *command*, a form we can write at the top
+level of a Lean file. The star in its rule repeats the whole
+parenthesized group. Each repetition consumes one item and its
+terminating semicolon.
 -/
 
 namespace LogicDsl.F0
@@ -35,27 +37,29 @@ syntax "#query" ident : f0Item
 syntax "dsl" "{" (f0Item ";")* "}" : command
 
 /-!
-`elabDeclaration` and `elabAtom` each elaborate one piece of syntax
-and return the value their caller needs.
-At the top level, `elabDocument` composes them. It passes a declaration to
-`elabDeclaration` and uses the resulting context to elaborate later atoms.
+`elabDeclaration` and `elabAtom` each elaborate one piece of syntax and
+return the value their caller needs. At the top level, `elabDocument`
+composes them. It passes a declaration to `elabDeclaration` and uses the
+resulting context to elaborate later atoms.
 
-What should the whole block return? In our DSLs each program resolves its
-names in its own context. For example, `def Works(person, org)` introduces
-`Works` only inside this block. On success the program's only outward effects
-are the answers its requests report. That gives `elabDocument` its result type
-`CoreM Unit`. Lean provides source locations and diagnostics through `CoreM`.
-`Unit` suffices because the caller needs no F0 value back.
+What should the whole block return? In our DSLs each program resolves
+its names in its own context. For example, `def Works(person, org)`
+introduces `Works` only inside this block. On success the program's only
+outward effects are the answers its requests report. That gives
+`elabDocument` its result type `CoreM Unit`. Lean provides source
+locations and diagnostics through `CoreM`. `Unit` suffices because the
+caller needs no F0 value back.
 
 When a query runs, we pass the signature's labels and the tuples'
-constant names to `Utilities.formatAssignments`. It puts the labels
-in signature order, quotes the values as in a fact, and sorts the
-results for display. As the loop advances, a declaration changes the
-context and an assertion changes the fact set. Each request reads both
-as they stand at that point and logs its answer at the request.
+constant names to `Utilities.formatAssignments`. It puts the labels in
+signature order, quotes the values as in a fact, and sorts the results
+for display. As the loop advances, a declaration changes the context and
+an assertion changes the fact set. Each request reads both as they stand
+at that point and logs its answer at the request.
 -/
 
-private def elabDocument (items : Array (TSyntax `f0Item)) : CoreM Unit := do
+private def elabDocument (items : Array (TSyntax `f0Item)) : CoreM Unit
+    := do
   let mut context : Context := {}
   let mut facts : FactSet := {}
   for item in items do
@@ -71,24 +75,26 @@ private def elabDocument (items : Array (TSyntax `f0Item)) : CoreM Unit := do
     | `(f0Item| #query $relation:ident) =>
       let signature ← lookupRelation context relation
       let tuples := facts.tuples signature.name
-      logInfoAt item (Utilities.formatAssignments signature.labels tuples)
+      logInfoAt item (Utilities.formatAssignments signature.labels
+        tuples)
     | _ => throwErrorAt item "unrecognized F0 item"
 
 /-!
-`elab_rules : command` tells Lean what to do when it encounters our block.
-In the quotation pattern, `$[ ... ]*` matches the repeated item-and-semicolon
-group. The name `items` collects just the captured item nodes into an array.
-Lean runs command elaborators in `CommandElabM`. Its `liftCoreM` lets the
-command run the `CoreM` computation we wrote above.
+`elab_rules : command` tells Lean what to do when it encounters our
+block. In the quotation pattern, `$[ ... ]*` matches the repeated
+item-and-semicolon group. The name `items` collects just the captured
+item nodes into an array. Lean runs command elaborators in
+`CommandElabM`. Its `liftCoreM` lets the command run the `CoreM`
+computation we wrote above.
 -/
 
 elab_rules : command
   | `(dsl { $[$items:f0Item;]* }) => liftCoreM (elabDocument items)
 
 /-!
-We can now write the whole employment program in F0. What should
-each check on Alice's employment return given the facts recorded so far?
-By the time the query runs, which people and workplaces should it report?
+We can now write the whole employment program in F0. What should each
+check on Alice's employment return given the facts recorded so far? By
+the time the query runs, which people and workplaces should it report?
 The answers below the document appear in request order.
 -/
 
@@ -104,14 +110,14 @@ dsl {
 /-!
 The declaration gives Alice’s first check a meaning, but `Works` is
 still empty. Recording her atom changes the second result to `true`.
-After Ben’s assertion, the query lists two pairs, with the person
-first in each because `person` is the first label in the declaration.
+After Ben’s assertion, the query lists two pairs, with the person first
+in each because `person` is the first label in the declaration.
 
-Who works at the lab? From the two answers above we can pick the one whose
-`org` is `"lab"` and read off its `person`, `"alice"`. We did that selection
-ourselves. The labels tell us how to read each answer. How could we ask
-the language to find the answers for us, keeping `"lab"` in the second
-position of `Works` while leaving the first position open?
+Who works at the lab? From the two answers above we can pick the one
+whose `org` is `"lab"` and read off its `person`, `"alice"`. We did that
+selection ourselves. The labels tell us how to read each answer. How
+could we ask the language to find the answers for us, keeping `"lab"` in
+the second position of `Works` while leaving the first position open?
 -/
 
 end LogicDsl.F0

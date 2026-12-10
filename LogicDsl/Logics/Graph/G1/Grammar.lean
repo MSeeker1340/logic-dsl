@@ -6,8 +6,9 @@ set_option doc.verso.suggestions false
 namespace LogicDsl.G1
 
 /-!
-The declaration names the triple relation and labels its three positions.
-Only a quoted name can occupy the property position of a recorded triple.
+The declaration names the triple relation and labels its three
+positions. Only a quoted name can occupy the property position of a
+recorded triple.
 -/
 declare_syntax_cat g1Node
 syntax str : g1Node

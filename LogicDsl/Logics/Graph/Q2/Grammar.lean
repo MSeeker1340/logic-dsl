@@ -9,8 +9,10 @@ declare_syntax_cat q2Triple
 syntax ident "(" g1Node "," g1Node "," g1Node ")" : q2Triple
 
 declare_syntax_cat q2Definition
-syntax "def" ident "(" ident,* ")" " := " q2Triple (" ∧ " q2Triple)* : q2Definition
-syntax "def" ident "(" ident,* ")" " := " "π" "(" ident,* ")" ident : q2Definition
+syntax "def" ident "(" ident,* ")" " := " q2Triple (" ∧ " q2Triple)* :
+  q2Definition
+syntax "def" ident "(" ident,* ")" " := " "π" "(" ident,* ")" ident :
+  q2Definition
 
 declare_syntax_cat q2Item
 syntax g1Item : q2Item

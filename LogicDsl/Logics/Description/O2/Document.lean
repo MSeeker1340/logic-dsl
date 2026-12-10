@@ -19,7 +19,8 @@ syntax "#check" o2Sentence : o2Item
 syntax (priority := 660) "dsl" "{" (o2Item ";")* "}" : command
 syntax "dsl" &"o2" "{" (o2Item ";")* "}" : command
 
-private def elabDocument (items : Array (TSyntax `o2Item)) : CoreM Unit := do
+private def elabDocument (items : Array (TSyntax `o2Item)) : CoreM Unit
+    := do
   let mut context : Context := {}
   let mut sentences : Array Sentence := #[]
   for item in items do
@@ -32,7 +33,8 @@ private def elabDocument (items : Array (TSyntax `o2Item)) : CoreM Unit := do
       sentences := sentences.push (← elabSentence context source)
     | `(o2Item| #check $source:o2Sentence) =>
       let claim ← elabSentence context source
-      logInfoAt item (if entails sentences.toList claim then "Entailed." else "Not entailed.")
+      logInfoAt item (if entails sentences.toList claim then "Entailed."
+        else "Not entailed.")
     | _ => throwErrorAt item "unrecognized O2 item"
 
 elab_rules : command

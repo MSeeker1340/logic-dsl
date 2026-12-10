@@ -22,7 +22,10 @@ def Pattern.variables (pattern : Pattern) : List String :=
     | .named _ => none
     | .variable name => some name
 
-/-- The output labels can select fewer variables than the original pattern binds. -/
+/--
+The output labels can select fewer variables than the original pattern
+binds.
+-/
 structure Query where
   patterns : List Pattern
   labels : List String

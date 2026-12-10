@@ -37,7 +37,8 @@ works for any list supplied as the witness domain.
 for every choice of facts, domain, and assignment. -/
 def Formula.Equivalent (first second : Formula) : Prop :=
   ∀ (facts : FactSet) (domain : List String) (assignment : Assignment),
-    first.eval facts domain assignment = second.eval facts domain assignment
+    first.eval facts domain assignment = second.eval facts domain
+      assignment
 
 /-!
 To prove the scope law, we need to show that binding the witness
@@ -57,10 +58,13 @@ for the assignments *after* inserting the witness.
 -/
 
 /-- Agreement on the free variables suffices for equal evaluation. -/
-private theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (domain : List String)
+private theorem Formula.eval_eq_of_agree (formula : Formula) (facts :
+    FactSet) (domain : List String)
     (first second : Assignment)
-    (agree : ∀ name ∈ formula.freeVariables, first[name]? = second[name]?) :
-    formula.eval facts domain first = formula.eval facts domain second := by
+    (agree : ∀ name ∈ formula.freeVariables, first[name]? =
+      second[name]?) :
+    formula.eval facts domain first = formula.eval facts domain second
+      := by
   induction formula generalizing first second with
   | «exists» name body ih =>
     simp only [Formula.eval]
@@ -71,13 +75,16 @@ private theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (
     by_cases bound : candidate = name
     · subst candidate
       simp
-    · simp only [Std.ExtHashMap.getElem?_insert, beq_iff_eq, ite_eq_right (Ne.symm bound)]
+    · simp only [Std.ExtHashMap.getElem?_insert, beq_iff_eq,
+      ite_eq_right (Ne.symm bound)]
       apply agree
       exact List.mem_filter.mpr ⟨present, by simpa using bound⟩
   | conj left right leftIH rightIH =>
     simp only [Formula.eval]
-    rw [leftIH first second (fun name present => agree name (List.mem_append_left _ present))]
-    rw [rightIH first second (fun name present => agree name (List.mem_append_right _ present))]
+    rw [leftIH first second (fun name present => agree name
+      (List.mem_append_left _ present))]
+    rw [rightIH first second (fun name present => agree name
+      (List.mem_append_right _ present))]
   | atom a =>
     simp only [Formula.eval]
     congr 1
@@ -89,18 +96,18 @@ private theorem Formula.eval_eq_of_agree (formula : Formula) (facts : FactSet) (
       cases term <;> simp_all [Term.value, List.mapM_cons]
 
 /-!
-If the bound name has no free occurrence in the right conjunct,
-the new binding leaves all its free variables unchanged. The name
-can still occur there under another binder.
+If the bound name has no free occurrence in the right conjunct, the new
+binding leaves all its free variables unchanged. The name can still
+occur there under another binder.
 
-A witness for the left conjunct then works for the combined body,
-and a witness for the combined body still works for the left
-conjunct. Agreement preserves the right conjunct in both directions.
-If the domain is empty, both formulas are false because neither
-existential has a witness.
+A witness for the left conjunct then works for the combined body, and a
+witness for the combined body still works for the left conjunct.
+Agreement preserves the right conjunct in both directions. If the domain
+is empty, both formulas are false because neither existential has a
+witness.
 
-In Lean we prove equality of the two Boolean results by showing that each
-is true exactly when the other is. Rewriting `List.any` with
+In Lean we prove equality of the two Boolean results by showing that
+each is true exactly when the other is. Rewriting `List.any` with
 `List.any_eq_true` gives the witness, its membership in the domain, and
 the successful test. The last two branches rearrange this evidence,
 using the same witness in each direction.
@@ -110,16 +117,20 @@ using the same witness in each direction.
 no free occurrence in the other conjunct. -/
 theorem Formula.move_exists (left right : Formula) (name : String)
     (fresh : name ∉ right.freeVariables) :
-    Formula.Equivalent (.conj (.exists name left) right) (.exists name (.conj left right)) := by
+    Formula.Equivalent (.conj (.exists name left) right) (.exists name
+      (.conj left right)) := by
   intro facts domain assignment
   have independent (value : String) :
-      right.eval facts domain (assignment.insert name value) = right.eval facts domain assignment := by
+      right.eval facts domain (assignment.insert name value) =
+        right.eval facts domain assignment := by
     apply right.eval_eq_of_agree
     intro candidate present
-    have different : candidate ≠ name := fun equal => fresh (equal ▸ present)
+    have different : candidate ≠ name := fun equal => fresh (equal ▸
+      present)
     simp [Std.ExtHashMap.getElem?_insert, Ne.symm different]
   apply Bool.eq_iff_iff.mpr
-  simp only [Formula.eval, Bool.and_eq_true, List.any_eq_true, independent]
+  simp only [Formula.eval, Bool.and_eq_true, List.any_eq_true,
+    independent]
   constructor
   · rintro ⟨⟨value, present, leftHolds⟩, rightHolds⟩
     exact ⟨value, present, leftHolds, rightHolds⟩
@@ -144,29 +155,33 @@ formulas are inequivalent.
 namespace Examples
 
 #eval
-  let facts : FactSet := ({} : FactSet).insert ⟨"Works", ["alice", "lab"]⟩
+  let facts : FactSet := ({} : FactSet).insert ⟨"Works", ["alice",
+    "lab"]⟩
   let facts := facts.insert ⟨"Located", ["clinic", "nz"]⟩
   let domain := activeDomain facts
   let assignment := Assignment.empty.insert "org" "clinic"
-  let employment : Formula := .atom ⟨"Works", [.constant "alice", .variable "org"]⟩
-  let location : Formula := .atom ⟨"Located", [.variable "org", .constant "nz"]⟩
+  let employment : Formula := .atom ⟨"Works", [.constant "alice",
+    .variable "org"]⟩
+  let location : Formula := .atom ⟨"Located", [.variable "org",
+    .constant "nz"]⟩
   let narrow : Formula := .conj (.exists "org" employment) location
   let wide : Formula := .exists "org" (.conj employment location)
-  (narrow.eval facts domain assignment, wide.eval facts domain assignment)
+  (narrow.eval facts domain assignment, wide.eval facts domain
+    assignment)
 
 end Examples
 
 /-!
 The law gives us a step toward writing queries with their existential
-binders up front. Its free-variable condition guards against the
-capture we saw in the counterexample. Moving the binder captures
-the free `org` in the location atom and changes which workplace it tests.
+binders up front. Its free-variable condition guards against the capture
+we saw in the counterexample. Moving the binder captures the free `org`
+in the location atom and changes which workplace it tests.
 
 Q1 lets every variable take any object in the active domain. In
-`Works(value, org) ∧ Located(org, value)`, using one variable asks
-for a person and a country with the same value. Can a relation
-signature tell us that these positions require different kinds of
-objects? That question leads to many-sorted signatures.
+`Works(value, org) ∧ Located(org, value)`, using one variable asks for a
+person and a country with the same value. Can a relation signature tell
+us that these positions require different kinds of objects? That
+question leads to many-sorted signatures.
 -/
 
 end LogicDsl.Q1

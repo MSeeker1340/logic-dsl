@@ -17,7 +17,8 @@ syntax str : r1SelectionOperand
 declare_syntax_cat r1Expr
 syntax ident : r1Expr
 syntax "(" r1Expr ")" : r1Expr
-syntax:70 "σ" "(" r1SelectionOperand " = " r1SelectionOperand ")" r1Expr:70 : r1Expr
+syntax:70 "σ" "(" r1SelectionOperand " = " r1SelectionOperand ")"
+  r1Expr:70 : r1Expr
 syntax:70 "π" "(" ident,* ")" r1Expr:70 : r1Expr
 syntax:80 r1Expr:80 "⁺" : r1Expr
 syntax:60 r1Expr:60 " · " r1Expr:61 : r1Expr

@@ -19,7 +19,8 @@ open LogicDsl.Utilities (distinctNames)
 def elabBinders (binders : Array Ident) : CoreM (List String) :=
   distinctNames binders fun name => m!"duplicate rule binder '{name}'"
 
-private def elabBody (context : Q1.FormulaContext) (source : TSyntax `d1Body) :
+private def elabBody (context : Q1.FormulaContext) (source : TSyntax
+    `d1Body) :
     CoreM (List Q1.Atom) := do
   match source with
   | `(d1Body| $atom:q1Atom) => return [← Q1.elabAtom context atom]
@@ -34,9 +35,13 @@ decreasing_by
     · assumption
     · decide
 
-/-- Elaborate a positive rule against the signatures visible at this item. -/
-def elabRule (signatures : F0.Context) (source : TSyntax `d1Rule) : CoreM Rule := do
-  let `(d1Rule| $[∀ $binders:ident*,]? $body:d1Body → $head:q1Atom) := source
+/--
+Elaborate a positive rule against the signatures visible at this item.
+-/
+def elabRule (signatures : F0.Context) (source : TSyntax `d1Rule) :
+    CoreM Rule := do
+  let `(d1Rule| $[∀ $binders:ident*,]? $body:d1Body → $head:q1Atom) :=
+    source
     | throwErrorAt source "expected a positive rule"
   let binders := binders.getD #[]
   let scope ← elabBinders binders

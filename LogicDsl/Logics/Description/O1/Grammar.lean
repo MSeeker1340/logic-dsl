@@ -17,8 +17,9 @@ syntax:60 "∃ " ident "." o1Concept:60 : o1Concept
 syntax:60 "∀ " ident "." o1Concept:60 : o1Concept
 
 /-!
-Lean reads a dotted pair such as `Works.Organization` as a single identifier.
-The compact productions let elaboration resolve its two names separately.
+Lean reads a dotted pair such as `Works.Organization` as a single
+identifier. The compact productions let elaboration resolve its two
+names separately.
 -/
 
 syntax:60 "∃ " ident : o1Concept

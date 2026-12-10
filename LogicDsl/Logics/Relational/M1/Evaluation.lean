@@ -15,8 +15,11 @@ structure Model where
   domain : List String
   relations : R1.Instance
 
-/-- Truth of a formula in one candidate model under a variable assignment. -/
-def Formula.eval (model : Model) (assignment : Q1.Assignment) : Formula → Bool
+/--
+Truth of a formula in one candidate model under a variable assignment.
+-/
+def Formula.eval (model : Model) (assignment : Q1.Assignment) : Formula
+    → Bool
   | .member terms relation =>
     match terms.mapM (Q1.Term.value assignment) with
     | some tuple => (relation.eval model.relations).contains tuple
@@ -26,12 +29,17 @@ def Formula.eval (model : Model) (assignment : Q1.Assignment) : Formula → Bool
     | some lhs, some rhs => lhs == rhs
     | _, _ => false
   | .neg body => !body.eval model assignment
-  | .conj left right => left.eval model assignment && right.eval model assignment
-  | .disj left right => left.eval model assignment || right.eval model assignment
-  | .implies premise conclusion => !premise.eval model assignment || conclusion.eval model assignment
+  | .conj left right => left.eval model assignment && right.eval model
+    assignment
+  | .disj left right => left.eval model assignment || right.eval model
+    assignment
+  | .implies premise conclusion => !premise.eval model assignment ||
+    conclusion.eval model assignment
   | .exists binder body =>
-    model.domain.any fun atom => body.eval model (assignment.insert binder atom)
+    model.domain.any fun atom => body.eval model (assignment.insert
+      binder atom)
   | .forall binder body =>
-    model.domain.all fun atom => body.eval model (assignment.insert binder atom)
+    model.domain.all fun atom => body.eval model (assignment.insert
+      binder atom)
 
 end LogicDsl.M1

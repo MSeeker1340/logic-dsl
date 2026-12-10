@@ -6,11 +6,11 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-We can build an F0 atom by hand, and our parser can read
-`Works("alice", "lab")`. How do we get the same `GroundAtom` from the
-syntax tree the parser gives us? We call this translation *elaboration*.
-For a declaration, we recover the relation name and ordered labels to build
-a `Signature`. For an atom, we read the object names from its string
+We can build an F0 atom by hand, and our parser can read `Works("alice",
+"lab")`. How do we get the same `GroundAtom` from the syntax tree the
+parser gives us? We call this translation *elaboration*. For a
+declaration, we recover the relation name and ordered labels to build a
+`Signature`. For an atom, we read the object names from its string
 literals and use the declared signature to check the argument count.
 -/
 
@@ -21,34 +21,39 @@ open Lean
 /-!
 `Utilities.identifierName` reads the author's spelling from a Lean
 identifier, discarding the scope marks that Lean uses for its own names.
-`Utilities.distinctNames` reads labels in the order they were written and
-reports a duplicate at its second occurrence. Each label will identify
-one field in a query answer, so the positions need distinct labels.
-The Utilities appendix gives both implementations.
+`Utilities.distinctNames` reads labels in the order they were written
+and reports a duplicate at its second occurrence. Each label will
+identify one field in a query answer, so the positions need distinct
+labels. The Utilities appendix gives both implementations.
 
 In the quotation pattern below, the category before the bar selects the
 grammar. The pattern after the bar describes a declaration in that
 grammar. Matching it against `def Works(person, org)` binds `$relation`
 to the identifier `Works` and `$labels` to the separated list of labels.
 The call to `getElems` extracts the label nodes in order, skipping the
-commas. The captures retain their source locations, so `throwErrorAt relation`
-can point to the name if a second declaration tries to reuse it.
+commas. The captures retain their source locations, so `throwErrorAt
+relation` can point to the name if a second declaration tries to reuse
+it.
 -/
 
 open LogicDsl.Utilities (identifierName distinctNames)
 
-/-- The context extended with the parsed declaration. The backtick in the input type
-names the grammar category. Here `TSyntax` carries a tree tagged as an `f0Decl`.
-We use `CoreM` here so that Lean can report an error at the offending name.
-On success the result is the extended F0 declaration context. -/
-def elabDeclaration (context : Context) (source : TSyntax `f0Decl) : CoreM Context := do
+/-- The context extended with the parsed declaration. The backtick in
+the input type names the grammar category. Here `TSyntax` carries a tree
+tagged as an `f0Decl`. We use `CoreM` here so that Lean can report an
+error at the offending name. On success the result is the extended F0
+declaration context. -/
+def elabDeclaration (context : Context) (source : TSyntax `f0Decl) :
+    CoreM Context := do
   match source with
   | `(f0Decl| def $relation:ident ($labels:ident,*)) =>
     let name := identifierName relation
-    -- Label order determines position. A duplicate is reported at its second occurrence.
+    -- Label order determines position. A duplicate is reported at its
+    -- second occurrence.
     let positionLabels ← distinctNames labels.getElems fun position =>
       m!"duplicate position label '{position}' in relation '{name}'"
-    let signature : Signature := { name := name, labels := positionLabels }
+    let signature : Signature := { name := name, labels :=
+      positionLabels }
     match context.declare signature with
     | .ok extended => return extended
     -- The duplicate-name error points to the offending identifier.
@@ -57,8 +62,8 @@ def elabDeclaration (context : Context) (source : TSyntax `f0Decl) : CoreM Conte
 
 /-!
 In the example below the quotation appears to the right of `←`. Used as
-an expression, it builds the parsed declaration that the pattern above takes
-apart. Which signature should a lookup of `Works` return?
+an expression, it builds the parsed declaration that the pattern above
+takes apart. Which signature should a lookup of `Works` return?
 -/
 
 namespace Examples
@@ -73,8 +78,12 @@ def employmentContext : CoreM Context := do
 
 end Examples
 
-/-- Look up the written relation name and report a missing signature at that name. -/
-def lookupRelation (context : Context) (relation : Ident) : CoreM Signature := do
+/--
+Look up the written relation name and report a missing signature at that
+name.
+-/
+def lookupRelation (context : Context) (relation : Ident) : CoreM
+    Signature := do
   let name := identifierName relation
   -- A missing signature produces a diagnostic at the relation name.
   let some signature := context[name]?
@@ -82,9 +91,12 @@ def lookupRelation (context : Context) (relation : Ident) : CoreM Signature := d
   return signature
 
 /-- An arity check against the declared signature. -/
-def checkArity (signature : Signature) (source : Syntax) (argumentCount : Nat) : CoreM Unit := do
+def checkArity (signature : Signature) (source : Syntax) (argumentCount
+    : Nat) : CoreM Unit := do
   unless argumentCount == signature.labels.length do
-    throwErrorAt source "relation '{signature.name}' expects {signature.labels.length} arguments, got {argumentCount}"
+    throwErrorAt source
+      (m!"relation '{signature.name}' expects " ++
+       m!"{signature.labels.length} arguments, got {argumentCount}")
 
 /-!
 In `Works("alice", "lab")` the arguments are string literals. Each one
@@ -94,7 +106,8 @@ value from each one. For `Works("alice")` this gives just one name.
 We build the atom only when the count agrees with the signature.
 -/
 
-def elabAtom (context : Context) (source : TSyntax `f0Atom) : CoreM GroundAtom := do
+def elabAtom (context : Context) (source : TSyntax `f0Atom) : CoreM
+    GroundAtom := do
   match source with
   | `(f0Atom| $relation:ident ($arguments:str,*)) =>
     let signature ← lookupRelation context relation
@@ -145,15 +158,15 @@ at the relevant source node.
 
 Each function matches the syntax forms it handles, extracts their parts,
 and uses them to build an F0 value. What should the caller receive?
-`elabDeclaration` builds a `Signature` and returns the extended `Context`
-so later items can use it. `elabAtom` consults that context and returns
-the checked `GroundAtom`. The top-level `elabDocument`
-uses both results as it works through the items of a block.
+`elabDeclaration` builds a `Signature` and returns the extended
+`Context` so later items can use it. `elabAtom` consults that context
+and returns the checked `GroundAtom`. The top-level `elabDocument` uses
+both results as it works through the items of a block.
 
 The last example shows that the written atom elaborates to the one we
-built by hand. The arity check tells us that this claim makes sense. To decide
-whether it is true, we need to know which tuples belong to `Works`.
-That leads to the meaning of recording and checking a fact.
+built by hand. The arity check tells us that this claim makes sense. To
+decide whether it is true, we need to know which tuples belong to
+`Works`. That leads to the meaning of recording and checking a fact.
 -/
 
 end LogicDsl.F0

@@ -13,7 +13,8 @@ open LogicDsl.Utilities (identifierName)
 
 syntax "dsl" &"v1" "{" (v1Item ";")* "}" : command
 
-private def elabItem (context : Context) (item : TSyntax `v1Item) : CoreM Context := do
+private def elabItem (context : Context) (item : TSyntax `v1Item) :
+    CoreM Context := do
   match item with
   | `(v1Item| $source:g1Item) =>
     if let some name := G1.declaredName source then
@@ -24,7 +25,8 @@ private def elabItem (context : Context) (item : TSyntax `v1Item) : CoreM Contex
     let name := identifierName target
     let some predicate := context.predicates[name]?
       | throwErrorAt target "unknown validation predicate '{name}'"
-    logInfoAt item (G1.formatAnswers predicate.parameters (predicate.violations context.input.graph))
+    logInfoAt item (G1.formatAnswers predicate.parameters
+      (predicate.violations context.input.graph))
     return context
   | _ => throwErrorAt item "unrecognized V1 item"
 

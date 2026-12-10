@@ -2,7 +2,10 @@ set_option doc.verso true
 
 namespace LogicDsl.O1
 
-/-- A concept describes a subset of the domain. A role name labels a binary relation. -/
+/--
+A concept describes a subset of the domain. A role name labels a binary
+relation.
+-/
 inductive Concept where
   | named (name : String)
   | top
@@ -14,7 +17,9 @@ inductive Concept where
   | all (role : String) (filler : Concept)
   deriving Repr, BEq
 
-/-- Every member of the sub-concept must also belong to the super-concept. -/
+/--
+Every member of the sub-concept must also belong to the super-concept.
+-/
 structure Inclusion where
   sub : Concept
   sup : Concept

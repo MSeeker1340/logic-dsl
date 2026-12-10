@@ -5,8 +5,8 @@ set_option doc.verso.suggestions false
 
 /-!
 The document context includes declarations such as `def Person : Sort;`
-and `def alice : Person;`. A relation header or existential may supply
-a variable's sort. The grammar also admits unannotated binders whose sorts
+and `def alice : Person;`. A relation header or existential may supply a
+variable's sort. The grammar also admits unannotated binders whose sorts
 can be inferred from the formula.
 -/
 
@@ -30,7 +30,8 @@ syntax:35 q1sFormula:36 " ∧ " q1sFormula:35 : q1sFormula
 syntax "∃ " q1sBinder+ ", " q1sFormula:0 : q1sFormula
 
 declare_syntax_cat q1sRelationDecl
-syntax "def" ident "(" q1sParameter,* ")" (" := " q1sFormula)? : q1sRelationDecl
+syntax "def" ident "(" q1sParameter,* ")" (" := " q1sFormula)? :
+  q1sRelationDecl
 declare_syntax_cat q1sFact
 syntax ident "(" ident,* ")" : q1sFact
 
@@ -43,7 +44,8 @@ syntax "#check" q1sFormula : q1sItem
 syntax "#query" ident : q1sItem
 
 /-!
-When another fragment is imported, keep its parser for documents it already accepts.
+When another fragment is imported, keep its parser for documents it
+already accepts.
 -/
 
 syntax (priority := low) "dsl" "{" (q1sItem ";")* "}" : command

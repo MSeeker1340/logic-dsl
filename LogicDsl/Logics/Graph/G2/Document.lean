@@ -11,19 +11,23 @@ open Lean Elab Command
 
 syntax "dsl" &"g2" "{" (g2Item ";")* "}" : command
 
-private def elabItem (context : Context) (item : TSyntax `g2Item) : CoreM Context := do
+private def elabItem (context : Context) (item : TSyntax `g2Item) :
+    CoreM Context := do
   match item with
   | `(g2Item| $source:g1Input) =>
     return { context with input := ← G1.elabInput context.input source }
   | `(g2Item| $source:g2Assertion) =>
-    return { context with assertions := context.assertions.insert (← elabAssertion context.input source) }
+    return { context with assertions := context.assertions.insert (←
+      elabAssertion context.input source) }
   | `(g2Item| #check $source:g1Triple) =>
     let triple ← G1.elabTriple context.input source
-    logInfoAt item (toString ((materialize context.ontology).contains (.triple triple)))
+    logInfoAt item (toString ((materialize context.ontology).contains
+      (.triple triple)))
     return context
   | `(g2Item| #check $source:g2Assertion) =>
     let assertion ← elabAssertion context.input source
-    logInfoAt item (toString ((materialize context.ontology).contains assertion))
+    logInfoAt item (toString ((materialize context.ontology).contains
+      assertion))
     return context
   | _ => throwErrorAt item "unrecognized G2 item"
 
@@ -32,8 +36,8 @@ elab_rules : command
     let _ ← items.foldlM elabItem ({} : Context)
 
 /-!
-The recorded edge with property `"subclass"` is an ordinary edge.
-The subclass statement that follows gives the instance its broader class.
+The recorded edge with property `"subclass"` is an ordinary edge. The
+subclass statement that follows gives the instance its broader class.
 The last check needs both the subproperty and range statements.
 -/
 dsl g2 {

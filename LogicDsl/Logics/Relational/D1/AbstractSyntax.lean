@@ -10,14 +10,19 @@ under one assignment. Its premises form a conjunction of atoms.
 
 namespace LogicDsl.D1
 
-/-- A positive rule with one conclusion. All variable names are local to the rule. -/
+/--
+A positive rule with one conclusion. All variable names are local to the
+rule.
+-/
 structure Rule where
   binders : List String
   premises : List Q1.Atom
   head : Q1.Atom
   deriving Repr
 
-/-- The atoms whose constants contribute to the rule's program domain. -/
+/--
+The atoms whose constants contribute to the rule's program domain.
+-/
 def Rule.atoms (rule : Rule) : List Q1.Atom :=
   rule.head :: rule.premises
 

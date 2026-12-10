@@ -23,7 +23,8 @@ inductive Formula where
 
 /-- Literal names that must have a place in the domain. -/
 def Formula.constants : Formula → List String
-  | .member arguments relation => arguments.filterMap literal ++ relation.constants
+  | .member arguments relation => arguments.filterMap literal ++
+    relation.constants
   | .equal left right => [left, right].filterMap literal
   | .neg body | .exists _ body | .forall _ body => body.constants
   | .conj left right | .disj left right | .implies left right =>

@@ -18,7 +18,8 @@ syntax "#check" o1Inclusion : o1Item
 syntax (priority := 670) "dsl" "{" (o1Item ";")* "}" : command
 syntax "dsl" &"o1" "{" (o1Item ";")* "}" : command
 
-private def elabDocument (items : Array (TSyntax `o1Item)) : CoreM Unit := do
+private def elabDocument (items : Array (TSyntax `o1Item)) : CoreM Unit
+    := do
   let mut context : Context := {}
   let mut axioms : Array Inclusion := #[]
   for item in items do
@@ -29,7 +30,8 @@ private def elabDocument (items : Array (TSyntax `o1Item)) : CoreM Unit := do
       axioms := axioms.push (← elabInclusion context source)
     | `(o1Item| #check $source:o1Inclusion) =>
       let claim ← elabInclusion context source
-      logInfoAt item (if entails axioms.toList claim then "Entailed." else "Not entailed.")
+      logInfoAt item (if entails axioms.toList claim then "Entailed."
+        else "Not entailed.")
     | _ => throwErrorAt item "unrecognized O1 item"
 
 elab_rules : command

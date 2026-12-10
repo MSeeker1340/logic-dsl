@@ -14,7 +14,8 @@ namespace LogicDsl.D2
 
 open Lean
 
-private def elabLiteral (context : Q1.FormulaContext) (source : TSyntax `d2Literal) :
+private def elabLiteral (context : Q1.FormulaContext) (source : TSyntax
+    `d2Literal) :
     CoreM (List Q1.Atom × List Q1.Atom) := do
   match source with
   | `(d2Literal| $atom:q1Atom) =>
@@ -23,7 +24,8 @@ private def elabLiteral (context : Q1.FormulaContext) (source : TSyntax `d2Liter
     return ([], [← Q1.elabAtom context atom])
   | _ => throwErrorAt source "expected an atom or a negated atom"
 
-private def elabBody (context : Q1.FormulaContext) (source : TSyntax `d2Body) :
+private def elabBody (context : Q1.FormulaContext) (source : TSyntax
+    `d2Body) :
     CoreM (List Q1.Atom × List Q1.Atom) := do
   match source with
   | `(d2Body| $literal:d2Literal) =>
@@ -31,7 +33,8 @@ private def elabBody (context : Q1.FormulaContext) (source : TSyntax `d2Body) :
   | `(d2Body| $literal:d2Literal ∧ $rest:d2Body) =>
     let (positive, negative) ← elabLiteral context literal
     let (remainingPositive, remainingNegative) ← elabBody context rest
-    return (positive ++ remainingPositive, negative ++ remainingNegative)
+    return (positive ++ remainingPositive, negative ++
+      remainingNegative)
   | _ => throwErrorAt source "expected a nonempty sequence of literals"
 termination_by sizeOf source.raw
 decreasing_by
@@ -41,8 +44,10 @@ decreasing_by
     · decide
 
 /-- Elaborate a rule with positive and negated premises. -/
-def elabRule (signatures : F0.Context) (source : TSyntax `d2Rule) : CoreM Rule := do
-  let `(d2Rule| $[∀ $binders:ident*,]? $body:d2Body → $head:q1Atom) := source
+def elabRule (signatures : F0.Context) (source : TSyntax `d2Rule) :
+    CoreM Rule := do
+  let `(d2Rule| $[∀ $binders:ident*,]? $body:d2Body → $head:q1Atom) :=
+    source
     | throwErrorAt source "expected a stratified Datalog rule"
   let binders := binders.getD #[]
   let scope ← D1.elabBinders binders

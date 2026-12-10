@@ -16,9 +16,9 @@ these with the same predicate and argument count, `unifyAtoms` turns
 each pair of corresponding arguments into an equation.
 
 `unify` takes those equations and the substitution found so far.
-*Unification* means extending that substitution so the two sides of every
-equation become equal. `some substitution` gives the updated replacements.
-`none` reports that the equations have no solution.
+*Unification* means extending that substitution so the two sides of
+every equation become equal. `some substitution` gives the updated
+replacements. `none` reports that the equations have no solution.
 -/
 
 namespace LogicDsl.P1
@@ -28,9 +28,9 @@ The two `Member` atoms each have an `x`. One came from applying the
 `Listed` rule, and the other belongs to the membership clause. A
 `Variable` pairs a name with a scope number to distinguish them. The
 query uses `0`. Along a branch, each clause application takes the next
-number (`1`, `2`, and so on), including repeated uses of the same clause.
-The head and premises of an application share that number. Separate
-branches can reuse numbers because their bindings are separate.
+number (`1`, `2`, and so on), including repeated uses of the same
+clause. The head and premises of an application share that number.
+Separate branches can reuse numbers because their bindings are separate.
 -/
 
 /-- A variable identity within a search branch. -/
@@ -64,27 +64,32 @@ def Substitution.empty : Substitution :=
   pure
 
 /-!
-A binding `v ↦ value` says to replace `v` with `value`.
-`replaceVariable v value` does just that, returning `pure` of the input
-for every other variable. To add the binding to `s`, `Substitution.bind`
-returns a function whose `do` block visits the variables in `s other`
-and applies the new binding to each one. The monad's associativity law
-equates applying this composed function with applying the old and new
+A binding `v ↦ value` says to replace `v` with `value`. `replaceVariable
+v value` does just that, returning `pure` of the input for every other
+variable. To add the binding to `s`, `Substitution.bind` returns a
+function whose `do` block visits the variables in `s other` and applies
+the new binding to each one. The monad's associativity law equates
+applying this composed function with applying the old and new
 replacements in order.
 
 The solver keeps each replacement fully rewritten. Any variable in a
 returned term is still unbound, meaning that the function returns it as
 `pure` of that variable. When the solver adds a binding, it has already
-applied the earlier bindings to the new term and checked for an occurrence
-of the variable itself.
+applied the earlier bindings to the new term and checked for an
+occurrence of the variable itself.
 -/
 
-private def replaceVariable (id : Variable) (value : Term Variable) (other : Variable) :
+private def replaceVariable (id : Variable) (value : Term Variable)
+    (other : Variable) :
     Term Variable :=
   if other == id then value else pure other
 
-/-- Compose the current substitution with one binding for an unbound variable. -/
-private def Substitution.bind (substitution : Substitution) (id : Variable)
+/--
+Compose the current substitution with one binding for an unbound
+variable.
+-/
+private def Substitution.bind (substitution : Substitution) (id :
+    Variable)
     (value : Term Variable) : Substitution :=
   fun other => do
     let var ← substitution other
@@ -100,7 +105,8 @@ variables in the left and right terms separately.
 
 private abbrev Equation := Term Variable × Term Variable
 
-private def rewriteEquations (replace : Variable → Term Variable) (equations : List Equation) :
+private def rewriteEquations (replace : Variable → Term Variable)
+    (equations : List Equation) :
     List Equation :=
   equations.map fun (left, right) =>
     let updatedLeft := do
@@ -121,23 +127,25 @@ substitution and the equations to solve next. Its cases are:
 
 - Drop an equation between the same variable or between equal literals.
 - For another equation with a variable on either side, try binding it to
-  the other term. The *occurs-check* rejects `x = box(x)` because a finite
-  term cannot contain itself inside a box. After a successful check,
-  compose the substitution with the new binding and apply it to the
-  remaining equations.
+  the other term. The *occurs-check* rejects `x = box(x)` because a
+  finite term cannot contain itself inside a box. After a successful
+  check, compose the substitution with the new binding and apply it to
+  the remaining equations.
 - For constructor applications with the same name and argument count,
   pair their arguments and put those equations at the front of the list.
 - Return `none` if the terms cannot be made equal.
 -/
 
-private def solveEquation (substitution : Substitution) (left right : Term Variable)
+private def solveEquation (substitution : Substitution) (left right :
+    Term Variable)
     (rest : List Equation) : Option (Substitution × List Equation) :=
   match left, right with
   | .variable id, value
   | value, .variable id =>
     if isSelfEquation id value then some (substitution, rest)
     else if id ∈ value.variables then none
-    else some (substitution.bind id value, rewriteEquations (replaceVariable id value) rest)
+    else some (substitution.bind id value, rewriteEquations
+      (replaceVariable id value) rest)
   | .literal a, .literal b =>
     if a == b then some (substitution, rest) else none
   | .constructor f args, .constructor g others =>
@@ -177,9 +185,9 @@ only in the proof.
 - A binding removes the variable it binds. The replacement gets its
   variables from the equation being solved, and the occurs-check keeps
   the bound variable out. `mem_variables_substitute` and
-  `mem_variables_rewrite` track those occurrences for `bindingVariables_lt`.
-  `eraseDups_length_lt_of_missing` turns the disappearing variable into
-  a strict decrease in the count.
+  `mem_variables_rewrite` track those occurrences for
+  `bindingVariables_lt`. `eraseDups_length_lt_of_missing` turns the
+  disappearing variable into a strict decrease in the count.
 - Dropping or splitting an equation uses a subset of the old variables.
   Dropping it shrinks the list. When splitting, `sizeOf_zip_append_le`
   bounds the size of the paired arguments, and removing the enclosing
@@ -187,10 +195,13 @@ only in the proof.
   combines the variable bound and the size decrease.
 -/
 
-private def equationVariables (equations : List Equation) : List Variable :=
-  equations.flatMap fun (left, right) => left.variables ++ right.variables
+private def equationVariables (equations : List Equation) : List
+    Variable :=
+  equations.flatMap fun (left, right) => left.variables ++
+    right.variables
 
-private noncomputable abbrev equationMeasure (equations : List Equation) : Nat × Nat :=
+private noncomputable abbrev equationMeasure (equations : List Equation)
+    : Nat × Nat :=
   ((equationVariables equations).eraseDups.length, sizeOf equations)
 
 private theorem nodup_eraseDups [BEq α] [LawfulBEq α] (items : List α) :
@@ -204,17 +215,22 @@ termination_by items.length
 decreasing_by
   exact Nat.lt_succ_of_le (List.length_filter_le _ _)
 
-private theorem mem_variables_substitute (term : Term Variable) {replace : Variable → Term Variable}
-    {id : Variable} (member : id ∈ (term.substitute replace).variables) :
+private theorem mem_variables_substitute (term : Term Variable) {replace
+    : Variable → Term Variable}
+    {id : Variable} (member : id ∈ (term.substitute replace).variables)
+      :
     ∃ original ∈ term.variables, id ∈ (replace original).variables := by
   match term with
   | .variable original =>
-    exact ⟨original, by simp [Term.variables], by simpa [Term.substitute] using member⟩
+    exact ⟨original, by simp [Term.variables], by simpa
+      [Term.substitute] using member⟩
   | .literal _ => simp [Term.substitute, Term.variables] at member
   | .constructor name args =>
-    simp only [Term.substitute, Term.variables, List.flatMap_map, List.mem_flatMap] at member ⊢
+    simp only [Term.substitute, Term.variables, List.flatMap_map,
+      List.mem_flatMap] at member ⊢
     obtain ⟨argument, inArgs, inResult⟩ := member
-    obtain ⟨original, inArgument, inReplacement⟩ := mem_variables_substitute argument inResult
+    obtain ⟨original, inArgument, inReplacement⟩ :=
+      mem_variables_substitute argument inResult
     exact ⟨original, ⟨argument, inArgs, inArgument⟩, inReplacement⟩
 termination_by sizeOf term
 decreasing_by
@@ -222,20 +238,30 @@ decreasing_by
   simp only [Term.constructor.sizeOf_spec]
   omega
 
-private theorem mem_variables_rewrite {equations : List Equation} {replace : Variable → Term Variable}
-    {id : Variable} (member : id ∈ equationVariables (rewriteEquations replace equations)) :
-    ∃ original ∈ equationVariables equations, id ∈ (replace original).variables := by
-  simp only [equationVariables, rewriteEquations, List.flatMap_map, List.mem_flatMap,
+private theorem mem_variables_rewrite {equations : List Equation}
+    {replace : Variable → Term Variable}
+    {id : Variable} (member : id ∈ equationVariables (rewriteEquations
+      replace equations)) :
+    ∃ original ∈ equationVariables equations, id ∈ (replace
+      original).variables := by
+  simp only [equationVariables, rewriteEquations, List.flatMap_map,
+    List.mem_flatMap,
     List.mem_append] at member ⊢
   obtain ⟨⟨left, right⟩, inEquations, inResult⟩ := member
   rcases inResult with fromLeft | fromRight
-  · obtain ⟨original, inLeft, inReplacement⟩ := mem_variables_substitute left fromLeft
-    exact ⟨original, ⟨(left, right), inEquations, .inl inLeft⟩, inReplacement⟩
-  · obtain ⟨original, inRight, inReplacement⟩ := mem_variables_substitute right fromRight
-    exact ⟨original, ⟨(left, right), inEquations, .inr inRight⟩, inReplacement⟩
+  · obtain ⟨original, inLeft, inReplacement⟩ :=
+      mem_variables_substitute left fromLeft
+    exact ⟨original, ⟨(left, right), inEquations, .inl inLeft⟩,
+      inReplacement⟩
+  · obtain ⟨original, inRight, inReplacement⟩ :=
+    mem_variables_substitute right fromRight
+    exact ⟨original, ⟨(left, right), inEquations, .inr inRight⟩,
+      inReplacement⟩
 
-private theorem eraseDups_length_lt_of_missing {before after : List Variable} {id : Variable}
-    (present : id ∈ before) (removed : id ∉ after) (subset : after ⊆ before) :
+private theorem eraseDups_length_lt_of_missing {before after : List
+    Variable} {id : Variable}
+    (present : id ∈ before) (removed : id ∉ after) (subset : after ⊆
+      before) :
     after.eraseDups.length < before.eraseDups.length := by
   have contained : after.eraseDups ⊆ before.eraseDups.erase id := by
     intro other member
@@ -248,28 +274,38 @@ private theorem eraseDups_length_lt_of_missing {before after : List Variable} {i
   have positive := List.length_pos_of_mem present'
   omega
 
-private theorem bindingVariables_lt (id : Variable) (value : Term Variable)
-    (rest before : List Equation) (present : id ∈ equationVariables before)
+private theorem bindingVariables_lt (id : Variable) (value : Term
+    Variable)
+    (rest before : List Equation) (present : id ∈ equationVariables
+      before)
     (valueSubset : value.variables ⊆ equationVariables before)
     (restSubset : equationVariables rest ⊆ equationVariables before)
     (absent : id ∉ value.variables) :
-    (equationVariables (rewriteEquations (replaceVariable id value) rest)).eraseDups.length <
+    (equationVariables (rewriteEquations (replaceVariable id value)
+      rest)).eraseDups.length <
       (equationVariables before).eraseDups.length := by
   have retained {other : Variable}
-      (member : other ∈ equationVariables (rewriteEquations (replaceVariable id value) rest)) :
+      (member : other ∈ equationVariables (rewriteEquations
+        (replaceVariable id value) rest)) :
       other ∈ equationVariables before ∧ other ≠ id := by
-    obtain ⟨original, oldMember, newMember⟩ := mem_variables_rewrite member
+    obtain ⟨original, oldMember, newMember⟩ := mem_variables_rewrite
+      member
     by_cases same : original = id
     · simp [replaceVariable, same] at newMember
-      exact ⟨valueSubset newMember, fun equal => absent (equal ▸ newMember)⟩
-    · simp [replaceVariable, same, Pure.pure, Term.variables] at newMember
+      exact ⟨valueSubset newMember, fun equal => absent (equal ▸
+        newMember)⟩
+    · simp [replaceVariable, same, Pure.pure, Term.variables]
+        at newMember
       subst other
       exact ⟨restSubset oldMember, same⟩
-  exact eraseDups_length_lt_of_missing present (fun member => (retained member).2 rfl)
+  exact eraseDups_length_lt_of_missing present (fun member =>
+    (retained member).2 rfl)
     (fun {_} member => (retained member).1)
 
-private theorem sizeOf_zip_append_le (left right : List (Term Variable)) (rest : List Equation) :
-    sizeOf (left.zip right ++ rest) ≤ sizeOf left + sizeOf right + sizeOf rest := by
+private theorem sizeOf_zip_append_le (left right : List (Term Variable))
+    (rest : List Equation) :
+    sizeOf (left.zip right ++ rest) ≤ sizeOf left + sizeOf right +
+      sizeOf rest := by
   induction left generalizing right with
   | nil => simp
   | cons leftHead leftTail ih =>
@@ -277,36 +313,48 @@ private theorem sizeOf_zip_append_le (left right : List (Term Variable)) (rest :
     | nil => simp
     | cons rightHead rightTail =>
       have bound := ih rightTail
-      simp only [List.zip_cons_cons, List.cons_append, List.cons.sizeOf_spec, Prod.mk.sizeOf_spec]
+      simp only [List.zip_cons_cons, List.cons_append,
+        List.cons.sizeOf_spec, Prod.mk.sizeOf_spec]
       omega
 
-private theorem equationMeasure_lt_of_subset {after before : List Equation}
+private theorem equationMeasure_lt_of_subset {after before : List
+    Equation}
     (subset : equationVariables after ⊆ equationVariables before)
     (smaller : sizeOf after < sizeOf before) :
-    Prod.Lex (· < ·) (· < ·) (equationMeasure after) (equationMeasure before) := by
-  have contained : (equationVariables after).eraseDups ⊆ (equationVariables before).eraseDups := by
+    Prod.Lex (· < ·) (· < ·) (equationMeasure after) (equationMeasure
+      before) := by
+  have contained : (equationVariables after).eraseDups ⊆
+    (equationVariables before).eraseDups := by
     intro id member
     exact List.mem_eraseDups.mpr (subset (List.mem_eraseDups.mp member))
-  have lengthBound := (nodup_eraseDups (equationVariables after)).length_le_of_subset contained
+  have lengthBound := (nodup_eraseDups (equationVariables
+    after)).length_le_of_subset contained
   rcases Nat.lt_or_eq_of_le lengthBound with fewer | same
   · exact Prod.Lex.left _ _ fewer
   · unfold equationMeasure
     rw [same]
     exact Prod.Lex.right _ smaller
 
-private theorem equationVariables_tail_subset (head : Equation) (rest : List Equation) :
+private theorem equationVariables_tail_subset (head : Equation) (rest :
+    List Equation) :
     equationVariables rest ⊆ equationVariables (head :: rest) := by
   simpa only [equationVariables, List.flatMap_cons] using
-    List.subset_append_right (head.1.variables ++ head.2.variables) (equationVariables rest)
+    List.subset_append_right (head.1.variables ++ head.2.variables)
+      (equationVariables rest)
 
-private theorem equationVariables_decompose_subset (f g : String) (left right : List (Term Variable))
-    (rest : List Equation) : equationVariables (left.zip right ++ rest) ⊆
-      equationVariables ((Term.constructor f left, Term.constructor g right) :: rest) := by
+private theorem equationVariables_decompose_subset (f g : String) (left
+    right : List (Term Variable))
+    (rest : List Equation) : equationVariables (left.zip right ++ rest)
+      ⊆
+      equationVariables ((Term.constructor f left, Term.constructor g
+        right) :: rest) := by
   intro id member
-  simp only [equationVariables, List.flatMap_append, List.mem_append] at member
+  simp only [equationVariables, List.flatMap_append,
+    List.mem_append] at member
   rw [equationVariables, List.flatMap_cons, List.mem_append]
   rcases member with paired | inRest
-  · obtain ⟨⟨leftTerm, rightTerm⟩, inZip, inPair⟩ := List.mem_flatMap.mp paired
+  · obtain ⟨⟨leftTerm, rightTerm⟩, inZip, inPair⟩ :=
+      List.mem_flatMap.mp paired
     have sides := List.of_mem_zip inZip
     apply Or.inl
     simp only [List.mem_append, Term.variables, List.mem_flatMap]
@@ -315,10 +363,13 @@ private theorem equationVariables_decompose_subset (f g : String) (left right : 
       (fun fromRight => .inr ⟨rightTerm, sides.2, fromRight⟩)
   · exact Or.inr inRest
 
-private theorem solveEquation_decreases {substitution updated : Substitution}
+private theorem solveEquation_decreases {substitution updated :
+    Substitution}
     {left right : Term Variable} {rest pending : List Equation}
-    (step : solveEquation substitution left right rest = some (updated, pending)) :
-    Prod.Lex (· < ·) (· < ·) (equationMeasure pending) (equationMeasure ((left, right) :: rest)) := by
+    (step : solveEquation substitution left right rest = some (updated,
+      pending)) :
+    Prod.Lex (· < ·) (· < ·) (equationMeasure pending) (equationMeasure
+      ((left, right) :: rest)) := by
   unfold solveEquation at step
   split at step <;> try contradiction
   all_goals split at step <;> try contradiction
@@ -328,18 +379,22 @@ private theorem solveEquation_decreases {substitution updated : Substitution}
     obtain ⟨rfl, rfl⟩ := step
   all_goals
     first
-    | exact equationMeasure_lt_of_subset (equationVariables_tail_subset _ _) (by
+    | exact equationMeasure_lt_of_subset (equationVariables_tail_subset
+      _ _) (by
         simp only [List.cons.sizeOf_spec]
         omega)
     | apply Prod.Lex.left
-      refine bindingVariables_lt _ _ _ _ ?_ ?_ (equationVariables_tail_subset _ _) (by assumption)
+      refine bindingVariables_lt _ _ _ _ ?_ ?_
+        (equationVariables_tail_subset _ _) (by assumption)
       · simp [equationVariables, Term.variables]
       · intro other member
         simp [equationVariables, member]
     | rename_i f args g others eligible
-      apply equationMeasure_lt_of_subset (equationVariables_decompose_subset f g args others rest)
+      apply equationMeasure_lt_of_subset
+        (equationVariables_decompose_subset f g args others rest)
       have bound := sizeOf_zip_append_le args others rest
-      simp only [List.cons.sizeOf_spec, Prod.mk.sizeOf_spec, Term.constructor.sizeOf_spec]
+      simp only [List.cons.sizeOf_spec, Prod.mk.sizeOf_spec,
+        Term.constructor.sizeOf_spec]
       omega
 
 /-!
@@ -351,7 +406,8 @@ successful call produced. Lean uses `solveEquation_decreases` with that
 equality to justify the recursive call.
 -/
 
-private def unifyPending (substitution : Substitution) (equations : List Equation) :
+private def unifyPending (substitution : Substitution) (equations : List
+    Equation) :
     Option Substitution :=
   match equations with
   | [] => some substitution
@@ -365,13 +421,19 @@ decreasing_by
 
 /-- Solve the equations starting from the given substitution.
 Its replacements should contain only variables still unbound by it. -/
-def unify (substitution : Substitution) (equations : List (Term Variable × Term Variable)) :
+def unify (substitution : Substitution) (equations : List (Term Variable
+    × Term Variable)) :
     Option Substitution :=
   unifyPending substitution (rewriteEquations substitution equations)
 
-/-- Check the predicate and argument count, then solve the paired argument equations. -/
-def unifyAtoms (substitution : Substitution) (goal head : Atom Variable) : Option Substitution :=
-  if goal.predicate == head.predicate && goal.arguments.length == head.arguments.length then
+/--
+Check the predicate and argument count, then solve the paired argument
+equations.
+-/
+def unifyAtoms (substitution : Substitution) (goal head : Atom Variable)
+    : Option Substitution :=
+  if goal.predicate == head.predicate && goal.arguments.length ==
+    head.arguments.length then
     unify substitution (goal.arguments.zip head.arguments)
   else
     none
@@ -387,14 +449,16 @@ appears after the first binding turns `t = box(x)` into `t = box(t)`.
 #eval do
   let x : Variable := ⟨0, "x"⟩
   let y : Variable := ⟨1, "y"⟩
-  let equations := [(Term.variable x, Term.variable y), (.variable y, .literal "alice")]
+  let equations := [(Term.variable x, Term.variable y), (.variable y,
+    .literal "alice")]
   let substitution ← unify .empty equations
   return (substitution x, substitution y)
 
 #eval
   let x : Variable := ⟨0, "x"⟩
   let t : Variable := ⟨1, "t"⟩
-  let equations := [(Term.variable x, Term.variable t), (.variable t, .constructor "box" [.variable x])]
+  let equations := [(Term.variable x, Term.variable t), (.variable t,
+    .constructor "box" [.variable x])]
   (unify .empty equations).isNone
 
 end Examples

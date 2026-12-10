@@ -33,21 +33,21 @@ declare_syntax_cat q1Atom
 syntax ident "(" q1Term,* ")" : q1Atom
 
 /-!
-Lean uses *precedence* to decide which forms fit in an operand
-position. An operand accepts a form when its precedence meets the
-minimum for that position. Parentheses let us group a smaller formula. The category between the
-parentheses defaults to a minimum precedence of `0`, so it can contain
-any form in that category. The parentheses as a whole have maximum
-precedence. A bare atom can also start a formula. Its rule has Lean’s
-default leading precedence, high enough for either side of `∧`.
+Lean uses *precedence* to decide which forms fit in an operand position.
+An operand accepts a form when its precedence meets the minimum for that
+position. Parentheses let us group a smaller formula. The category
+between the parentheses defaults to a minimum precedence of `0`, so it
+can contain any form in that category. The parentheses as a whole have
+maximum precedence. A bare atom can also start a formula. Its rule has
+Lean’s default leading precedence, high enough for either side of `∧`.
 
 We used `∧` for conjunction on paper, so we use it in the grammar as
 well. In the schematic chain `t1 ∧ t2 ∧ t3`, each `t` stands for an
 operand. Without parentheses, the chain could group as `(t1 ∧ t2) ∧ t3`
-or `t1 ∧ (t2 ∧ t3)`. We want a single default grouping, with the
-second conjunction inside the first one's right operand. We give
-conjunction precedence 35 and require 36 on its left, but only 35 on its
-right. An atom clears either threshold.
+or `t1 ∧ (t2 ∧ t3)`. We want a single default grouping, with the second
+conjunction inside the first one's right operand. We give conjunction
+precedence 35 and require 36 on its left, but only 35 on its right. An
+atom clears either threshold.
 -/
 
 declare_syntax_cat q1Formula
@@ -87,41 +87,42 @@ syntax f0Decl " := " q1Formula : q1Definition
 /-!
 How does the parser find the end of a binder's body? In the existential
 rule, `ident+` requires at least one name. After the comma,
-`q1Formula:0` starts a formula parse at minimum precedence `0`.
-Lean first reads an atom or another form that can begin a formula.
-Then it keeps extending what it has read as long as the next token
-and the precedence rules allow a continuation.
+`q1Formula:0` starts a formula parse at minimum precedence `0`. Lean
+first reads an atom or another form that can begin a formula. Then it
+keeps extending what it has read as long as the next token and the
+precedence rules allow a continuation.
 
-In the staffing formula, the body parse first reads `Works(person, org)`.
-That is already a formula, but the next token is `∧`. The conjunction
-rule can use the atom as its left operand, and the rule's precedence
-of `35` meets the body's minimum of `0`. Lean therefore continues
-the body parse through `∧ Located(org, "nz")`.
+In the staffing formula, the body parse first reads `Works(person,
+org)`. That is already a formula, but the next token is `∧`. The
+conjunction rule can use the atom as its left operand, and the rule's
+precedence of `35` meets the body's minimum of `0`. Lean therefore
+continues the body parse through `∧ Located(org, "nz")`.
 
-In `(∃ org, Works(person, org)) ∧ Located(org, "nz")`, the next
-token after the employment atom is `)`. The body parse ends there
-because `)` cannot extend a formula. The parentheses enclose the
-quantified formula, and the following `∧` joins that group to the
-location atom.
+In `(∃ org, Works(person, org)) ∧ Located(org, "nz")`, the next token
+after the employment atom is `)`. The body parse ends there because `)`
+cannot extend a formula. The parentheses enclose the quantified formula,
+and the following `∧` joins that group to the location atom.
 
-Which strings does the grammar accept as formulas? As in Chapter 1,
-we can ask `runParserCategory` to parse the entire input, this time
-in the `q1Formula` category. Both versions of the staffing formula
-should parse, including the one with a shorter binder scope. Removing
-the comma after the bound name breaks the quantifier rule, and a final
-`∧` leaves the conjunction without a right operand.
+Which strings does the grammar accept as formulas? As in Chapter 1, we
+can ask `runParserCategory` to parse the entire input, this time in the
+`q1Formula` category. Both versions of the staffing formula should
+parse, including the one with a shorter binder scope. Removing the comma
+after the bound name breaks the quantifier rule, and a final `∧` leaves
+the conjunction without a right operand.
 -/
 
 namespace Examples
 
 private def readsAsFormula (text : String) : Lean.CoreM Bool := do
   let environment ← Lean.getEnv
-  let result := Lean.Parser.runParserCategory environment `q1Formula text
+  let result := Lean.Parser.runParserCategory environment `q1Formula
+    text
   return result.isOk
 
 #eval readsAsFormula r#"∃ org, Works(person, org) ∧ Located(org, "nz")"#
 
-#eval readsAsFormula r#"(∃ org, Works(person, org)) ∧ Located(org, "nz")"#
+#eval readsAsFormula
+  r#"(∃ org, Works(person, org)) ∧ Located(org, "nz")"#
 
 #eval readsAsFormula "∃ org Works(person, org)"
 

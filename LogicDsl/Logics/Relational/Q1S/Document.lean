@@ -7,8 +7,8 @@ set_option doc.verso.suggestions false
 
 /-!
 A `dsl` block starts with an empty context and fact set. Declarations
-and facts enter the context in document order. Each request sees the facts
-recorded at its position.
+and facts enter the context in document order. Each request sees the
+facts recorded at its position.
 -/
 
 namespace LogicDsl.Q1S
@@ -16,7 +16,8 @@ namespace LogicDsl.Q1S
 open Lean Elab Command
 open LogicDsl.Utilities (formatAssignments)
 
-private def elabDocument (items : Array (TSyntax `q1sItem)) : CoreM Unit := do
+private def elabDocument (items : Array (TSyntax `q1sItem)) : CoreM Unit
+    := do
   let mut context : Context := {}
   let mut facts : F0.FactSet := {}
   for item in items do
@@ -35,7 +36,8 @@ private def elabDocument (items : Array (TSyntax `q1sItem)) : CoreM Unit := do
     | `(q1sItem| #query $name:ident) =>
       let relation ← lookupRelation context name
       let answers := relation.answers context facts
-      logInfoAt item (formatAssignments relation.signature.labels answers)
+      logInfoAt item (formatAssignments relation.signature.labels
+        answers)
     | _ => throwErrorAt item "unrecognized Q1S item"
 
 elab_rules : command
@@ -55,8 +57,10 @@ dsl {
   def Located(org: Organization, country: Country);
   Works(alice, lab);
   Located(lab, nz);
-  def WorkLocations(person, org, country) := Works(person, org) ∧ Located(org, country);
-  def StaffInNewZealand(person) := ∃ org, Works(person, org) ∧ Located(org, nz);
+  def WorkLocations(person, org, country) := Works(person, org) ∧
+      Located(org, country);
+  def StaffInNewZealand(person) := ∃ org, Works(person, org) ∧
+      Located(org, nz);
   #query WorkLocations;
   #query StaffInNewZealand;
   #check ∃ person, Works(person, lab);
@@ -65,9 +69,9 @@ dsl {
 }
 
 /-!
-The following document would be rejected at the second occurrence of `x`.
-`Works` requires `x` to have sort `Person`, and `Located` requires it to
-have sort `Country`.
+The following document would be rejected at the second occurrence of
+`x`. `Works` requires `x` to have sort `Person`, and `Located` requires
+it to have sort `Country`.
 
 ```
 dsl {

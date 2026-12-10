@@ -4,9 +4,10 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-P1 uses Q1's literal and variable syntax and adds constructor applications
-as terms. The atom and clause categories carry these recursive terms.
-A declaration adds `: Predicate` or `: Constructor` to an F0 declaration header.
+P1 uses Q1's literal and variable syntax and adds constructor
+applications as terms. The atom and clause categories carry these
+recursive terms. A declaration adds `: Predicate` or `: Constructor` to
+an F0 declaration header.
 -/
 
 namespace LogicDsl.P1

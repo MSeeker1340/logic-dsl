@@ -7,8 +7,9 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-An expression's labels identify its tuple positions. The declaration header
-can give those positions new labels for subsequent uses of the relation.
+An expression's labels identify its tuple positions. The declaration
+header can give those positions new labels for subsequent uses of the
+relation.
 -/
 
 namespace LogicDsl.R1
@@ -21,16 +22,19 @@ structure Context where
   signatures : F0.Context := {}
   declarations : Array Declaration := #[]
 
-private def elabPosition (labels : List String) (operation : String) (label : Ident) :
+private def elabPosition (labels : List String) (operation : String)
+    (label : Ident) :
     CoreM Nat := do
   let name := identifierName label
-  let locations := labels.zipIdx.filter (fun (candidate, _) => candidate == name)
+  let locations := labels.zipIdx.filter (fun (candidate, _) =>
+    candidate == name)
   match locations with
   | [(_, position)] => return position
   | [] => throwErrorAt label "unknown {operation} label '{name}'"
   | _ => throwErrorAt label "ambiguous {operation} label '{name}'"
 
-private def elabSelectionOperand (labels : List String) (source : TSyntax `r1SelectionOperand) :
+private def elabSelectionOperand (labels : List String) (source :
+    TSyntax `r1SelectionOperand) :
     CoreM SelectionOperand := do
   match source with
   | `(r1SelectionOperand| $label:ident) =>
@@ -47,7 +51,8 @@ def elabExpr (signatures : F0.Context) (source : TSyntax `r1Expr) :
     return (.relation signature.name, signature.labels)
   | `(r1Expr| ($body:r1Expr)) =>
     elabExpr signatures body
-  | `(r1Expr| σ($left:r1SelectionOperand = $right:r1SelectionOperand) $input:r1Expr) =>
+  | `(r1Expr| σ($left:r1SelectionOperand = $right:r1SelectionOperand)
+    $input:r1Expr) =>
     let (body, labels) ← elabExpr signatures input
     let lhs ← elabSelectionOperand labels left
     let rhs ← elabSelectionOperand labels right
@@ -56,7 +61,8 @@ def elabExpr (signatures : F0.Context) (source : TSyntax `r1Expr) :
     let (body, inputLabels) ← elabExpr signatures input
     let projected ← distinctNames labels.getElems fun label =>
       m!"duplicate projection label '{label}'"
-    let positions ← labels.getElems.toList.mapM (elabPosition inputLabels "projection")
+    let positions ← labels.getElems.toList.mapM (elabPosition
+      inputLabels "projection")
     return (.project positions body, projected)
   | `(r1Expr| $input:r1Expr ⁺) =>
     let (body, inputLabels) ← elabExpr signatures input
@@ -67,9 +73,11 @@ def elabExpr (signatures : F0.Context) (source : TSyntax `r1Expr) :
     let (lhs, leftLabels) ← elabExpr signatures left
     let (rhs, rightLabels) ← elabExpr signatures right
     let _ :: rightTail := rightLabels
-      | throwErrorAt right "composition requires the right operand to have positive arity"
+      | throwErrorAt right
+        "composition requires the right operand to have positive arity"
     if leftLabels.isEmpty then
-      throwErrorAt left "composition requires the left operand to have positive arity"
+      throwErrorAt left
+        "composition requires the left operand to have positive arity"
     return (.compose lhs rhs, leftLabels.dropLast ++ rightTail)
   | `(r1Expr| $left:r1Expr × $right:r1Expr) =>
     let (lhs, leftLabels) ← elabExpr signatures left
@@ -95,8 +103,12 @@ decreasing_by
     · assumption
     · decide
 
-/-- Check a header and its optional body, with only earlier names in scope in the body. -/
-def elabDeclaration (context : Context) (source : TSyntax `r1Decl) : CoreM Context := do
+/--
+Check a header and its optional body, with only earlier names in scope
+in the body.
+-/
+def elabDeclaration (context : Context) (source : TSyntax `r1Decl) :
+    CoreM Context := do
   let `(r1Decl| $header:f0Decl $[:= $body:r1Expr]?) := source
     | throwErrorAt source "expected a relation declaration"
   let `(f0Decl| def $name:ident ($_:ident,*)) := header
@@ -107,6 +119,7 @@ def elabDeclaration (context : Context) (source : TSyntax `r1Decl) : CoreM Conte
     let (checked, labels) ← elabExpr context.signatures expression
     F0.checkArity signature expression labels.length
     pure checked
-  return { signatures, declarations := context.declarations.push ⟨signature, checkedBody⟩ }
+  return { signatures, declarations :=
+    context.declarations.push ⟨signature, checkedBody⟩ }
 
 end LogicDsl.R1

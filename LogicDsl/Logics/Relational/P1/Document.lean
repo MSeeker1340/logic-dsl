@@ -9,11 +9,12 @@ set_option doc.verso.suggestions false
 A request uses the clauses above it, in source order. It reports one
 assignment per successful branch, including repeated assignments from
 different proofs. An unbound variable is printed as a generated name
-such as `_v0`. Repeated uses of that name in one answer share a variable.
+such as `_v0`. Repeated uses of that name in one answer share a
+variable.
 
 Use `dsl { … }` when importing P1 alone. When earlier fragments are also
-imported, choose `dsl p1 { … }` to select P1 for documents their grammars
-also accept.
+imported, choose `dsl p1 { … }` to select P1 for documents their
+grammars also accept.
 -/
 
 namespace LogicDsl.P1
@@ -28,7 +29,8 @@ syntax "#query" ident (" for " num)? : p1Item
 syntax (priority := 700) "dsl" "{" (p1Item ";")* "}" : command
 syntax "dsl" &"p1" "{" (p1Item ";")* "}" : command
 
-private def renderTerm (variables : List Variable) (term : Term Variable) : String :=
+private def renderTerm (variables : List Variable) (term : Term
+    Variable) : String :=
   match term with
   | .variable id => s!"_v{variables.idxOf id}"
   | .literal value => reprStr value
@@ -36,20 +38,24 @@ private def renderTerm (variables : List Variable) (term : Term Variable) : Stri
     let rendered := arguments.map (renderTerm variables)
     name ++ "(" ++ String.intercalate ", " rendered ++ ")"
 
-private def renderAnswer (labels : List String) (answer : Answer) : String :=
+private def renderAnswer (labels : List String) (answer : Answer) :
+    String :=
   let variables := (answer.values.flatMap Term.variables).eraseDups
   let fields := (labels.zip answer.values).map fun (label, value) =>
     label ++ ": " ++ renderTerm variables value
   "{" ++ String.intercalate ", " fields ++ "}"
 
-private def renderResult (labels : List String) (result : SearchResult) : String :=
-  let answers := "[" ++ String.intercalate ", " (result.answers.map (renderAnswer labels)) ++ "]"
+private def renderResult (labels : List String) (result : SearchResult)
+    : String :=
+  let answers := "[" ++ String.intercalate ", " (result.answers.map
+    (renderAnswer labels)) ++ "]"
   if result.limitReached then
     answers ++ "\nSearch incomplete (state budget reached)."
   else
     answers
 
-private def elabDocument (items : Array (TSyntax `p1Item)) : CoreM Unit := do
+private def elabDocument (items : Array (TSyntax `p1Item)) : CoreM Unit
+    := do
   let mut context : Context := {}
   let mut clauses : Array Clause := #[]
   for item in items do
@@ -61,7 +67,8 @@ private def elabDocument (items : Array (TSyntax `p1Item)) : CoreM Unit := do
     | `(p1Item| #query $name:ident $[for $limit:num]?) =>
       let signature ← lookupPredicate context name
       let budget := (limit.map (·.getNat)).getD defaultBudget
-      let result := query clauses.toList signature.name signature.labels budget
+      let result := query clauses.toList signature.name signature.labels
+        budget
       logInfoAt item (renderResult signature.labels result)
     | _ => throwErrorAt item "unrecognized P1 item"
 
@@ -70,10 +77,10 @@ elab_rules : command
   | `(dsl p1 { $[$items:p1Item;]* }) => liftCoreM (elabDocument items)
 
 /-!
-`for n` limits the number of visited search states, including a successful
-state with no goals left. The default is 1000. If there are still branches
-to visit, the output marks the search incomplete. Answers already found
-remain valid.
+`for n` limits the number of visited search states, including a
+successful state with no goals left. The default is 1000. If there are
+still branches to visit, the output marks the search incomplete. Answers
+already found remain valid.
 -/
 
 dsl {

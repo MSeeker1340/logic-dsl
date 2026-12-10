@@ -28,11 +28,16 @@ def Ontology.graph (ontology : Ontology) : Graph :=
     | .triple edge => some edge
     | _ => none)
 
-/-- Collect ordinary edges and encode class memberships with the caller's property name. -/
-def Ontology.exportGraph (ontology : Ontology) (membershipProperty : String) : Graph :=
+/--
+Collect ordinary edges and encode class memberships with the caller's
+property name.
+-/
+def Ontology.exportGraph (ontology : Ontology) (membershipProperty :
+    String) : Graph :=
   .ofList (ontology.toList.filterMap fun
     | .triple edge => some edge
-    | .instanceOf node classNode => some ⟨node, membershipProperty, classNode⟩
+    | .instanceOf node classNode => some ⟨node, membershipProperty,
+      classNode⟩
     | _ => none)
 
 end LogicDsl.G2

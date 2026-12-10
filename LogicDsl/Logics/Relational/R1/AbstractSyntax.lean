@@ -3,9 +3,10 @@ import LogicDsl.Logics.Relational.F0.AbstractSyntax
 set_option doc.verso true
 
 /-!
-A relational expression produces a set of tuples. Selection keeps the tuples
-whose values satisfy a test. Projection chooses which positions to keep.
-Cartesian product pairs every tuple on the left with every tuple on the right.
+A relational expression produces a set of tuples. Selection keeps the
+tuples whose values satisfy a test. Projection chooses which positions
+to keep. Cartesian product pairs every tuple on the left with every
+tuple on the right.
 -/
 
 namespace LogicDsl.R1
@@ -30,16 +31,21 @@ inductive Expr where
 /-- Literal values named in the expression's selection tests. -/
 def Expr.constants : Expr → List String
   | .relation _ => []
-  | .select left right input => [left, right].filterMap literal ++ input.constants
+  | .select left right input => [left, right].filterMap literal ++
+    input.constants
   | .project _ input | .closure input => input.constants
-  | .product left right | .compose left right | .union left right | .difference left right =>
+  | .product left right | .compose left right | .union left right |
+    .difference left right =>
     left.constants ++ right.constants
 where
   literal : SelectionOperand → Option String
     | .position _ => none
     | .literal value => some value
 
-/-- A body computes the relation. A signature alone introduces a primitive relation. -/
+/--
+A body computes the relation. A signature alone introduces a primitive
+relation.
+-/
 structure Declaration where
   signature : F0.Signature
   body : Option Expr := none

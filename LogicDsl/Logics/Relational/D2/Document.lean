@@ -10,7 +10,8 @@ set_option doc.verso.suggestions false
 A rule enters the document's context only after the resulting program
 passes the dependency check. Each request uses the current facts and
 rules, so a later assertion can change the result of a negated premise.
-Closed checks and named formulas use the tuples in the stratified closure.
+Closed checks and named formulas use the tuples in the stratified
+closure.
 -/
 
 namespace LogicDsl.D2
@@ -26,12 +27,14 @@ syntax "#check" q1Formula : d2Item
 syntax "#query" ident : d2Item
 
 /-!
-Use the D1 grammar for positive documents when both entry points are imported.
+Use the D1 grammar for positive documents when both entry points are
+imported.
 -/
 
 syntax (priority := 800) "dsl" "{" (d2Item ";")* "}" : command
 
-private def elabDocument (items : Array (TSyntax `d2Item)) : CoreM Unit := do
+private def elabDocument (items : Array (TSyntax `d2Item)) : CoreM Unit
+    := do
   let mut context : Q1.DefinitionContext := {}
   let mut facts : F0.FactSet := {}
   let mut program := StratifiedProgram.empty
@@ -43,22 +46,26 @@ private def elabDocument (items : Array (TSyntax `d2Item)) : CoreM Unit := do
       let signatures ← F0.elabDeclaration context.signatures declaration
       context := { context with signatures }
     | `(d2Item| $source:f0Atom) =>
-      facts := facts.insert (← F0.elabAtom context.tupleSignatures source)
+      facts := facts.insert (← F0.elabAtom context.tupleSignatures
+        source)
     | `(d2Item| $source:d2Rule) =>
       let rule ← elabRule context.tupleSignatures source
       match stratify (rule :: program.rules) with
       | .ok extended => program := extended
       | .error message => throwErrorAt source message
     | `(d2Item| #check $source:q1Formula) =>
-      let formula ← Q1.elabFormula { signatures := context.tupleSignatures, scope := [] } source
-      logInfoAt item (toString (formula.holds (materialize facts program)))
+      let formula ← Q1.elabFormula
+        { signatures := context.tupleSignatures, scope := [] } source
+      logInfoAt item (toString (formula.holds (materialize facts
+        program)))
     | `(d2Item| #query $name:ident) =>
       let signature ← F0.lookupRelation context.signatures name
       let closure := materialize facts program
       let answers := match context.definitions[signature.name]? with
         | some body => body.answers signature.labels closure
         | none => closure.tuples signature.name
-      logInfoAt item (Utilities.formatAssignments signature.labels answers)
+      logInfoAt item (Utilities.formatAssignments signature.labels
+        answers)
     | _ => throwErrorAt item "unrecognized D2 item"
 
 elab_rules : command

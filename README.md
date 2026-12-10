@@ -46,6 +46,12 @@ use, stop the other server or pass `--port` with a different port to the script.
 [A language for recording facts](http://127.0.0.1:8001/A-language-for-recording-facts/)
 · [Conjunctive queries](http://127.0.0.1:8001/Conjunctive-queries/)
 
+Keep Lean source lines under `LogicDsl/` to 72 columns. Standalone
+Markdown links in chapter prose can keep their full URLs. The pre-commit
+hook checks the staged source, and the book wraps listings and results
+when the viewport is too narrow. Run `python3 scripts/check-lean-width.py`
+to check the working tree.
+
 ## Try a document
 
 Run `lake build` from the repository root. Save this example as `Example.lean`

@@ -9,7 +9,9 @@ def Node.render : Node → String
   | .named name => reprStr name
   | .blank handle => "_:" ++ handle
 
-def formatAnswers (labels : List String) (rows : List (List Node)) : String :=
-  Utilities.formatRenderedAssignments labels (rows.map (·.map Node.render)).mergeSort
+def formatAnswers (labels : List String) (rows : List (List Node)) :
+    String :=
+  Utilities.formatRenderedAssignments labels (rows.map (·.map
+    Node.render)).mergeSort
 
 end LogicDsl.G1

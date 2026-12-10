@@ -9,7 +9,8 @@ open Lean Elab Command
 
 syntax "dsl" &"g1" "{" (g1Item ";")* "}" : command
 
-def elabItem (context : Context) (item : TSyntax `g1Item) : CoreM Context := do
+def elabItem (context : Context) (item : TSyntax `g1Item) : CoreM
+    Context := do
   match item with
   | `(g1Item| $source:g1Input) => elabInput context source
   | `(g1Item| #check $source:g1Triple) =>
@@ -23,8 +24,9 @@ elab_rules : command
     let _ ← items.foldlM elabItem ({} : Context)
 
 /-!
-Both facts use the same blank node. A check with its handle inspects that node
-in this graph. Quoting the handle instead refers to a named term.
+Both facts use the same blank node. A check with its handle inspects
+that node in this graph. Quoting the handle instead refers to a named
+term.
 -/
 dsl g1 {
   def OrgGraph(subject, property, object);

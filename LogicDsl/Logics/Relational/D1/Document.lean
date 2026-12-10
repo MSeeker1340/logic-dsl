@@ -32,7 +32,8 @@ Earlier fragments can keep handling documents in their own grammar.
 
 syntax (priority := 900) "dsl" "{" (d1Item ";")* "}" : command
 
-private def elabDocument (items : Array (TSyntax `d1Item)) : CoreM Unit := do
+private def elabDocument (items : Array (TSyntax `d1Item)) : CoreM Unit
+    := do
   let mut context : Q1.DefinitionContext := {}
   let mut facts : F0.FactSet := {}
   let mut rules : List Rule := []
@@ -44,19 +45,23 @@ private def elabDocument (items : Array (TSyntax `d1Item)) : CoreM Unit := do
       let signatures ← F0.elabDeclaration context.signatures declaration
       context := { context with signatures }
     | `(d1Item| $source:f0Atom) =>
-      facts := facts.insert (← F0.elabAtom context.tupleSignatures source)
+      facts := facts.insert (← F0.elabAtom context.tupleSignatures
+        source)
     | `(d1Item| $source:d1Rule) =>
       rules := (← elabRule context.tupleSignatures source) :: rules
     | `(d1Item| #check $source:q1Formula) =>
-      let formula ← Q1.elabFormula { signatures := context.tupleSignatures, scope := [] } source
-      logInfoAt item (toString (formula.holds (materialize facts rules)))
+      let formula ← Q1.elabFormula
+        { signatures := context.tupleSignatures, scope := [] } source
+      logInfoAt item (toString (formula.holds (materialize facts
+        rules)))
     | `(d1Item| #query $name:ident) =>
       let signature ← F0.lookupRelation context.signatures name
       let closure := materialize facts rules
       let answers := match context.definitions[signature.name]? with
         | some body => body.answers signature.labels closure
         | none => closure.tuples signature.name
-      logInfoAt item (Utilities.formatAssignments signature.labels answers)
+      logInfoAt item (Utilities.formatAssignments signature.labels
+        answers)
     | _ => throwErrorAt item "unrecognized D1 item"
 
 elab_rules : command

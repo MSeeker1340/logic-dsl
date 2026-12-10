@@ -5,10 +5,10 @@ set_option doc.verso.suggestions false
 
 /-!
 We can already represent an employment relation and the claim that Alice
-works at the lab using the Lean structures we built.
-As our descriptions grow, looking through records and lists of constants
-makes the claims harder to pick out. How would we read the same declaration
-and claim if we wrote them this way?
+works at the lab using the Lean structures we built. As our descriptions
+grow, looking through records and lists of constants makes the claims
+harder to pick out. How would we read the same declaration and claim if
+we wrote them this way?
 
 ```
 dsl {
@@ -18,33 +18,34 @@ dsl {
 ```
 
 The first line inside the braces names the positions once. In the second
-we can read who works where just by looking at the names in those positions.
-Each line contributes one *item* to the document. The enclosing block
-needs a uniform way to tell where an item ends. A semicolon marks the
-end of every item, including the last. Then we can work out how to read a declaration
-or a fact on its own.
+we can read who works where just by looking at the names in those
+positions. Each line contributes one *item* to the document. The
+enclosing block needs a uniform way to tell where an item ends. A
+semicolon marks the end of every item, including the last. Then we can
+work out how to read a declaration or a fact on its own.
 
 A *surface grammar* gives the rules for writing the constructs of a
 language. A *parser* reads text according to those rules and records how
 its pieces fit together in a syntax tree. We can extend Lean's parser
-with rules of our own. In the sketch, `def` introduces a relation
-name, followed by its position labels in parentheses.
+with rules of our own. In the sketch, `def` introduces a relation name,
+followed by its position labels in parentheses.
 
-In Lean, a *syntax category* groups forms that can occur in the same place.
-The command `declare_syntax_cat` gives our items a category, and `syntax`
-adds a rule to it. Lean registers a category under the name we write, even
-inside a `namespace`. Calling it `f0Item` leaves other languages free to
-declare categories for their own items. A category for declarations,
-`f0Decl`, lets the parser recognize a declaration on its own.
-The rule `syntax f0Decl : f0Item` lets a declaration occupy an item position.
+In Lean, a *syntax category* groups forms that can occur in the same
+place. The command `declare_syntax_cat` gives our items a category, and
+`syntax` adds a rule to it. Lean registers a category under the name we
+write, even inside a `namespace`. Calling it `f0Item` leaves other
+languages free to declare categories for their own items. A category for
+declarations, `f0Decl`, lets the parser recognize a declaration on its
+own. The rule `syntax f0Decl : f0Item` lets a declaration occupy an item
+position.
 
 The declaration rule follows the input from left to right. The quoted
-pieces give the literal keyword and punctuation. Lean's `ident` recognizes an identifier.
-Lean provides `,*` as shorthand for a comma-separated list of zero or more
-elements. So `ident,*` can be empty. A nonempty list starts with one identifier, followed by zero or more
-comma-and-identifier pairs.
-Each comma promises another label.
-The category after the colon tells Lean what the whole rule recognizes.
+pieces give the literal keyword and punctuation. Lean's `ident`
+recognizes an identifier. Lean provides `,*` as shorthand for a
+comma-separated list of zero or more elements. So `ident,*` can be
+empty. A nonempty list starts with one identifier, followed by zero or
+more comma-and-identifier pairs. Each comma promises another label. The
+category after the colon tells Lean what the whole rule recognizes.
 -/
 
 namespace LogicDsl.F0
@@ -55,21 +56,23 @@ syntax "def" ident "(" ident,* ")" : f0Decl
 syntax f0Decl : f0Item
 
 /-!
-In `def Works(person, org)`, the identifier after `def` supplies
-the name of the signature. Between the parentheses we find its two labels,
+In `def Works(person, org)`, the identifier after `def` supplies the
+name of the signature. Between the parentheses we find its two labels,
 `person` and `org`, in that order. If we drop the comma, the rule allows
 no way to read `org` immediately after `person`. If we add a comma after
-`org`, the parser expects a third label and finds the closing parenthesis.
+`org`, the parser expects a third label and finds the closing
+parenthesis.
 
-We can try these predictions in Lean. Lean's `Lean.Parser.Extension` module provides `runParserCategory`. It takes the current
-Lean environment (where our grammar rules are registered), the category's
+We can try these predictions in Lean. Lean's `Lean.Parser.Extension`
+module provides `runParserCategory`. It takes the current Lean
+environment (where our grammar rules are registered), the category's
 name, and the text. It succeeds if the rule consumes the entire input.
 
-`Lean.CoreM` is Lean's monad for computations that use services from Lean
-itself. Here `Lean.getEnv` gives us the environment
-in which we just registered our grammar. `Lean.CoreM Bool` describes a computation that Lean can run to produce
-a Boolean. A backtick before the
-category name passes it as a Lean name, and `isOk` tells us whether parsing
+`Lean.CoreM` is Lean's monad for computations that use services from
+Lean itself. Here `Lean.getEnv` gives us the environment in which we
+just registered our grammar. `Lean.CoreM Bool` describes a computation
+that Lean can run to produce a Boolean. A backtick before the category
+name passes it as a Lean name, and `isOk` tells us whether parsing
 succeeded.
 -/
 
@@ -89,14 +92,15 @@ private def readsAsItem (text : String) : Lean.CoreM Bool := do
 end Examples
 
 /-!
-How shall we write a ground atom? We can again put the relation name first
-and give its arguments in parentheses. Here each argument names an object.
-Quoted strings distinguish object names from position labels. Lean's `str` recognizes a string literal,
-and `str,*` gives us the same comma convention we used for labels.
+How shall we write a ground atom? We can again put the relation name
+first and give its arguments in parentheses. Here each argument names an
+object. Quoted strings distinguish object names from position labels.
+Lean's `str` recognizes a string literal, and `str,*` gives us the same
+comma convention we used for labels.
 
-An atom can serve both as a fact to record and as a claim we want to check.
-A separate category lets both uses share the same rule. Admitting an
-atom as an item gives the author a way to assert it as a fact.
+An atom can serve both as a fact to record and as a claim we want to
+check. A separate category lets both uses share the same rule. Admitting
+an atom as an item gives the author a way to assert it as a fact.
 -/
 
 declare_syntax_cat f0Atom
@@ -105,11 +109,11 @@ syntax f0Atom : f0Item
 
 /-!
 In `Works("alice", "lab")` the name `Works` supplies the relation field
-of our ground atom. The two strings supply, from left to right, the names
-of its first and second constants. The parentheses and comma tell the
-parser where the arguments are.
-We use Lean's raw string delimiters below to include the quotation marks
-of the fact exactly as an author would write them.
+of our ground atom. The two strings supply, from left to right, the
+names of its first and second constants. The parentheses and comma tell
+the parser where the arguments are. We use Lean's raw string delimiters
+below to include the quotation marks of the fact exactly as an author
+would write them.
 -/
 
 namespace Examples
@@ -123,10 +127,10 @@ namespace Examples
 end Examples
 
 /-!
-Why does the last input parse? A single string is a valid comma-separated
-list. To tell whether `Works("alice")` has all its arguments we need
-the declaration of `Works`. How can we bring its signature into the
-translation from a parsed tree to a ground atom?
+Why does the last input parse? A single string is a valid
+comma-separated list. To tell whether `Works("alice")` has all its
+arguments we need the declaration of `Works`. How can we bring its
+signature into the translation from a parsed tree to a ground atom?
 -/
 
 end LogicDsl.F0

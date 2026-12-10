@@ -6,31 +6,31 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Does Alice work for an organization in New Zealand? The `dsl`
-elaborator needs to answer using the facts visible at the request.
-Here are two facts it could have recorded.
+Does Alice work for an organization in New Zealand? The `dsl` elaborator
+needs to answer using the facts visible at the request. Here are two
+facts it could have recorded.
 
 ```
 Works("alice", "lab")
 Located("lab", "nz")
 ```
 
-The formula to test is `∃ org, Works("alice", org) ∧ Located(org, "nz")`.
-Both atoms hold when `org` is `"lab"`, so the existential is true.
-The elaborator can use this same test while trying values for a query's
-free variables.
+The formula to test is `∃ org, Works("alice", org) ∧ Located(org,
+"nz")`. Both atoms hold when `org` is `"lab"`, so the existential is
+true. The elaborator can use this same test while trying values for a
+query's free variables.
 
 In F0, object names themselves are the objects. Any string we could
 write as a constant is a possible object. A ground check supplies all
 its arguments, so it can test the fact directly without ranging over
 those names.
 
-What should `∃ org` range over? Trying every possible object name
-would eventually find `"lab"` in this example. If there were no
-witness, though, there would be no last name to try. We want Q1 to
-answer from the record at hand, so we choose *closed-domain semantics*
-for quantifiers. They range over the *active domain*, the names in
-the recorded facts. Here we can try `"alice"`, `"lab"`, and `"nz"` and
+What should `∃ org` range over? Trying every possible object name would
+eventually find `"lab"` in this example. If there were no witness,
+though, there would be no last name to try. We want Q1 to answer from
+the record at hand, so we choose *closed-domain semantics* for
+quantifiers. They range over the *active domain*, the names in the
+recorded facts. Here we can try `"alice"`, `"lab"`, and `"nz"` and
 return false if all three fail. A literal such as `"au"` becomes a
 candidate only if it occurs in a recorded fact.
 -/
@@ -44,11 +44,12 @@ def activeDomain (facts : FactSet) : List String :=
   (facts.toList.flatMap GroundAtom.arguments).eraseDups
 
 /-!
-When we try `"lab"` for `org`, both atoms need to find that same
-value by name. An *assignment* stores the object name chosen for each
+When we try `"lab"` for `org`, both atoms need to find that same value
+by name. An *assignment* stores the object name chosen for each
 variable. A hash map gives us a lookup by name, as in F0's declaration
-context. Inserting a witness changes the binding used in the quantifier's
-body. The caller still has its original assignment for other branches.
+context. Inserting a witness changes the binding used in the
+quantifier's body. The caller still has its original assignment for
+other branches.
 -/
 
 /-- The values currently supplied for variable names. -/
@@ -82,16 +83,22 @@ the same domain, so we can compute it once per request and pass it
 through the recursion.
 -/
 
-/-- The truth value of a formula for the given facts, domain, and assignment. -/
-def Formula.eval (facts : FactSet) (domain : List String) : Formula → Assignment → Bool
+/--
+The truth value of a formula for the given facts, domain, and
+assignment.
+-/
+def Formula.eval (facts : FactSet) (domain : List String) : Formula →
+    Assignment → Bool
   | .atom a, assignment =>
     match a.arguments.mapM (Term.value assignment) with
     | some values => facts.contains ⟨a.relation, values⟩
     | none => false
   | .conj left right, assignment =>
-    left.eval facts domain assignment && right.eval facts domain assignment
+    left.eval facts domain assignment && right.eval facts domain
+      assignment
   | .exists name body, assignment =>
-    domain.any fun value => body.eval facts domain (assignment.insert name value)
+    domain.any fun value => body.eval facts domain (assignment.insert
+      name value)
 
 /-!
 A closed formula supplies a binder for every variable occurrence.
@@ -101,40 +108,48 @@ document we do this by elaborating a check with no names in scope. On an
 empty active domain, an existential has no witness and returns `false`.
 -/
 
-/-- The truth value of a closed formula over the active domain of the recorded facts. -/
+/--
+The truth value of a closed formula over the active domain of the
+recorded facts.
+-/
 def Formula.holds (formula : Formula) (facts : FactSet) : Bool :=
   formula.eval facts (activeDomain facts) Assignment.empty
 
 /-!
 The earlier test fixed Alice's name. If we put `person` in that
-position, we can ask which people qualify under
-`∃ org, Works(person, org) ∧ Located(org, "nz")`. We try each active-domain value
-for `person` and keep the ones that make the formula hold. With several free variables,
-we also need an order for reporting their values. The evaluator can
-take an ordered list of names, bind the first to each candidate in
-turn, and recurse on the rest.
+position, we can ask which people qualify under `∃ org, Works(person,
+org) ∧ Located(org, "nz")`. We try each active-domain value for `person`
+and keep the ones that make the formula hold. With several free
+variables, we also need an order for reporting their values. The
+evaluator can take an ordered list of names, bind the first to each
+candidate in turn, and recurse on the rest.
 
-Once every name has a value, all that remains is the test of the
-body. A successful test contributes one empty suffix. Each recursive
-caller prepends its chosen value as the answer returns. A failed
-test contributes no answer. With an empty list of names, this base
-case gives one empty answer exactly when the formula holds.
+Once every name has a value, all that remains is the test of the body. A
+successful test contributes one empty suffix. Each recursive caller
+prepends its chosen value as the answer returns. A failed test
+contributes no answer. With an empty list of names, this base case gives
+one empty answer exactly when the formula holds.
 
 Every complete output tuple is tried once because the domain has
 distinct values. For each tuple the body answers a yes-or-no question.
 Two witnesses for an existential can both justify the same answer.
 -/
 
-/-- The satisfying tuples in the order of the requested variable names. -/
-def Formula.answers (body : Formula) (outputs : List String) (facts : FactSet) :
+/--
+The satisfying tuples in the order of the requested variable names.
+-/
+def Formula.answers (body : Formula) (outputs : List String) (facts :
+    FactSet) :
     List (List String) :=
   let domain := activeDomain facts
-  let rec collect (outputs : List String) (assignment : Assignment) : List (List String) :=
+  let rec collect (outputs : List String) (assignment : Assignment) :
+    List (List String) :=
     match outputs with
     | [] => if body.eval facts domain assignment then [[]] else []
     | name :: remaining =>
       domain.flatMap fun value =>
-        (collect remaining (assignment.insert name value)).map (value :: ·)
+        (collect remaining (assignment.insert name value)).map (value ::
+          ·)
   collect outputs Assignment.empty
 
 namespace Examples

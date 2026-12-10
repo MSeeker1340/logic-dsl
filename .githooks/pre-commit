@@ -16,6 +16,7 @@ if ! command -v lake >/dev/null 2>&1; then
   exit 1
 fi
 
+python3 scripts/check-lean-width.py --staged
 okflint validate --manifest knowledge/okf-base.yaml knowledge/
 lake --quiet build
 echo "✅ Lean build passed."

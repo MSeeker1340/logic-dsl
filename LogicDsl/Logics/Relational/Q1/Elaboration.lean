@@ -8,22 +8,22 @@ set_option doc.verso.suggestions false
 
 /-!
 In F0, `elabAtom` took a declaration context and a parsed atom. It
-looked up the relation's signature and checked the argument count
-before returning a `GroundAtom`. A formula can also contain variables.
-For the staffing question, the caller supplies a candidate for `person`.
-While checking the formula we only need to know that this name is available.
+looked up the relation's signature and checked the argument count before
+returning a `GroundAtom`. A formula can also contain variables. For the
+staffing question, the caller supplies a candidate for `person`. While
+checking the formula we only need to know that this name is available.
 
 The signature still tells us which relation an atom names and how many
-arguments it takes. What does it tell us about `org` in
-`Located(org, "nz")`? Both formulas from the parser checks contain that
-atom and use the same signature. In one, `∃ org` covers `Located`. In the
-other, it covers only `Works`. With just `person` supplied from outside,
-the occurrence of `org` in the second `Located` has no binding.
+arguments it takes. What does it tell us about `org` in `Located(org,
+"nz")`? Both formulas from the parser checks contain that atom and use
+the same signature. In one, `∃ org` covers `Located`. In the other, it
+covers only `Works`. With just `person` supplied from outside, the
+occurrence of `org` in the second `Located` has no binding.
 
 The *scope* at an occurrence is the collection of variable names
 available there. A formula elaborator needs that collection as well as
-the relation signatures. We package both in a `FormulaContext`.
-The scope records names. Their values come later, when we test the formula.
+the relation signatures. We package both in a `FormulaContext`. The
+scope records names. Their values come later, when we test the formula.
 -/
 
 namespace LogicDsl.Q1
@@ -31,7 +31,9 @@ namespace LogicDsl.Q1
 open Lean
 open LogicDsl.Utilities (identifierName)
 
-/-- The relation signatures and variable names available to a formula. -/
+/--
+The relation signatures and variable names available to a formula.
+-/
 structure FormulaContext where
   signatures : F0.Context
   scope : List String
@@ -46,7 +48,8 @@ fallback reports an error if neither pattern matches the syntax.
 -/
 
 /-- The term denoted by a literal or by a variable in scope. -/
-def elabTerm (scope : List String) (source : TSyntax `q1Term) : CoreM Term := do
+def elabTerm (scope : List String) (source : TSyntax `q1Term) : CoreM
+    Term := do
   match source with
   | `(q1Term| $literal:str) => return .constant literal.getString
   | `(q1Term| $identifier:ident) =>
@@ -58,14 +61,17 @@ def elabTerm (scope : List String) (source : TSyntax `q1Term) : CoreM Term := do
 
 /-- Check the atom's signature, arity, and variable scope. The call to
 `getElems` extracts the argument nodes in order, skipping the commas.
-`mapM` collects the elaborated terms in that order or propagates the first error. -/
-def elabAtom (context : FormulaContext) (source : TSyntax `q1Atom) : CoreM Atom := do
+`mapM` collects the elaborated terms in that order or propagates the
+first error. -/
+def elabAtom (context : FormulaContext) (source : TSyntax `q1Atom) :
+    CoreM Atom := do
   let `(q1Atom| $relation:ident ($arguments:q1Term,*)) := source
     | throwErrorAt source "expected an atom"
   let signature ← F0.lookupRelation context.signatures relation
   -- getElems gives us the argument nodes in order, without the commas.
   F0.checkArity signature source arguments.getElems.size
-  -- Each term can fail its scope check. mapM collects the terms in order
+  -- Each term can fail its scope check. mapM collects the terms in
+  -- order
   -- or propagates the first error.
   let terms ← arguments.getElems.toList.mapM (elabTerm context.scope)
   return ⟨signature.name, terms⟩
@@ -78,11 +84,16 @@ as we descend, but each call takes a smaller piece of syntax. We use
 
 The grammar's `ident+` requires at least one binder name. The quotation
 pattern captures the sequence of names, and `foldr` wraps the elaborated
-body from the last name back to the first, leaving the first name outermost.
+body from the last name back to the first, leaving the first name
+outermost.
 -/
 
-/-- The formula denoted by the input in the given relation and variable contexts. -/
-def elabFormula (context : FormulaContext) (source : TSyntax `q1Formula) : CoreM Formula := do
+/--
+The formula denoted by the input in the given relation and variable
+contexts.
+-/
+def elabFormula (context : FormulaContext) (source : TSyntax `q1Formula)
+    : CoreM Formula := do
   match source with
   | `(q1Formula| $atom:q1Atom) =>
     return .atom (← elabAtom context atom)
@@ -92,13 +103,15 @@ def elabFormula (context : FormulaContext) (source : TSyntax `q1Formula) : CoreM
     let leftFormula ← elabFormula context left
     let rightFormula ← elabFormula context right
     return .conj leftFormula rightFormula
-  -- The grammar's ident+ requires one or more names. The splice captures
+  -- The grammar's ident+ requires one or more names. The splice
+  -- captures
   -- the sequence the parser found.
   | `(q1Formula| ∃ $binders:ident*, $body:q1Formula) =>
     let names := binders.toList.map identifierName
     let bodyContext := { context with scope := names ++ context.scope }
     let formula ← elabFormula bodyContext body
-    -- The last name wraps the body first, leaving the first name outermost.
+    -- The last name wraps the body first, leaving the first name
+    -- outermost.
     return names.foldr Formula.exists formula
   | _ => throwErrorAt source "expected a conjunctive formula"
 termination_by sizeOf source.raw
@@ -138,9 +151,12 @@ and the same initial scope, `["person"]`. The `Except` result lets
 
 namespace Examples
 
-private def readStaffFormula (source : TSyntax `q1Formula) : CoreM (Except String Formula) := do
-  let signatures ← F0.elabDeclaration {} (← `(f0Decl| def Works(person, org)))
-  let signatures ← F0.elabDeclaration signatures (← `(f0Decl| def Located(org, country)))
+private def readStaffFormula (source : TSyntax `q1Formula) : CoreM
+    (Except String Formula) := do
+  let signatures ← F0.elabDeclaration {} (← `(f0Decl| def Works(person,
+    org)))
+  let signatures ← F0.elabDeclaration signatures (← `(f0Decl| def
+    Located(org, country)))
   let context : FormulaContext := { signatures, scope := ["person"] }
   try
     return .ok (← elabFormula context source)
@@ -154,7 +170,8 @@ built by hand in §2.1.
 -/
 
 #eval show CoreM (Except String Formula) from do
-  readStaffFormula (← `(q1Formula| ∃ org, Works(person, org) ∧ Located(org, "nz")))
+  readStaffFormula (← `(q1Formula| ∃ org, Works(person, org) ∧
+    Located(org, "nz")))
 
 /-!
 In the second input, the recursive call on `Located` has only
@@ -163,7 +180,8 @@ In the second input, the recursive call on `Located` has only
 -/
 
 #eval show CoreM (Except String Formula) from do
-  readStaffFormula (← `(q1Formula| (∃ org, Works(person, org)) ∧ Located(org, "nz")))
+  readStaffFormula (← `(q1Formula| (∃ org, Works(person, org)) ∧
+    Located(org, "nz")))
 
 /-!
 What if the input supplies `person` but omits the workplace argument
@@ -179,43 +197,57 @@ end Examples
 /-!
 # Giving a checked formula a name
 
-Where does the initial scope for `person` come from in a document?
-In `def StaffInNewZealand(person) := …`, the header supplies it.
-The header also reserves the name, so a later declaration cannot reuse it.
+Where does the initial scope for `person` come from in a document? In
+`def StaffInNewZealand(person) := …`, the header supplies it. The header
+also reserves the name, so a later declaration cannot reuse it.
 
 We store the checked body under that name. A query can then retrieve it.
-An atom *inside* a body looks up a relation whose tuples come from recorded
-facts, such as `Works`. The lookup therefore uses `tupleSignatures`,
-which leaves formula-defined names out of the context for atoms.
+An atom *inside* a body looks up a relation whose tuples come from
+recorded facts, such as `Works`. The lookup therefore uses
+`tupleSignatures`, which leaves formula-defined names out of the context
+for atoms.
 -/
 
-/-- Declared relation signatures and the bodies of formula-defined relations. -/
+/--
+Declared relation signatures and the bodies of formula-defined
+relations.
+-/
 structure DefinitionContext where
   signatures : F0.Context := {}
   definitions : Std.HashMap String Formula := {}
 
-/-- Signatures of relations represented by tuples in the fact set used for evaluation. -/
-def DefinitionContext.tupleSignatures (context : DefinitionContext) : F0.Context :=
-  context.signatures.filter fun name _ => !context.definitions.contains name
+/--
+Signatures of relations represented by tuples in the fact set used for
+evaluation.
+-/
+def DefinitionContext.tupleSignatures (context : DefinitionContext) :
+    F0.Context :=
+  context.signatures.filter fun name _ => !context.definitions.contains
+    name
 
-/-- Check a definition's header against all declared signatures and its body against the
-signatures available to formula atoms. Return the extended signatures and the checked definition. -/
+/-- Check a definition's header against all declared signatures and its
+body against the signatures available to formula atoms. Return the
+extended signatures and the checked definition. -/
 def elabDefinition (signatures tupleSignatures : F0.Context)
-    (source : TSyntax `q1Definition) : CoreM (F0.Context × F0.Signature × Formula) := do
+    (source : TSyntax `q1Definition) : CoreM (F0.Context × F0.Signature
+      × Formula) := do
   let `(q1Definition| $header:f0Decl := $formula:q1Formula) := source
     | throwErrorAt source "expected a relation definition"
   let `(f0Decl| def $relation:ident ($_:ident,*)) := header
     | throwErrorAt header "expected a relation signature"
   let signatures ← F0.elabDeclaration signatures header
   let signature ← F0.lookupRelation signatures relation
-  let body ← elabFormula { signatures := tupleSignatures, scope := signature.labels } formula
+  let body ← elabFormula { signatures := tupleSignatures, scope :=
+    signature.labels } formula
   return (signatures, signature, body)
 
 /-- Extend the context with a checked formula definition. -/
 def DefinitionContext.elabDefinition (context : DefinitionContext)
     (source : TSyntax `q1Definition) : CoreM DefinitionContext := do
-  let (signatures, signature, body) ← Q1.elabDefinition context.signatures context.tupleSignatures source
-  return { signatures, definitions := context.definitions.insert signature.name body }
+  let (signatures, signature, body) ← Q1.elabDefinition
+    context.signatures context.tupleSignatures source
+  return { signatures, definitions :=
+    context.definitions.insert signature.name body }
 
 /-!
 We have recovered the formula we built by hand in §2.1. What will the

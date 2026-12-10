@@ -6,7 +6,8 @@ set_option doc.verso.suggestions false
 
 /-!
 An atom tests a named relation. Membership can also take a relational
-expression on the right. A quantifier's body extends to the next delimiter.
+expression on the right. A quantifier's body extends to the next
+delimiter.
 -/
 
 namespace LogicDsl.M1

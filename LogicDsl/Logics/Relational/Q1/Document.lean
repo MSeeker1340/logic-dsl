@@ -13,7 +13,8 @@ header tells us which values to collect and the body tells us which
 tuples to keep. Consider the definition we can now run in a document.
 
 ```
-def StaffInNewZealand(person) := ∃ org, Works(person, org) ∧ Located(org, "nz");
+def StaffInNewZealand(person) := ∃ org, Works(person, org) ∧
+    Located(org, "nz");
 ```
 
 `#query StaffInNewZealand` reports the values of `person` that satisfy
@@ -43,24 +44,26 @@ A definition's header puts its output parameters in scope for the body.
 An unused parameter leaves its output position unconstrained. Each value
 in the active domain can fill that position whenever the body holds.
 
-`DefinitionContext` keeps the declared signatures and the named formulas.
-Elaborating a definition checks its header against all declared names.
-`tupleSignatures` supplies the relations available to atoms in the body.
+`DefinitionContext` keeps the declared signatures and the named
+formulas. Elaborating a definition checks its header against all
+declared names. `tupleSignatures` supplies the relations available to
+atoms in the body.
 -/
 
 /-!
 With a place to store each definition, we can now run the items in
-document order. Each block starts with an empty vocabulary and fact
-set. Each assertion extends the facts visible to subsequent requests. A check starts with
-no variable names in scope, so any variable it uses must have a binder
-within the formula. Either kind of relation supplies its output labels
-through the signature. Its answers come from the formula when there is
-a body, or from the recorded tuples when there is none. Both follow the
-same formatting path because `formatAssignments` only needs the labels
-and values.
+document order. Each block starts with an empty vocabulary and fact set.
+Each assertion extends the facts visible to subsequent requests. A check
+starts with no variable names in scope, so any variable it uses must
+have a binder within the formula. Either kind of relation supplies its
+output labels through the signature. Its answers come from the formula
+when there is a body, or from the recorded tuples when there is none.
+Both follow the same formatting path because `formatAssignments` only
+needs the labels and values.
 -/
 
-private def elabDocument (items : Array (TSyntax `q1Item)) : CoreM Unit := do
+private def elabDocument (items : Array (TSyntax `q1Item)) : CoreM Unit
+    := do
   let mut context : DefinitionContext := {}
   let mut facts : FactSet := {}
   for item in items do
@@ -71,9 +74,11 @@ private def elabDocument (items : Array (TSyntax `q1Item)) : CoreM Unit := do
       let signatures ← F0.elabDeclaration context.signatures declaration
       context := { context with signatures }
     | `(q1Item| $source:f0Atom) =>
-      facts := facts.insert (← F0.elabAtom context.tupleSignatures source)
+      facts := facts.insert (← F0.elabAtom context.tupleSignatures
+        source)
     | `(q1Item| #check $source:q1Formula) =>
-      let formulaContext : FormulaContext := { signatures := context.tupleSignatures, scope := [] }
+      let formulaContext : FormulaContext :=
+        { signatures := context.tupleSignatures, scope := [] }
       let formula ← elabFormula formulaContext source
       logInfoAt item (toString (formula.holds facts))
     | `(q1Item| #query $target:ident) =>

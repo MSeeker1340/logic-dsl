@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Set a 72-column limit for the Lean chapter sources after measuring the book in Chromium. The pre-commit hook checks staged file contents, and listings and results soft-wrap at narrower widths.
+
 - Applied the official Lean tutorial's typography and theme to the book. [Theme source and licenses](../../Book/Theme/NOTICE.md)
 
 - Rendered ordinary Lean comments and declaration docstrings with their declarations in the code listings. Module doc comments continue to provide the book narrative.

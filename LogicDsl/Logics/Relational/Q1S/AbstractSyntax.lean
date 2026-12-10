@@ -6,8 +6,8 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Q1S records a sort for each relation position and each existential binder.
-Its atoms and terms have the same shape as in Q1.
+Q1S records a sort for each relation position and each existential
+binder. Its atoms and terms have the same shape as in Q1.
 -/
 
 namespace LogicDsl.Q1S
@@ -40,7 +40,9 @@ structure Relation where
   body : Option Formula := none
   deriving Repr
 
-/-- The sorts, constant sorts, and relations available at a document item. -/
+/--
+The sorts, constant sorts, and relations available at a document item.
+-/
 structure Context where
   sorts : Std.HashSet SortName := {}
   constants : Std.HashMap String SortName := {}

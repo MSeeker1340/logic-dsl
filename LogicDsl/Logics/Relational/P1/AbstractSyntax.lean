@@ -5,10 +5,10 @@ set_option doc.verso.suggestions false
 A constructor application is a term whose arguments can contain further
 terms. A clause asserts its head whenever all of its premises hold.
 
-The parameter `α` supplies the identity used for variables. Elaboration first
-uses source names such as `"x"`; proof search gives every use of a clause a
-fresh scoped identity. Keeping that identity as a parameter lets both stages
-share the same term and atom structures.
+The parameter `α` supplies the identity used for variables. Elaboration
+first uses source names such as `"x"`; proof search gives every use of a
+clause a fresh scoped identity. Keeping that identity as a parameter
+lets both stages share the same term and atom structures.
 -/
 
 namespace LogicDsl.P1
@@ -20,9 +20,9 @@ inductive Term (α : Type) where
   | constructor (name : String) (arguments : List (Term α))
   deriving Repr
 
-/-- Replace every variable, optionally changing its identifier type, while
-leaving literals and constructor names in place. P1 uses this to turn source
-names into fresh scoped identities during search. -/
+/-- Replace every variable, optionally changing its identifier type,
+while leaving literals and constructor names in place. P1 uses this to
+turn source names into fresh scoped identities during search. -/
 def Term.substitute (term : Term α) (replace : α → Term β) : Term β :=
   match term with
   | .variable id => replace id
@@ -47,7 +47,10 @@ structure Atom (α : Type) where
   arguments : List (Term α)
   deriving Repr
 
-/-- Substitute an atom's terms, allowing its variable identifier type to change. -/
+/--
+Substitute an atom's terms, allowing its variable identifier type to
+change.
+-/
 def Atom.substitute (atom : Atom α) (replace : α → Term β) : Atom β :=
   let arguments := atom.arguments.map fun term => do
     let id ← term
@@ -62,13 +65,14 @@ structure Clause where
   deriving Repr
 
 /-!
-Lean generates `Term.substitute.induct` from the recursion in `substitute`.
-In the constructor case it gives an induction hypothesis for every argument.
-The monad law proofs use those hypotheses to compare the rewritten argument
-lists.
+Lean generates `Term.substitute.induct` from the recursion in
+`substitute`. In the constructor case it gives an induction hypothesis
+for every argument. The monad law proofs use those hypotheses to compare
+the rewritten argument lists.
 -/
 
-private theorem substitute_variable (term : Term α) : term.substitute Term.variable = term := by
+private theorem substitute_variable (term : Term α) : term.substitute
+    Term.variable = term := by
   induction term using Term.substitute.induct with
   | case1 _ => simp only [Term.substitute]
   | case2 _ => simp only [Term.substitute]
@@ -78,14 +82,16 @@ private theorem substitute_variable (term : Term α) : term.substitute Term.vari
       _ = arguments.map id := List.map_congr_left ih
       _ = arguments := List.map_id _
 
-private theorem substitute_assoc (term : Term α) (first : α → Term β) (second : β → Term γ) :
+private theorem substitute_assoc (term : Term α) (first : α → Term β)
+    (second : β → Term γ) :
     (term.substitute first).substitute second =
       term.substitute (fun id => (first id).substitute second) := by
   induction term using Term.substitute.induct with
   | case1 _ => simp only [Term.substitute]
   | case2 _ => simp only [Term.substitute]
   | case3 _ _ ih =>
-    simp only [Term.substitute, List.map_map, Term.constructor.injEq, true_and]
+    simp only [Term.substitute, List.map_map, Term.constructor.injEq,
+      true_and]
     exact List.map_congr_left ih
 
 instance : LawfulMonad Term := by
