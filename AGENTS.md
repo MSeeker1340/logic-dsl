@@ -20,3 +20,7 @@ Preserve unrelated edits and reference inputs. Commit completed units
 separately. The [pre-commit hook](.githooks/pre-commit) validates OKF, builds
 Lean and regenerates the Verso book. Rely on the hook for OKF validation and
 book generation unless diagnosing a failure or the user requests a standalone run.
+
+For the [browser preview](README.md#read-the-book-in-a-browser), run
+`python3 scripts/preview-book.py` or the VS Code **Preview book** task. The
+preview serves `_out/html-multi` and reloads when exported files change.

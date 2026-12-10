@@ -22,16 +22,22 @@ you can run.
 
 ## Read the book in a browser
 
-The checkout pins Lean 4.35.0. To build the book, you’ll also need a C compiler
-and standard C headers (`build-essential` on Ubuntu). Run these commands from
-the repository root. The first build downloads and compiles Verso.
+The pre-commit hook exports the book to `_out/html-multi`. To export it
+manually, run `lake --quiet exe generate-book` from the repository root. The
+first build downloads and compiles Verso using Lean 4.35.0. It requires a C
+compiler and standard C headers (`build-essential` on Ubuntu).
+
+Use Python 3 to preview the export.
 
 ```sh
-lake --quiet exe generate-book
-lake exe verso-serve --port 8001 --strict-port _out/html-multi
+python3 scripts/preview-book.py
 ```
 
-Open either chapter in your browser. [A language for recording facts](http://127.0.0.1:8001/A-language-for-recording-facts/)
+In VS Code, use **Tasks: Run Task**, then choose **Preview book**. The preview
+refreshes open tabs when files in `_out/html-multi` change. If port 8001 is in
+use, stop the other server or pass `--port` with a different port to the script.
+
+[A language for recording facts](http://127.0.0.1:8001/A-language-for-recording-facts/)
 · [Conjunctive queries](http://127.0.0.1:8001/Conjunctive-queries/)
 
 ## Try a document
