@@ -29,18 +29,43 @@ assigns them meaning. In this book we implement a family of logics as
 domain-specific languages (DSLs) in Lean. For each language we connect the
 meaning of its expressions to the reasoning procedures we implement.
 
-We start with finite relations. A ground atom names a relation and supplies
-a value for each argument. The atom holds when the tuple of those values belongs
-to the relation. Conjunctive queries combine atoms that can share variables.
-An answer supplies values for the requested variables so that all the atoms
-hold together. These first languages give us a basis for comparing
-several forms of reasoning. Datalog derives facts by applying rules, while
-Horn programs search for proofs of a goal. Relational algebra computes
-relations from other relations. Constraints on those relations let us search
-for a satisfying model within a bound on the size of its domain. Description logics ask which
-statements hold in every model of a set of axioms. The graph languages
-represent connections as triples and use that representation for inference,
-pattern matching, and constraint validation.
+The languages share a starting point in finite relational facts. Each has a
+short name that also identifies its Lean modules. The chapters follow the
+branches of this family.
+
+* *Chapter 1 · A language for recording facts.* `F0` declares relations
+  and records ground atoms. An atom holds when its tuple of arguments
+  belongs to the named relation.
+* *Chapter 2 · Conjunctive queries.* `Q1` extends `F0` with variables,
+  conjunction, and existential quantification. A query asks which values
+  of its output variables make the formula hold.
+* *Chapter 3 · Many-sorted facts and queries.* `Q1S` assigns a sort to
+  each argument position. Two atoms in a `Q1` formula can share a
+  variable. In `Q1S`, the positions it occupies must agree on its sort.
+* *Chapter 4 · Datalog.* A second branch from `Q1` adds rules. Positive
+  Datalog (`D1`) applies them recursively until no further facts follow.
+  Stratified Datalog (`D2`) admits negative premises by arranging rules
+  in stages. A negative premise tests whether a tuple is absent from a
+  relation whose evaluation is complete.
+* *Chapter 5 · Horn programming.* `P1` takes the positive clauses of
+  `D1` in a different direction. Terms can have constructors, and a query
+  starts a search for a proof. Unification finds substitutions that let a
+  clause apply to the current goal.
+* *Chapter 6 · Relational modeling.* Relational algebra (`R1`) expresses
+  the joins of `Q1` as operations on relations. `M1` uses those relation
+  expressions in constraints and searches for a satisfying model within a
+  bound on the size of its domain.
+* *Chapter 7 · Description logics.* `O1` reuses the unary and binary relation names
+  of `F0` as names for concepts and roles. It asks whether one concept is
+  contained in another in every interpretation satisfying the axioms. `O2` extends this
+  language with named individuals and assertions about them.
+* *Chapter 8 · Graphs.* `G1` changes the representation of facts to
+  subject–predicate–object triples. A blank node stands for an object
+  whose identity the graph leaves open. Three branches share this graph
+  language. `G2` derives triples and class memberships from schema rules.
+  `Q2` adapts the shared variables of `Q1` to graph patterns and retains
+  repeated answers when distinct matches yield the same output. `V1`
+  reports assignments that violate a constraint on the supplied graph.
 
 We assume familiarity with Lean programming, basic tactics, and informal
 reasoning with connectives and quantifiers. We introduce formal notation
