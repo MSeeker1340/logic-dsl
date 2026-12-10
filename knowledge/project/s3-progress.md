@@ -101,6 +101,10 @@ The reviews prompted earlier explanations of declaration order, optional
 annotations, and the scope that survives an existential. The Lean
 implementation and executable examples match `88d59e0`.
 
+The HTML uses the same tutorial rendering as Chapters 1 and 2. It
+opens each section with its prose, omits source setup commands, and
+places the seven Lean results below their examples.
+
 ## Verification and limits
 
 The document checks that `WorkLocations` produces the tuple above; the

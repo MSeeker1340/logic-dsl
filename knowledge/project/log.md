@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Aligned Chapter 3 with the first two chapters’ tutorial rendering and documented the convention in the writing skill. [Q1S writing review](./s3-progress.md#december-writing-review)
+
 - Completed the Chapter 3 writing pass and first-reader review. The chapter explains the need for positional sorts before tracing a shared variable, then uses checked requests to show how sorts restrict witnesses and outputs. [Q1S review](./s3-progress.md#december-writing-review)
 
 - Set a 72-column limit for the Lean chapter sources after measuring the book in Chromium. The pre-commit hook checks staged file contents, and listings and results soft-wrap at narrower widths.

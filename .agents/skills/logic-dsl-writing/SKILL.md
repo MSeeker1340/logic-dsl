@@ -149,16 +149,26 @@ Use `--` for brief implementation notes, `/- ... -/` for longer code
 comments, and `/-- ... -/` for declaration documentation. All three
 appear as written in the monospaced code listings.
 
-The book renders the library modules in chapter order. A `#` heading in a
-module doc comment starts a subsection under its section title. Use prose
-for transitions between modules. For a shared utility, explain its role for
-the caller and point interested readers to the Utilities appendix. In
-`Book.lean`, chapter prose and heading text are editable. Imports, options,
-inclusion directives, examples and proofs belong to the implementation pass.
+The book renders the library modules in chapter order. Use
+`includeTutorial` in `Book.lean` for each section of a finished teaching
+chapter, following F0 and Q1. This omits imports and setup commands such as
+`set_option doc.verso` from the HTML. Preview the rendered chapter and
+check that its sections open with the teaching prose and that the
+checked outputs still appear below their examples.
 
-Compare the source diff with the supplied revision. Every changed span in a
-Lean file should be reader-facing text. Review the finished chapter
-against the checked implementation revision and report the review outcome.
+A `#` heading in a module doc comment starts a subsection under its
+section title. Use prose for transitions between modules. For a shared
+utility, explain its role for the caller and point interested readers
+to the Utilities appendix. In `Book.lean`, chapter prose, heading text,
+and the choice of tutorial rendering are editable. The module list and
+order, imports, options, examples, and proofs belong to the
+implementation pass.
+
+Compare the source diff with the supplied revision. Changes in chapter
+modules should be reader-facing text. In `Book.lean`, also check that any
+rendering changes preserve the included modules and their order.
+Review the finished chapter against the checked implementation revision
+and report the review outcome.
 
 ## Independent reader review
 

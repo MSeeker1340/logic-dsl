@@ -108,15 +108,15 @@ We now want the signature to tell us which kinds of objects those
 arguments can name. Giving each position that information lets us
 check a formula before looking for assignments that satisfy it.
 
-{includeListing "." LogicDsl.Logics.Relational.Q1S.AbstractSyntax "Sorted signatures and formulas" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.Q1S.AbstractSyntax "Sorted signatures and formulas" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.Q1S.Grammar "Writing declarations and formulas" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.Q1S.Grammar "Writing declarations and formulas" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.Q1S.Elaboration "Checking sorts" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.Q1S.Elaboration "Checking sorts" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.Q1S.Evaluation "Evaluating over sorted domains" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.Q1S.Evaluation "Evaluating over sorted domains" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.Q1S.Document "Running a sorted document" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.Q1S.Document "Running a sorted document" (level := 2)}
 
 # Datalog
 
