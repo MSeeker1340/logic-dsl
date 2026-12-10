@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Restored code-local implementation comments in the Lean source and configured the book renderer to omit ordinary comments from its listings.
+
 - Moved standalone source comments into book prose or declaration documentation. The book now renders Lean's output below evaluation and DSL document examples across the chapters.
 
 - Rendered Lean's `#eval` messages below the examples in Chapters 1 and 2, with the interactive messages also available from the blue underlines. [F0 review](./s1-progress.md#december-writing-review) · [Q1 review](./s2-progress.md#december-writing-review)

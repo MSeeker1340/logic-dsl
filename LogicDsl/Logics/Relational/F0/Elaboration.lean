@@ -45,11 +45,13 @@ def elabDeclaration (context : Context) (source : TSyntax `f0Decl) : CoreM Conte
   match source with
   | `(f0Decl| def $relation:ident ($labels:ident,*)) =>
     let name := identifierName relation
+    -- Label order determines position. A duplicate is reported at its second occurrence.
     let positionLabels ← distinctNames labels.getElems fun position =>
       m!"duplicate position label '{position}' in relation '{name}'"
     let signature : Signature := { name := name, labels := positionLabels }
     match context.declare signature with
     | .ok extended => return extended
+    -- The duplicate-name error points to the offending identifier.
     | .error message => throwErrorAt relation message
   | _ => throwErrorAt source "expected a relation declaration"
 
@@ -74,6 +76,7 @@ end Examples
 /-- Look up the written relation name and report a missing signature at that name. -/
 def lookupRelation (context : Context) (relation : Ident) : CoreM Signature := do
   let name := identifierName relation
+  -- A missing signature produces a diagnostic at the relation name.
   let some signature := context[name]?
     | throwErrorAt relation "unknown relation '{name}'"
   return signature

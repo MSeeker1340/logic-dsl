@@ -2,19 +2,41 @@ import VersoManual
 
 open Lean Verso.Genre Verso.Doc Verso.Doc.Elab VersoLiterate
 open Lean.Doc.Syntax PartElabM
+open SubVerso.Highlighting
 
 namespace Book.Presentation
+
+private partial def stripComments : Highlighted → StateM Bool Highlighted
+  | .token token => do
+    if token.kind.isComment then
+      set true
+      return .text " "
+    return .token token
+  | .seq code => .seq <$> code.mapM stripComments
+  | .span messages code => .span messages <$> stripComments code
+  | .tactics goals start stop code => .tactics goals start stop <$> stripComments code
+  | other => pure other
+
+/-- Remove source comments and the lines they occupy on their own. -/
+private def withoutComments (code : Highlighted) : Highlighted :=
+  if !(stripComments code |>.run false).2 then code
+  else
+    code.lines.foldl (init := .empty) fun listing line =>
+      let (line, hadComment) := (stripComments line).run false
+      if hadComment && line.toString.trimAscii.isEmpty then listing
+      else listing ++ line
 
 @[instance_reducible]
 private def tutorialLiterate : LoadLiterate Manual :=
   let manualLiterate : LoadLiterate Manual := inferInstance
   { manualLiterate with
     block := fun goI goB container contents =>
-      if let .data data := container then
+      match container with
+      | .highlighted code => manualLiterate.block goI goB (.highlighted (withoutComments code)) contents
+      | .data data =>
         if let .ok message := data.getObjVal? "commandOutput" >>= fromJson? then
           Verso.Code.External.ExternalCode.leanOutputBlock message
-        else manualLiterate.block goI goB container contents
-      else manualLiterate.block goI goB container contents }
+        else manualLiterate.block goI goB container contents }
 
 /-- Render Lean's output below each evaluation or DSL document. -/
 def tutorialListing (source title : String) (hideSetup : Bool) : VersoDoc Manual :=
@@ -44,7 +66,7 @@ def tutorialListing (source title : String) (hideSetup : Bool) : VersoDoc Manual
 meta def includeTutorial : PartCommand := fun stx => do
     let (args, hideSetup) ← match stx with
       | `(block|command{includeTutorial $args* }) => pure (args, true)
-      | `(block|command{includeResults $args* }) => pure (args, false)
+      | `(block|command{includeListing $args* }) => pure (args, false)
       | _ => Lean.Elab.throwUnsupportedSyntax
     let {path, level, modName, title} ← Verso.ArgParse.parseThe Manual.IncludeLiterateConfig (← parseArgs args)
     let source ← loadModuleJson path.getString modName.getId.toString

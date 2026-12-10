@@ -67,6 +67,7 @@ def realizableTypes (axioms : List Inclusion) (concepts : List Concept) : List E
   let atoms := (roots.flatMap Concept.atoms).eraseDups
   let candidates := (assignments atoms).filter fun element =>
     axioms.all fun inclusion => !(element.holds inclusion.sub) || element.holds inclusion.sup
+  -- Each round that continues removes at least one type.
   eliminate candidates.length candidates
 
 def Inclusion.violation (claim : Inclusion) : Concept :=

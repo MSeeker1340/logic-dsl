@@ -121,6 +121,7 @@ private theorem complement_decrease {space nextSpace facts : FactSet} {heads : L
   obtain ⟨head, derived, absent⟩ := List.all_eq_false.mp grows
   have goesAway : head ∉ nextSpace \ facts.insertMany heads := by
     simp [Std.HashSet.mem_insertMany_list, derived]
+  -- Restoring the removed head still gives a subset of the old complement.
   have fits : FactSubset ((nextSpace \ facts.insertMany heads).insert head) (space \ facts) := by
     grind [FactSubset, Std.HashSet.mem_diff_iff, Std.HashSet.mem_iff_contains]
   have smaller : ((nextSpace \ facts.insertMany heads).insert head).size ≤ (space \ facts).size := by
@@ -288,6 +289,7 @@ one does.
 private theorem joinAtoms_mono {first second : FactSet} (included : FactSubset first second)
     (atoms : List Q1.Atom) : joinAtoms first atoms ⊆ joinAtoms second atoms := by
   unfold joinAtoms
+  -- After each premise, the assignments from the first fold are in the second.
   apply List.foldl_rel (r := fun left right => left ⊆ right)
   · exact List.Subset.refl _
   · simp only [FactSubset, List.subset_def, List.mem_flatMap, List.mem_filterMap, mem_tuples] at *
@@ -319,6 +321,7 @@ private theorem programRemainder_decreases (rules : List Rule) (domain : List St
       programRemainder rules domain current := by
   have supported := deriveHeads_supported rules current domain
   apply complement_decrease _ supported (Bool.eq_false_of_ne_true grows)
+  -- The old facts and the derived heads use only signatures and names already in the universe.
   intro atom contained
   simp only [mem_programUniverse, programSignatures, List.mem_append, List.mem_map,
     Std.HashSet.mem_toList, mem_programDomain, mem_insertMany_iff, List.subset_def] at supported contained ⊢

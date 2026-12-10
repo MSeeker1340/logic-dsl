@@ -65,9 +65,11 @@ def stratify (rules : List Rule) : Except String StratifiedProgram := do
   let required (levels : Std.HashMap String Nat) (dep : Dependency) : Nat :=
     levels[dep.premise]?.getD 0 + dep.gap
   let raise (levels : Std.HashMap String Nat) : Std.HashMap String Nat :=
+    -- Read from the previous round's levels and accumulate head maxima in next.
     dependencies.foldl (init := levels) fun next dep =>
       let level := max (next[dep.head]?.getD 0) (required levels dep)
       next.insert dep.head level
+  -- Nat.pred gives zero rounds for an empty graph.
   let levels := Nat.repeat raise predicates.length.pred {}
   if dependencies.any (fun dep => required levels dep > levels[dep.head]?.getD 0) then
     throw "program is not stratified: a dependency cycle goes through negation"
