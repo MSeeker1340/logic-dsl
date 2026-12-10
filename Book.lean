@@ -111,7 +111,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Relational.Q1S.Evaluation "Evaluating over sorted domains" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.Q1S.Document "Running a sorted document" (level := 2)}
+{includeResults "." LogicDsl.Logics.Relational.Q1S.Document "Running a sorted document" (level := 2)}
 
 # Datalog
 
@@ -125,7 +125,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Relational.D1.Evaluation "Computing a least fixed point" (level := 3)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.D1.Document "Running a reachability program" (level := 3)}
+{includeResults "." LogicDsl.Logics.Relational.D1.Document "Running a reachability program" (level := 3)}
 
 ## Stratified negation
 
@@ -139,7 +139,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Relational.D2.Evaluation "Evaluating by stratum" (level := 3)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.D2.Document "Running a program with negation" (level := 3)}
+{includeResults "." LogicDsl.Logics.Relational.D2.Document "Running a program with negation" (level := 3)}
 
 # Horn programming
 
@@ -149,11 +149,11 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Relational.P1.Elaboration "Checking vocabulary and scope" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.P1.Unification "Unifying finite terms" (level := 2)}
+{includeResults "." LogicDsl.Logics.Relational.P1.Unification "Unifying finite terms" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.P1.Search "Searching for proofs" (level := 2)}
+{includeResults "." LogicDsl.Logics.Relational.P1.Search "Searching for proofs" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.P1.Document "Querying list membership" (level := 2)}
+{includeResults "." LogicDsl.Logics.Relational.P1.Document "Querying list membership" (level := 2)}
 
 # Relational modeling
 
@@ -165,7 +165,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Relational.R1.Evaluation "Computing tuples" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.R1.Document "Querying supplied relations" (level := 2)}
+{includeResults "." LogicDsl.Logics.Relational.R1.Document "Querying supplied relations" (level := 2)}
 
 {includeLiterate "." LogicDsl.Logics.Relational.R1.Laws "Laws of relational expressions" (level := 2)}
 
@@ -179,7 +179,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Relational.M1.Search "Searching within a scope" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.M1.Document "Finding a model" (level := 2)}
+{includeResults "." LogicDsl.Logics.Relational.M1.Document "Finding a model" (level := 2)}
 
 # Description logics
 
@@ -195,7 +195,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Description.O1.Check "Eliminating impossible types" (level := 3)}
 
-{includeLiterate "." LogicDsl.Logics.Description.O1.Document "Checking a concept inclusion" (level := 3)}
+{includeResults "." LogicDsl.Logics.Description.O1.Document "Checking a concept inclusion" (level := 3)}
 
 ## Named individuals
 
@@ -209,7 +209,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Description.O2.Check "Assigning types to individuals" (level := 3)}
 
-{includeLiterate "." LogicDsl.Logics.Description.O2.Document "Checking an assertion and its countermodel" (level := 3)}
+{includeResults "." LogicDsl.Logics.Description.O2.Document "Checking an assertion and its countermodel" (level := 3)}
 
 # Graphs
 
@@ -223,7 +223,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Graph.G1.Elaboration "Resolving graph names" (level := 3)}
 
-{includeLiterate "." LogicDsl.Logics.Graph.G1.Document "Recording a graph" (level := 3)}
+{includeResults "." LogicDsl.Logics.Graph.G1.Document "Recording a graph" (level := 3)}
 
 {includeLiterate "." LogicDsl.Logics.Graph.G1.Answers "Displaying graph terms" (level := 3)}
 
@@ -235,9 +235,9 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Graph.G2.Elaboration "Resolving names in schema statements" (level := 3)}
 
-{includeLiterate "." LogicDsl.Logics.Graph.G2.Evaluation "Closing a graph under schema rules" (level := 3)}
+{includeResults "." LogicDsl.Logics.Graph.G2.Evaluation "Closing a graph under schema rules" (level := 3)}
 
-{includeLiterate "." LogicDsl.Logics.Graph.G2.Document "Checking schema consequences" (level := 3)}
+{includeResults "." LogicDsl.Logics.Graph.G2.Document "Checking schema consequences" (level := 3)}
 
 ## Graph queries
 
@@ -249,7 +249,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Graph.Q2.Evaluation "Matching and projecting" (level := 3)}
 
-{includeLiterate "." LogicDsl.Logics.Graph.Q2.Document "Querying a graph" (level := 3)}
+{includeResults "." LogicDsl.Logics.Graph.Q2.Document "Querying a graph" (level := 3)}
 
 ## Graph validation
 
@@ -261,7 +261,7 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 {includeLiterate "." LogicDsl.Logics.Graph.V1.Evaluation "Finding falsifying assignments" (level := 3)}
 
-{includeLiterate "." LogicDsl.Logics.Graph.V1.Document "Validating a graph" (level := 3)}
+{includeResults "." LogicDsl.Logics.Graph.V1.Document "Validating a graph" (level := 3)}
 
 # Utilities
 %%%

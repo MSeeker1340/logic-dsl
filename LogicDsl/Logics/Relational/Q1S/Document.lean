@@ -57,16 +57,19 @@ dsl {
   Located(lab, nz);
   def WorkLocations(person, org, country) := Works(person, org) ∧ Located(org, country);
   def StaffInNewZealand(person) := ∃ org, Works(person, org) ∧ Located(org, nz);
-  #query WorkLocations; -- [{person: "alice", org: "lab", country: "nz"}]
-  #query StaffInNewZealand; -- [{person: "alice"}]
-  #check ∃ person, Works(person, lab); -- true
+  #query WorkLocations;
+  #query StaffInNewZealand;
+  #check ∃ person, Works(person, lab);
   Works(bob, lab);
-  #query StaffInNewZealand; -- [{person: "alice"}, {person: "bob"}]
+  #query StaffInNewZealand;
 }
 
--- temporary: Uncomment the block to see the second `x` rejected because
--- it would need both `Person` and `Country` sorts.
-/-
+/-!
+The following document would be rejected at the second occurrence of `x`.
+`Works` requires `x` to have sort `Person`, and `Located` requires it to
+have sort `Country`.
+
+```
 dsl {
   def Person : Sort;
   def Organization : Sort;
@@ -75,6 +78,7 @@ dsl {
   def Located(org: Organization, country: Country);
   def BadJoin(x, o) := Works(x, o) ∧ Located(o, x);
 }
+```
 -/
 
 dsl {
@@ -85,10 +89,10 @@ dsl {
   def Present(person: Person);
   Present(alice);
   def Countries(country: Country) := Present(alice);
-  #query Countries; -- []
-  #check ∃ (country : Country), Present(alice); -- false
+  #query Countries;
+  #check ∃ (country : Country), Present(alice);
   def People(person: Person) := Present(alice);
-  #query People; -- [{person: "alice"}]
+  #query People;
 }
 
 end Examples

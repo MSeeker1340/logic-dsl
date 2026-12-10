@@ -46,10 +46,8 @@ dsl v1 {
     (∃ project, OrgGraph(person, "assigned_to", project)) →
     (∃ org, OrgGraph(person, "works_at", org));
   #validate EmployerPresent;
-  -- [{person: "ben"}]
   OrgGraph("ben", "works_at", "clinic");
   #validate EmployerPresent;
-  -- []
 }
 
 end LogicDsl.V1

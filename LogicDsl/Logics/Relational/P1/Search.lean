@@ -83,7 +83,6 @@ namespace Examples
   let second := query [fact, rule] "Ready" [] 3
   (first.answers.map Answer.clauses, second.answers.map Answer.clauses,
     first.limitReached && second.limitReached)
--- ([], [[1]], true)
 
 end Examples
 

@@ -43,7 +43,6 @@ dsl o1 {
   def LabStaff(person);
   LabStaff ⊑ Employed;
   #check LabStaff ⊑ ∃ Works.⊤;
-  -- Entailed.
 }
 
 /-!
@@ -55,7 +54,6 @@ dsl o1 {
   def Organization(org);
   def Works(person, org);
   #check (∀ Works.Organization) ⊑ ∃ Works.⊤;
-  -- Not entailed.
 }
 
 end LogicDsl.O1

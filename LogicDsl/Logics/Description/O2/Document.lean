@@ -54,12 +54,9 @@ dsl o2 {
   Person(alice);
   Person(bob);
   #check HasParent(alice);
-  -- Entailed.
   #check Parent(alice, bob);
-  -- Not entailed.
   Parent(alice, bob);
   #check Parent(alice, bob);
-  -- Entailed.
 }
 
 end LogicDsl.O2

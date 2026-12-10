@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Moved standalone source comments into book prose or declaration documentation. The book now renders Lean's output below evaluation and DSL document examples across the chapters.
+
 - Rendered Lean's `#eval` messages below the examples in Chapters 1 and 2, with the interactive messages also available from the blue underlines. [F0 review](./s1-progress.md#december-writing-review) · [Q1 review](./s2-progress.md#december-writing-review)
 
 - Clarified the audience and the role of examples. Introductions state the logical concept and its role in the language. Worked examples show how the definition behaves. [Reader background](./overview.md#reader-background)

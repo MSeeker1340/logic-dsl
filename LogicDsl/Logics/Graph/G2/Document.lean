@@ -43,16 +43,12 @@ dsl g2 {
   instance_of(workplace, "lab_class");
   OrgGraph("lab_class", "subclass", "organization_class");
   #check instance_of(workplace, "organization_class");
-  -- false
   subclass("lab_class", "organization_class");
   #check instance_of(workplace, "organization_class");
-  -- true
   subproperty("works_at", "affiliated_with");
   range("affiliated_with", "affiliation_class");
   #check OrgGraph("alice", "affiliated_with", workplace);
-  -- true
   #check instance_of(workplace, "affiliation_class");
-  -- true
 }
 
 end LogicDsl.G2

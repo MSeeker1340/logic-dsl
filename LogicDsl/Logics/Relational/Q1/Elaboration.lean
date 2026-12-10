@@ -56,15 +56,14 @@ def elabTerm (scope : List String) (source : TSyntax `q1Term) : CoreM Term := do
     return .variable name
   | _ => throwErrorAt source "expected a constant or variable"
 
-/-- Check the atom's signature, arity, and variable scope. -/
+/-- Check the atom's signature, arity, and variable scope. The call to
+`getElems` extracts the argument nodes in order, skipping the commas.
+`mapM` collects the elaborated terms in that order or propagates the first error. -/
 def elabAtom (context : FormulaContext) (source : TSyntax `q1Atom) : CoreM Atom := do
   let `(q1Atom| $relation:ident ($arguments:q1Term,*)) := source
     | throwErrorAt source "expected an atom"
   let signature ← F0.lookupRelation context.signatures relation
-  -- getElems gives us the argument nodes in order, without the commas.
   F0.checkArity signature source arguments.getElems.size
-  -- Each term can fail its scope check. mapM collects the terms in order
-  -- or propagates the first error.
   let terms ← arguments.getElems.toList.mapM (elabTerm context.scope)
   return ⟨signature.name, terms⟩
 
@@ -73,6 +72,10 @@ At a conjunction both branches inherit the current scope. At a binder
 only the call on its body receives the new names. The context can grow
 as we descend, but each call takes a smaller piece of syntax. We use
 `sizeOf source.raw` as the measure that justifies the recursion.
+
+The grammar's `ident+` requires at least one binder name. The quotation
+pattern captures the sequence of names, and `foldr` wraps the elaborated
+body from the last name back to the first, leaving the first name outermost.
 -/
 
 /-- The formula denoted by the input in the given relation and variable contexts. -/
@@ -86,13 +89,10 @@ def elabFormula (context : FormulaContext) (source : TSyntax `q1Formula) : CoreM
     let leftFormula ← elabFormula context left
     let rightFormula ← elabFormula context right
     return .conj leftFormula rightFormula
-  -- The grammar's ident+ requires one or more names. The splice captures
-  -- the sequence the parser found.
   | `(q1Formula| ∃ $binders:ident*, $body:q1Formula) =>
     let names := binders.toList.map identifierName
     let bodyContext := { context with scope := names ++ context.scope }
     let formula ← elabFormula bodyContext body
-    -- The last name wraps the body first, leaving the first name outermost.
     return names.foldr Formula.exists formula
   | _ => throwErrorAt source "expected a conjunctive formula"
 termination_by sizeOf source.raw

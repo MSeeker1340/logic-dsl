@@ -50,9 +50,7 @@ dsl q2 {
     OrgGraph(person, "works_at", org) ∧ OrgGraph(org, "located_in", "nz");
   def StaffInNewZealand(person) := π(person) StaffMatches;
   #query StaffMatches;
-  -- [{person: "alice", org: "lab"}, {person: "alice", org: _:workplace}]
   #query StaffInNewZealand;
-  -- [{person: "alice"}, {person: "alice"}]
 }
 
 end LogicDsl.Q2

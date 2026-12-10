@@ -103,10 +103,10 @@ dsl {
   Located("lab", "nz");
   def StaffInNewZealand(person) :=
     ∃ org, Works(person, org) ∧ Located(org, "nz");
-  #query StaffInNewZealand; -- [{person: "alice"}]
-  #check ∃ person, Works(person, "lab"); -- true
+  #query StaffInNewZealand;
+  #check ∃ person, Works(person, "lab");
   Works("bob", "lab");
-  #query StaffInNewZealand; -- [{person: "alice"}, {person: "bob"}]
+  #query StaffInNewZealand;
 }
 
 /-!

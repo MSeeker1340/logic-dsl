@@ -68,13 +68,13 @@ dsl {
   Works("alice", "lab");
   Works("alice", "clinic");
   Located("lab", "nz");
-  #query InCountry; -- [{person: "alice", country: "nz"}]
+  #query InCountry;
   Located("clinic", "nz");
   Works("bob", "clinic");
-  #query InCountry; -- [{person: "alice", country: "nz"}, {person: "bob", country: "nz"}]
-  #query InCountryByComposition; -- [{person: "alice", country: "nz"}, {person: "bob", country: "nz"}]
-  #query LabWork; -- [{person: "alice", org: "lab"}]
-  #query Employed; -- [{person: "alice"}, {person: "bob"}]
+  #query InCountry;
+  #query InCountryByComposition;
+  #query LabWork;
+  #query Employed;
 }
 
 /-!
@@ -101,13 +101,8 @@ dsl {
   def Indirect(src, dst) := Reach ∖ Direct;
   def IndirectDestination(dst) := π(dst) Indirect;
   #query TwoSteps;
-  -- [{src: "lab", dst: "museum"}, {src: "lab", dst: "park"},
-  --  {src: "library", dst: "park"}, {src: "museum", dst: "station"}]
   #query Indirect;
-  -- [{src: "lab", dst: "park"}, {src: "lab", dst: "station"},
-  --  {src: "library", dst: "park"}, {src: "library", dst: "station"},
-  --  {src: "museum", dst: "station"}]
-  #query IndirectDestination; -- [{dst: "park"}, {dst: "station"}]
+  #query IndirectDestination;
 }
 
 /-!

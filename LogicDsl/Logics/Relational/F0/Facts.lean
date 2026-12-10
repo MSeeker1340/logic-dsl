@@ -26,13 +26,13 @@ A list would be enough to hold the asserted atoms, but checking an
 absent fact would visit every recorded atom. We only need to know whether
 the whole atom is present. A *hash set* supports that lookup and stores
 each distinct value once. A hash computed from the atom selects a bucket to search, and
-equality distinguishes the atoms in that bucket.
+equality distinguishes the atoms in that bucket. Lean can compute a hash
+from a structure's fields. For a ground atom those fields are the relation
+name and the ordered object names.
 -/
 
 namespace LogicDsl.F0
 
--- Lean can compute a hash from a structure's fields. For a ground atom those
--- fields are the relation name and the ordered object names.
 deriving instance Hashable for GroundAtom
 
 /-- A ground atom holds here exactly when the set contains it. -/

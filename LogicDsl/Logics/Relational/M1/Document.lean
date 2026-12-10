@@ -59,12 +59,8 @@ dsl {
   Person("alice");
   ∀ p, Person(p) → p ∈ Employed;
   ∀ p, ¬ Works(p, p);
-  #query model for 1; -- No model within scope 1.
+  #query model for 1;
   #query model for 3;
-  -- Domain = ["alice", "$0"]
-  -- Person = [{person: "alice"}]
-  -- Works = [{person: "alice", org: "$0"}]
-  -- Employed = [{person: "alice"}]
 }
 
 /-!
@@ -76,10 +72,8 @@ dsl {
   def Edge(src, dst);
   ("start", "end") ∈ Edge⁺;
   ¬ Edge("start", "end");
-  #query model for 2; -- No model within scope 2.
+  #query model for 2;
   #query model for 3;
-  -- Domain = ["end", "start", "$0"]
-  -- Edge = [{src: "$0", dst: "end"}, {src: "start", dst: "$0"}]
 }
 
 end LogicDsl.M1

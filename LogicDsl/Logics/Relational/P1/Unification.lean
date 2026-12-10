@@ -390,14 +390,12 @@ appears after the first binding turns `t = box(x)` into `t = box(t)`.
   let equations := [(Term.variable x, Term.variable y), (.variable y, .literal "alice")]
   let substitution ← unify .empty equations
   return (substitution x, substitution y)
--- some (LogicDsl.P1.Term.literal "alice", LogicDsl.P1.Term.literal "alice")
 
 #eval
   let x : Variable := ⟨0, "x"⟩
   let t : Variable := ⟨1, "t"⟩
   let equations := [(Term.variable x, Term.variable t), (.variable t, .constructor "box" [.variable x])]
   (unify .empty equations).isNone
--- true
 
 end Examples
 

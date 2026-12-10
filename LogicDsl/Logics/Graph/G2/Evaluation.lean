@@ -103,6 +103,5 @@ as edges, the caller chooses which property to use.
   let closure := materialize ontology
   let edge : G1.Triple := ⟨.named "alice", "has_class", .named "person_class"⟩
   (closure.graph.contains edge, (closure.exportGraph "has_class").contains edge)
--- (false, true)
 
 end LogicDsl.G2

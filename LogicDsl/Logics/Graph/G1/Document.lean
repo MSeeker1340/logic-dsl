@@ -32,9 +32,7 @@ dsl g1 {
   OrgGraph("alice", "works_at", workplace);
   OrgGraph(workplace, "located_in", "nz");
   #check OrgGraph(workplace, "located_in", "nz");
-  -- true
   #check OrgGraph("workplace", "located_in", "nz");
-  -- false
 }
 
 end LogicDsl.G1

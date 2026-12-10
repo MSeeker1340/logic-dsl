@@ -25,7 +25,10 @@ syntax d2Rule : d2Item
 syntax "#check" q1Formula : d2Item
 syntax "#query" ident : d2Item
 
--- Use the D1 grammar for positive documents when both entry points are imported.
+/-!
+Use the D1 grammar for positive documents when both entry points are imported.
+-/
+
 syntax (priority := 800) "dsl" "{" (d2Item ";")* "}" : command
 
 private def elabDocument (items : Array (TSyntax `d2Item)) : CoreM Unit := do
@@ -81,16 +84,13 @@ dsl {
   ∀ x y z, Edge(x, y) ∧ Reach(y, z) → Reach(x, z);
   ∀ x z, Reach(x, z) ∧ ¬Blocked(z) → Allowed(x, z);
   def Destination(dst) := ∃ src, Edge(src, "b") ∧ Allowed(src, dst);
-  #check ∃ src, (Edge(src, "b") ∧ Allowed(src, "d")); -- true
-  #query Destination; -- [{dst: "c"}, {dst: "d"}]
+  #check ∃ src, (Edge(src, "b") ∧ Allowed(src, "d"));
+  #query Destination;
   #query Allowed;
-  -- [{src: "a", dst: "c"}, {src: "a", dst: "d"}, {src: "b", dst: "c"},
-  --  {src: "b", dst: "d"}, {src: "c", dst: "d"}]
   Blocked("d");
-  #check ∃ src, (Edge(src, "b") ∧ Allowed(src, "d")); -- false
-  #query Destination; -- [{dst: "c"}]
+  #check ∃ src, (Edge(src, "b") ∧ Allowed(src, "d"));
+  #query Destination;
   #query Allowed;
-  -- [{src: "a", dst: "c"}, {src: "b", dst: "c"}]
 }
 
 end Examples

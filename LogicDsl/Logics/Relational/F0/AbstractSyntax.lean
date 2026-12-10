@@ -172,7 +172,10 @@ def Context.declare (context : Context) (signature : Signature) : Except String 
 
 namespace Examples
 
--- Can we find the relation named by the atom before and after the declaration?
+/-!
+Can we find the relation named by the atom before and after the declaration?
+-/
+
 #eval show Except String (Bool × Bool) from do
   let before : Context := {}
   let after ← before.declare worksSignature

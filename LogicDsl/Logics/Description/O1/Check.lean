@@ -59,13 +59,14 @@ private def eliminate (remainingRounds : Nat) (types : List ElementType) : List 
     if supported.length == types.length then types else eliminate rounds supported
 
 /-- Compute the types realizable in models of the inclusions. The additional
-concepts supply subexpressions from the assertions and the claim. -/
+concepts supply subexpressions from the assertions and the claim. Each round
+that continues removes at least one type, so the number of candidates
+bounds the number of rounds. -/
 def realizableTypes (axioms : List Inclusion) (concepts : List Concept) : List ElementType :=
   let roots := axioms.flatMap (fun inclusion => [inclusion.sub, inclusion.sup]) ++ concepts
   let atoms := (roots.flatMap Concept.atoms).eraseDups
   let candidates := (assignments atoms).filter fun element =>
     axioms.all fun inclusion => !(element.holds inclusion.sub) || element.holds inclusion.sup
-  -- Each round that continues removes at least one type.
   eliminate candidates.length candidates
 
 def Inclusion.violation (claim : Inclusion) : Concept :=

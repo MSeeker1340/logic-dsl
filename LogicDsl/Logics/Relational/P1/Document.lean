@@ -85,9 +85,7 @@ dsl {
   def Listed(element) : Predicate;
   ∀ x, Member(x, cons("alice", cons("bob", nil()))) → Listed(x);
   #query Listed for 3;
-  -- [{element: "alice"}]
-  -- Search incomplete (state budget reached).
-  #query Listed; -- [{element: "alice"}, {element: "bob"}]
+  #query Listed;
 }
 
 end LogicDsl.P1

@@ -89,18 +89,16 @@ elab_rules : command
 We can now write the whole employment program in F0. What should
 each check on Alice's employment return given the facts recorded so far?
 By the time the query runs, which people and workplaces should it report?
-Lean reports each answer at its request.
+The answers below the document appear in request order.
 -/
 
 dsl {
   def Works(person, org);
-  #check Works("alice", "lab"); -- false
+  #check Works("alice", "lab");
   Works("alice", "lab");
-  #check Works("alice", "lab"); -- true
+  #check Works("alice", "lab");
   Works("ben", "clinic");
   #query Works;
-  -- [{person: "alice", org: "lab"},
-  --  {person: "ben", org: "clinic"}]
 }
 
 /-!

@@ -26,7 +26,10 @@ syntax d1Rule : d1Item
 syntax "#check" q1Formula : d1Item
 syntax "#query" ident : d1Item
 
--- Earlier fragments can keep handling documents in their own grammar.
+/-!
+Earlier fragments can keep handling documents in their own grammar.
+-/
+
 syntax (priority := 900) "dsl" "{" (d1Item ";")* "}" : command
 
 private def elabDocument (items : Array (TSyntax `d1Item)) : CoreM Unit := do
@@ -67,17 +70,15 @@ dsl {
   Edge("a", "b");
   Edge("b", "c");
   Edge("c", "d");
-  #check Reach("a", "d"); -- false
+  #check Reach("a", "d");
   def Destination(dst) := ∃ via, Edge("a", via) ∧ Reach(via, dst);
-  #query Destination; -- []
+  #query Destination;
   ∀ x y, Edge(x, y) → Reach(x, y);
   ∀ x y z, Edge(x, y) ∧ Reach(y, z) → Reach(x, z);
-  #check Reach("a", "d"); -- true
-  #check ∃ via, (Edge("a", via) ∧ Reach(via, "d")); -- true
-  #query Destination; -- [{dst: "c"}, {dst: "d"}]
+  #check Reach("a", "d");
+  #check ∃ via, (Edge("a", via) ∧ Reach(via, "d"));
+  #query Destination;
   #query Reach;
-  -- [{src: "a", dst: "b"}, {src: "a", dst: "c"}, {src: "a", dst: "d"},
-  --  {src: "b", dst: "c"}, {src: "b", dst: "d"}, {src: "c", dst: "d"}]
 }
 
 dsl {
@@ -86,9 +87,9 @@ dsl {
   def Candidate(node);
   Ready();
   ∀ node, Ready() → Candidate(node);
-  #query Candidate; -- []
+  #query Candidate;
   Vertex("a");
-  #query Candidate; -- [{node: "a"}]
+  #query Candidate;
 }
 
 end Examples

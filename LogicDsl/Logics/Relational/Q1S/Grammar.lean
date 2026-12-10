@@ -42,7 +42,10 @@ syntax q1sFact : q1sItem
 syntax "#check" q1sFormula : q1sItem
 syntax "#query" ident : q1sItem
 
--- When another fragment is imported, keep its parser for documents it already accepts.
+/-!
+When another fragment is imported, keep its parser for documents it already accepts.
+-/
+
 syntax (priority := low) "dsl" "{" (q1sItem ";")* "}" : command
 
 end LogicDsl.Q1S
