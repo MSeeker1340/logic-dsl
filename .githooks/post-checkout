@@ -1,0 +1,41 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+# Git also calls this hook after checking out individual files.
+[[ "$3" == 1 ]] || exit 0
+
+cd "$(git rev-parse --show-toplevel)"
+site=_out/html-multi
+if [[ -f "$site/index.html" && ! "$1" =~ ^0+$ ]]; then
+  status=0
+  git diff --quiet "$1" "$2" -- \
+    Book.lean Book/ BookMain.lean LogicDsl.lean LogicDsl/ \
+    lakefile.toml lake-manifest.json lean-toolchain || status=$?
+  case "$status" in
+    0) exit 0 ;;
+    1) ;;
+    *) exit "$status" ;;
+  esac
+fi
+
+# Verso writes into its destination without removing pages from older exports.
+mkdir -p _out
+staging="$(mktemp -d _out/.checkout-book.XXXXXX)"
+trap 'rm -rf -- "$staging"' EXIT
+lake --quiet exe generate-book --output "$staging"
+if [[ ! -f "$staging/html-multi/index.html" ]]; then
+  echo "post-checkout: Verso did not produce a book export." >&2
+  exit 1
+fi
+
+if [[ -e "$site" ]]; then
+  mv -T -- "$site" "$staging/previous"
+fi
+if ! mv -T -- "$staging/html-multi" "$site"; then
+  if [[ -e "$staging/previous" ]] && ! mv -T -- "$staging/previous" "$site"; then
+    trap - EXIT
+    echo "post-checkout: Previous export is at $staging/previous." >&2
+  fi
+  exit 1
+fi
+echo "✅ Verso book rebuilt after checkout."

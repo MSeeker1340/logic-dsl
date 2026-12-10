@@ -27,6 +27,12 @@ manually, run `lake --quiet exe generate-book` from the repository root. The
 first build downloads and compiles Verso using Lean 4.35.0. It requires a C
 compiler and standard C headers (`build-essential` on Ubuntu).
 
+With `git config core.hooksPath .githooks`, the post-checkout hook also
+refreshes the export when switching to a branch or revision with different
+book sources, Lake configuration, or Lean toolchain. Git uses the destination
+revision's hooks, so run the manual export after switching to a revision that
+predates the hook.
+
 Use Python 3 to preview the export.
 
 ```sh
