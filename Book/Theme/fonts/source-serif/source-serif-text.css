@@ -1,0 +1,107 @@
+@font-face{
+    font-family: 'Source Serif';
+    font-weight: 200;
+    font-display: swap;
+    font-style: normal;
+    font-stretch: normal;
+    src: url('./WOFF2/TTF/SourceSerif4-ExtraLight.ttf.woff2') format('woff2');
+}
+
+@font-face{
+    font-family: 'Source Serif';
+    font-weight: 200;
+    font-display: swap;
+    font-style: italic;
+    font-stretch: normal;
+    src: url('./WOFF2/TTF/SourceSerif4-ExtraLightIt.ttf.woff2') format('woff2');
+}
+
+@font-face{
+    font-family: 'Source Serif';
+    font-weight: 300;
+    font-display: swap;
+    font-style: normal;
+    font-stretch: normal;
+    src: url('./WOFF2/TTF/SourceSerif4-Light.ttf.woff2') format('woff2');
+}
+
+@font-face{
+    font-family: 'Source Serif';
+    font-weight: 300;
+    font-display: swap;
+    font-style: italic;
+    font-stretch: normal;
+    src: url('./WOFF2/TTF/SourceSerif4-LightIt.ttf.woff2') format('woff2');
+}
+
+@font-face{
+    font-family: 'Source Serif';
+    font-weight: 400;
+    font-display: swap;
+    font-style: normal;
+    font-stretch: normal;
+    src: url('./WOFF2/TTF/SourceSerif4-Regular.ttf.woff2') format('woff2');
+}
+
+@font-face{
+    font-family: 'Source Serif';
+    font-weight: 400;
+    font-display: swap;
+    font-style: italic;
+    font-stretch: normal;
+    src: url('./WOFF2/TTF/SourceSerif4-It.ttf.woff2') format('woff2');
+}
+
+@font-face{
+    font-family: 'Source Serif';
+    font-weight: 600;
+    font-display: swap;
+    font-style: normal;
+    font-stretch: normal;
+    src: url('./WOFF2/TTF/SourceSerif4-Semibold.ttf.woff2') format('woff2');
+}
+
+@font-face{
+    font-family: 'Source Serif';
+    font-weight: 600;
+    font-display: swap;
+    font-style: italic;
+    font-stretch: normal;
+    src: url('./WOFF2/TTF/SourceSerif4-SemiboldIt.ttf.woff2') format('woff2');
+}
+
+@font-face{
+    font-family: 'Source Serif';
+    font-weight: 700;
+    font-display: swap;
+    font-style: normal;
+    font-stretch: normal;
+    src: url('./WOFF2/TTF/SourceSerif4-Bold.ttf.woff2') format('woff2');
+}
+
+@font-face{
+    font-family: 'Source Serif';
+    font-weight: 700;
+    font-display: swap;
+    font-style: italic;
+    font-stretch: normal;
+    src: url('./WOFF2/TTF/SourceSerif4-BoldIt.ttf.woff2') format('woff2');
+}
+
+@font-face{
+    font-family: 'Source Serif';
+    font-weight: 900;
+    font-display: swap;
+    font-style: normal;
+    font-stretch: normal;
+    src: url('./WOFF2/TTF/SourceSerif4-Black.ttf.woff2') format('woff2');
+}
+
+@font-face{
+    font-family: 'Source Serif';
+    font-weight: 900;
+    font-display: swap;
+    font-style: italic;
+    font-stretch: normal;
+    src: url('./WOFF2/TTF/SourceSerif4-BlackIt.ttf.woff2') format('woff2');
+}

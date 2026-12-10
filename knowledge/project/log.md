@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Applied the official Lean tutorial's typography and theme to the book. [Theme source and licenses](../../Book/Theme/NOTICE.md)
+
 - Rendered ordinary Lean comments and declaration docstrings with their declarations in the code listings. Module doc comments continue to provide the book narrative.
 
 - Restored code-local implementation comments in the Lean source and configured the book renderer to omit ordinary comments from its listings.
