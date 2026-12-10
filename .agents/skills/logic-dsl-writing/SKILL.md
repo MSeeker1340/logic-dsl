@@ -134,12 +134,11 @@ to support a claim, discuss the issue with the user and record the proposed impl
 ## Writing for the HTML tutorial
 
 Keep the Lean source and the rendered chapter readable on their own.
-Use `--` for brief implementation notes where they help a reader follow
-a definition or proof in the source. The book renderer omits ordinary
-comments from code listings. Use `/-! ... -/` block comments for book
-exposition and `/-- ... -/` for declaration documentation. Keep exposition
-in prose outside the rendered code listings. Show checked example results
-through the renderer's output blocks.
+Use `--` for brief implementation notes, `/- ... -/` for longer code
+comments, and `/-- ... -/` for declaration documentation. The book
+shows all three as written in its monospaced code listings. Use
+`/-! ... -/` for chapter exposition between listings. Show checked
+example results through the renderer's output blocks.
 
 The book renders the library modules in chapter order. A `#` heading in a
 module doc comment starts a subsection under its section title. Use prose
