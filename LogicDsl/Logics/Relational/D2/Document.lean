@@ -27,8 +27,9 @@ syntax "#check" q1Formula : d2Item
 syntax "#query" ident : d2Item
 
 /-!
-Use the D1 grammar for positive documents when both entry points are
-imported.
+A positive document can match either grammar. With both entry points
+imported, priority 800 puts D2 below D1 at 900, so D1 handles that
+document.
 -/
 
 syntax (priority := 800) "dsl" "{" (d2Item ";")* "}" : command
@@ -74,8 +75,17 @@ elab_rules : command
 namespace Examples
 
 /-!
-The rule for `Allowed` tests whether a reachable endpoint is absent from
-the asserted `Blocked` relation.
+Which of the six reachable pairs end at an allowed destination?
+Blocking b removes just (a,b). The pairs (b,c) and (b,d) both survive,
+and a can still reach c and d through b. Destination requires both
+Edge(src, "b") and Allowed(src, dst) for some src. Only a has an edge
+to b, so src must be a. It therefore returns c and d, and the
+existential check for d succeeds.
+
+Now predict the same requests after asserting Blocked("d"). Each
+request computes a fresh closure from its document prefix. The three
+pairs ending at d all fail the absence test. Allowed contains just
+(a,c) and (b,c), Destination returns c, and the check for d fails.
 -/
 
 dsl {

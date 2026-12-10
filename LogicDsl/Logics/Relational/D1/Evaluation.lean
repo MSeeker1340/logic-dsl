@@ -7,10 +7,17 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Matching a positive premise against known tuples extends an assignment.
-A repeated variable must keep the value it already has. Joining the
-premises this way supplies values for variables in the premises. The
-other binders range over the program's finite domain.
+To apply a rule we need the assignments that make all its premises
+true. Consider a round in which the edge from a to b and the path from
+b to c are known. Matching Edge(x, y) to that edge assigns a to x and
+b to y. Matching Reach(y, z) must now use a tuple starting at b. The
+path to c supplies z, giving Reach(a, c) when we substitute into the
+head. Here the letters a, b, and c denote object names.
+
+The evaluator starts with one empty assignment and extends each
+surviving assignment one premise at a time. A constant or a previously
+assigned variable imposes an equality test. A fresh variable takes its
+value from the tuple.
 -/
 
 namespace LogicDsl.D1
@@ -89,7 +96,8 @@ def Rule.oneStepConsequences (rule : Rule) (facts : FactSet) (domain :
 
 /-!
 For a head of arity k over n names there are at most n to the power k
-candidate tuples. Summing over the heads bounds the number of new facts.
+candidate tuples. Summing over the heads bounds the number of new
+facts. D2 will use this bound to limit the rounds at each level.
 -/
 
 /--
@@ -98,6 +106,16 @@ Sum the sizes of the tuple spaces for the given heads over the domain.
 def headTupleBound (domain : List String) (heads : List Q1.Atom) : Nat
     :=
   (heads.map fun head => domain.length ^ head.arguments.length).sum
+
+/-!
+How many rounds does a path need? Start with the three edges from a to
+b, b to c, and c to d, and an empty Reach relation. All rules in a
+round read the same facts. The first round copies the three edges into
+Reach. The second keeps those paths and adds (a,c) and (b,d). Only the
+third can use (b,d) with the edge from a to b to add (a,d). The fourth
+adds nothing. Materialization means keeping the consequences until we
+reach such a stable set.
+-/
 
 private def deriveHeads (rules : List Rule) (domain : List String)
     (facts : FactSet) :
@@ -113,8 +131,11 @@ compares sets by which facts they contain. `ClosedUnder` says every head
 from another round already belongs to the set. Such a round leaves
 membership unchanged, which makes the set a fixed point.
 
-The termination measure counts the facts still absent from the finite
-program universe. Every growing round decreases this count. To show
+The loop stops when every derived head is already present. Otherwise
+it inserts the heads and recurses. To justify that call, form a finite
+universe by pairing each known relation and arity with every tuple of
+that arity over the domain. Count how many of these possible facts are
+still missing. Every growing round decreases this count. To show
 leastness, take any closed set containing the input. Positive premises
 that match the current facts also match that larger set. Since it is
 closed, it contains the derived heads too. Induction shows that it
@@ -134,10 +155,13 @@ def ClosedUnder (rules : List Rule) (domain : List String) (facts :
   ∀ head ∈ deriveHeads rules domain facts, head ∈ facts
 
 /-!
-A round can only shrink the set of facts still absent from its universe.
-In a growing round, one derived head also disappears from the
-complement. Restoring that head still gives a subset of the old
-complement, so the new complement's size strictly decreases.
+The loop computes its measure from its current input. We will show
+that the universe computed after an insertion fits inside the old one.
+Under that assumption a round can only shrink the set of facts still
+absent from its universe. In a growing round, one derived head also
+disappears from the complement. Restoring that head still gives a
+subset of the old complement, so the new complement's size strictly
+decreases.
 -/
 
 private theorem complement_decrease {space nextSpace facts : FactSet}
@@ -451,6 +475,16 @@ def materialize (facts : FactSet) (rules : List Rule) : FactSet :=
     exact programRemainder_decreases rules domain current
       (by assumption)
   close domain facts
+
+/-!
+The theorem follows the two branches of the loop. At a stable set,
+every derived head is present, which gives closure immediately. In a
+growing round, take any closed set containing the current facts.
+Monotonicity and closure put all the new heads in it too. We can now
+apply the induction hypothesis to the enlarged set. This proves that
+the result contains the input, is closed, and lies inside every
+closed extension of the input.
+-/
 
 /--
 Materialization is the least closed fact set extending the input over

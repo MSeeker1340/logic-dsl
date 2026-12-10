@@ -6,9 +6,17 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Elaboration looks up relation signatures and checks the scope of the
-variables. The checked body becomes a list of premises in source order.
-The rule retains the names from its universal prefix.
+Reading the rule gives us syntax for three occurrences of relation
+names. To turn them into atoms, we need the signatures for Edge and
+Reach and one scope containing x, y, and z. If we omit z from the
+prefix, its occurrence in Reach(y, z) already has no binder. We can
+detect that before inspecting any edges.
+
+The same Q1 atom elaborator checks every premise and the head. Walking
+the body builds the premise list in written order. The prefix supplies
+names for later matching. A variable may be in scope even when no
+premise supplies its value. For such a binder, evaluation tries each
+name in the domain.
 -/
 
 namespace LogicDsl.D1

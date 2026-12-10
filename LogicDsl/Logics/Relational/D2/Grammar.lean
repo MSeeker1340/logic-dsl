@@ -4,10 +4,11 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-A body is a flat, nonempty sequence of literals separated by `∧`.
-A literal is an atom or a negated atom. Parentheses enclose the
-arguments of each atom, and negated atoms can appear anywhere in the
-sequence.
+We want to write `Reach(x, z) ∧ ¬Blocked(z) → Allowed(x, z)` after the
+universal prefix. The symbol ¬ applies to the one atom that follows
+it. Each place in the body can therefore hold a literal, meaning
+either an atom or its negation. Both use Q1's argument syntax. The
+head still names a single fact to derive.
 -/
 
 namespace LogicDsl.D2

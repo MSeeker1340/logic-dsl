@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Chapter 4 now teaches positive rules and stratified negation in the D1 and D2 library modules and renders both parts as tutorials. [Datalog writing review](./project/s4-progress.md#chapter-4-writing-review)
+
 - Aligned the global preface with the project scope and reader prerequisites. [Project overview](./project/overview.md)
 
 - The opening Verso chapters now hide Lean file setup and carry the staffing example from fact membership through binder movement. [F0 review](./project/s1-progress.md#december-writing-review) · [Q1 review](./project/s2-progress.md#december-writing-review)

@@ -5,15 +5,24 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-D1 can close all its positive rules together. D2 uses stratification
-because a negated premise tests for absence and must wait until the
-referenced relation is complete.
+Imagine a rule that derives Blocked(d) only after finding a path.
+Testing for its absence while that rule is still deriving facts could
+let Allowed(a, d) enter the result too early. We need to schedule
+relations according to which rules depend on them.
 
-The dependency graph has a directed edge from each premise relation to
-its rule's head relation. A positive premise gives an edge of weight
-`0`, and a negated premise gives an edge of weight `1`. A stratum is a
-relation's level. Along each edge, the head's level must be at least the
-premise's level plus the edge weight.
+Draw an edge from each premise relation to the head relation. Reach
+depends positively on itself, so that edge allows the two ends to have
+equal levels. For the Allowed rule, its head may share a level with
+Reach, but must come strictly after Blocked. In the document below,
+all blockages are asserted. Giving Reach and Blocked level zero and
+Allowed level one satisfies its requirements.
+
+Each vertex represents a relation, and a relation with no constraints
+can start at level zero. Store zero on a positive edge and one on a
+negative edge. The head's level must be at least the premise's level
+plus this weight. If Blocked in turn depended positively on Allowed,
+following the two edges around the cycle would require Blocked to be
+strictly higher than itself. Such rules have no stratification.
 -/
 
 namespace LogicDsl.D2
@@ -48,7 +57,10 @@ relax an edge, add its weight to the premise's previous level and raise
 the head's level if the sum is larger. After `k` rounds, a vertex's
 level is the maximum weight of a walk of at most `k` edges ending there.
 Each round reads from the previous levels while accumulating the maximum
-for each head.
+for each head. Any valid levels must respect every edge along such a
+walk, so its weight is a lower bound on the endpoint's level. Once
+the computed levels satisfy all edges, they are therefore the least
+valid levels.
 
 If every cycle has weight zero, removing cycles from any walk preserves
 its weight and leaves a path of at most `n - 1` edges in a graph with

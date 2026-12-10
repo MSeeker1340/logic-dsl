@@ -7,11 +7,14 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Each request closes the facts under the rules visible at that point.
-A check tests a closed Q1 formula on that closure. A formula definition
-stores its output labels and body for evaluation at each named query.
-Atoms in formulas and rules refer to the relations whose tuples can be
-asserted or derived.
+Each request closes the facts under the rules visible at that point. A
+check tests a closed Q1 formula on that closure. Q1 variables range
+over names occurring in the resulting facts. A name mentioned only in
+a rule can thus be available to a rule binder without becoming a
+witness for a Q1 request. A formula definition stores its output
+labels and body for evaluation at each named query. Atoms in formulas
+and rules refer to the relations whose tuples can be asserted or
+derived.
 -/
 
 namespace LogicDsl.D1
@@ -69,6 +72,16 @@ elab_rules : command
 
 namespace Examples
 
+/-!
+Follow the requests in order. Before the rules, Reach is empty. Can
+the stored Destination formula already find a path starting with an
+edge from a? Its only possible first step is to b, and there is no
+Reach tuple from b yet. After the two rules, b reaches c and d. Those
+are the two destinations. The check for a path to d through an
+intermediate vertex now succeeds with b, and the final query lists all
+six paths.
+-/
+
 dsl {
   def Edge(src, dst);
   def Reach(src, dst);
@@ -85,6 +98,14 @@ dsl {
   #query Destination;
   #query Reach;
 }
+
+/-!
+The next rule binds a name that occurs only in its head. Ready()
+supplies one empty tuple, so its premise holds even though the domain
+contains no object names. How many values can node take? Initially
+there are none. Asserting Vertex("a") supplies one at the next
+request, and completion now produces Candidate("a").
+-/
 
 dsl {
   def Ready();

@@ -2,6 +2,8 @@
 
 ## 2026-12-10
 
+- Completed the Chapter 4 writing pass and reader review. The D1 trace follows reachability to closure, and D2 introduces strata through the meaning of absence. [Writing review](./s4-progress.md#chapter-4-writing-review)
+
 - Aligned Chapter 3 with the first two chapters’ tutorial rendering and documented the convention in the writing skill. [Q1S writing review](./s3-progress.md#december-writing-review)
 
 - Completed the Chapter 3 writing pass and first-reader review. The chapter explains the need for positional sorts before tracing a shared variable, then uses checked requests to show how sorts restrict witnesses and outputs. [Q1S review](./s3-progress.md#december-writing-review)

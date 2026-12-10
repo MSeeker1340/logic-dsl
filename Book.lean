@@ -122,29 +122,49 @@ check a formula before looking for assignments that satisfy it.
 
 ## Positive rules
 
-{includeListing "." LogicDsl.Logics.Relational.D1.AbstractSyntax "Rule syntax trees" (level := 3)}
+In Q1 we ask which assignments make a formula true of the facts we have
+recorded. Datalog adds *rules*. A rule has premises and a conclusion.
+Whenever one assignment makes all the premises true, we can use that
+same assignment to conclude a new fact. That fact is then available as
+a premise for another application of a rule.
 
-{includeListing "." LogicDsl.Logics.Relational.D1.Grammar "Writing rules" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Relational.D1.AbstractSyntax "Rule syntax trees" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Relational.D1.Elaboration "Checking rule variables" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Relational.D1.Grammar "Writing rules" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Relational.D1.Evaluation "Computing a least fixed point" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Relational.D1.Elaboration "Checking rule variables" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Relational.D1.Document "Running a reachability program" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Relational.D1.Evaluation "Computing a least fixed point" (level := 3)}
+
+{includeTutorial "." LogicDsl.Logics.Relational.D1.Document "Running a reachability program" (level := 3)}
 
 ## Stratified negation
 
-{includeListing "." LogicDsl.Logics.Relational.D2.AbstractSyntax "Negative premises" (level := 3)}
+In positive Datalog, once an assignment makes the premises of a rule
+true, they stay true as more facts are derived. A *negative premise*
+asks whether a particular fact is absent. If a later rule application
+derives that fact, the premise no longer holds. To draw a conclusion
+from absence, we need to know when a relation is complete.
 
-{includeListing "." LogicDsl.Logics.Relational.D2.Grammar "Writing negated atoms" (level := 3)}
+D2 uses *stratified negation* to give absence that meaning. A
+*stratum* is a level at which we evaluate a group of rules. We finish
+deriving all the facts at one level before moving to the next. Each
+rule runs at the level of its head relation. A positive premise may
+refer to that level or an earlier one, so mutually recursive positive
+rules can derive facts together. A relation tested by a negative
+premise must be complete at an earlier level.
 
-{includeListing "." LogicDsl.Logics.Relational.D2.Elaboration "Elaborating negated premises" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Relational.D2.AbstractSyntax "Negative premises" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Relational.D2.Stratification "Checking dependencies" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Relational.D2.Grammar "Writing negated atoms" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Relational.D2.Evaluation "Evaluating by stratum" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Relational.D2.Elaboration "Elaborating negated premises" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Relational.D2.Document "Running a program with negation" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Relational.D2.Stratification "Checking dependencies" (level := 3)}
+
+{includeTutorial "." LogicDsl.Logics.Relational.D2.Evaluation "Evaluating by stratum" (level := 3)}
+
+{includeTutorial "." LogicDsl.Logics.Relational.D2.Document "Running a program with negation" (level := 3)}
 
 # Horn programming
 

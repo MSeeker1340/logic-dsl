@@ -4,8 +4,23 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-A D1 rule says to add its head atom whenever all of its premises hold
-under one assignment. Its premises form a conjunction of atoms.
+Suppose we record the edges of a directed graph. We want Reach to
+contain every pair connected by a path of one or more edges. Two rules
+suffice. First, each edge gives a path. Second, if an edge leads from
+x to y and a path leads from y to z, then there is a path from x to z.
+The second rule is recursive because its conclusion can serve as a
+premise for the same rule.
+
+What has to survive in the representation? The endpoint of the edge
+and the start of the path must coincide. Q1 atoms already express that
+constraint by using the same variable y in both places. A rule keeps
+the atoms we must match (its premises), the atom we may conclude (its
+head), and the names bound across them. Each bound variable ranges
+over the finite set of names in the asserted facts and constants in
+all rule atoms visible at the request. For example, a rule with "a" in
+its head can derive a fact about a even if no input tuple mentions it.
+Rule.atoms collects both ends of the implication when determining the
+domain.
 -/
 
 namespace LogicDsl.D1

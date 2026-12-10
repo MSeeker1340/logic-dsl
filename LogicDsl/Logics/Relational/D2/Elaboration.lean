@@ -6,8 +6,15 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-The elaborator separates the positive and negative premises. All atoms
-use the same declaration context and scope from the universal prefix.
+Consider writing ¬Blocked(z) first. The prefix already puts z in
+scope, and changing the order leaves the conjunction's meaning intact.
+We can elaborate each atom with the same signatures and binders, then
+use its sign to choose a premise list. At evaluation time the positive
+matches supply values before we test the negative list.
+
+Checking an individual atom settles its name, arity, and scope.
+Whether its relation will be complete in time depends on the other
+rules in the program.
 -/
 
 namespace LogicDsl.D2

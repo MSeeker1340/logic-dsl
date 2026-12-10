@@ -1,9 +1,9 @@
 ---
 type: Project Reference
 title: "Positive and Stratified Datalog"
-description: "Records the implemented S4 Datalog contract, evaluated examples, design choices, and proof coverage."
+description: "Records the reviewed Datalog chapter, evaluated examples, design choices, and proof coverage."
 tags: ["datalog", "d1", "d2", "tutorial"]
-timestamp: 2026-11-29T00:00:00Z
+timestamp: 2026-12-10T00:00:00Z
 ---
 
 # Positive and stratified Datalog
@@ -14,6 +14,25 @@ consequences to a least fixed point over a finite program domain. D2 adds
 stratified negation, which checks absence only after the referenced relation
 is complete. The [Datalog theory article](../theory/datalog.md) develops the
 semantic ideas.
+
+## Chapter 4 writing review
+
+The chapter starts from what a Q1 assignment establishes, then introduces
+a positive rule as a way to derive a fact under that assignment. The
+reachability example follows three productive rounds before explaining
+termination and leastness. A separate nullary example distinguishes
+matching premises from completing a binder over the program domain.
+
+The second part introduces stratified negation through the need to finish
+a relation before drawing a conclusion from absence. The destination
+example connects the sign of each dependency with the evaluator's two
+fact sets and the five then two answers at successive requests.
+
+Independent first-reader review covered both parts in module order.
+Revisions clarified the domain of inherited Q1 checks, the role of the
+head-tuple bound, and how head relations determine rule levels. The
+eleven modules retain the executable declarations, proofs, and examples
+of the writing baseline `f57e35d` in their original book order.
 
 ## The chapter's program
 

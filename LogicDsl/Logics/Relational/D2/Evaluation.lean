@@ -5,11 +5,18 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Process the strata in order. By the time a negative premise is used,
-its relation's rules have finished. The absence test can therefore use
-the same fact set throughout the closure of the current stratum.
-Every stratum uses the same domain, including names mentioned by rules
-in later strata.
+A stratum receives the facts accumulated so far. While closing it, we
+keep two fact sets in view. Positive matches read the growing set
+called current. Absence tests read the set called complete, taken at
+entry to the level. The level check ensures that every relation tested
+for absence has all its facts by then.
+
+For Reach(a, d), the positive match binds z to d. Grounding Blocked(z)
+tells us exactly which tuple to look up. A variable occurring only
+negatively also needs a value for that lookup, so D1’s completion step
+tries each domain value before testing absence. All levels share one
+domain, including constants in negative atoms and in rules at later
+levels.
 -/
 
 namespace LogicDsl.D2
@@ -32,6 +39,14 @@ private def Rule.oneStepConsequences (rule : Rule) (current complete :
   assignments.filterMap fun assignment =>
     if rule.negativesHold complete assignment then D1.groundAtom
       assignment rule.head else none
+
+/-!
+With the absence tests fixed, each productive round adds at least one
+new head. D1's count of possible head tuples gives us a bound on the
+number of productive rounds at this level. We can stop earlier when
+all derived heads are already present. The resulting facts become the
+starting set for the next level.
+-/
 
 private def closeStratum (complete : FactSet) (domain : List String)
     (rules : List Rule) : FactSet :=
