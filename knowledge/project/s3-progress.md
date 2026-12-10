@@ -1,9 +1,9 @@
 ---
 type: Project Reference
 title: "Many-sorted Facts and Queries"
-description: "Records the completed S3 Q1S implementation, its surface choices, executable examples, and checked behavior."
+description: "Records the reviewed Q1S chapter, sort checking, sorted active domains, and executable examples."
 tags: ["q1s", "many-sorted-logic", "tutorial"]
-timestamp: 2026-11-28T00:00:00Z
+timestamp: 2026-12-10T00:00:00Z
 ---
 
 # Many-sorted facts and queries
@@ -33,9 +33,9 @@ dsl {
 }
 ```
 
-It returns `[{person: "alice", org: "lab", country: "nz"}]`. Replacing the
-shared organization with `x` in `Works(x, o) ∧ Located(o, x)` reports that
-`x` has sort `Person` where `Country` is required.
+It returns `[{person: "alice", org: "lab", country: "nz"}]`. Using one variable in
+the worker and country positions, as in `Works(x, o) ∧ Located(o, x)`, reports
+that `x` has sort `Person` where `Country` is required.
 
 ## Implementation and choices
 
@@ -85,6 +85,21 @@ typed DSLs: a context records known information, elaboration checks uses and
 can accumulate constraints. Languages with compound or polymorphic types,
 overloading, or order-independent inference may need richer constraints and a
 general solver. The particular inference strategy depends on the language.
+
+## December writing review
+
+The chapter motivates sorted signatures as a way to check which kinds of
+objects a relation position can accept before evaluating a formula. It
+explains how a positional requirement determines an unannotated variable’s
+sort, then traces a shared organization and a conflicting person–country
+binding. The worked document uses the staffing query and the empty Country
+domain to distinguish the sort of a declared name from its availability
+as an active-domain candidate.
+
+The outline and five sections received independent first-reader review.
+The reviews prompted earlier explanations of declaration order, optional
+annotations, and the scope that survives an existential. The Lean
+implementation and executable examples match `88d59e0`.
 
 ## Verification and limits
 

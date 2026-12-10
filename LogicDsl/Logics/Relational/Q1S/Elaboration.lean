@@ -8,10 +8,17 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Each atom's signature gives the required sort at each argument position.
-A variable's first occurrence can supply its binder's sort. Conjunction
-passes those constraints from left to right, and exiting a quantifier
-removes the bindings it introduced.
+The grammar tells us where names and annotations occur. Elaboration
+must establish that the names are declared, that arguments fit their
+relation positions, and that each variable has a single sort in its
+scope. The checker can infer a missing sort as it reads the formula:
+each argument position supplies an expected sort, and a later use of
+the same variable must agree with the sort already recorded for it.
+
+As in F0, declaration elaboration extends the context one item at a
+time. A constant's annotation must name an available sort. A relation
+lookup for an atom also checks that the relation is one whose tuples
+are recorded as facts.
 -/
 
 namespace LogicDsl.Q1S
@@ -60,6 +67,12 @@ private def lookupFactSignature (context : Context) (source : Ident) :
        m!"atoms require a fact relation")
   return relation.signature
 
+/-!
+A constant's declared sort is fixed. To check a constant argument,
+look up that sort and compare it with the sort required by its
+position. The result can still be the name used by F0.
+-/
+
 private def elabConstantTerm (context : Context) (expected : SortName)
     (source : Ident) : CoreM String := do
   let name := identifierName source
@@ -70,6 +83,24 @@ private def elabConstantTerm (context : Context) (expected : SortName)
       (m!"constant '{name}' has sort '{actual}', " ++
        m!"but this position requires '{expected}'")
   return name
+
+/-!
+# Learning a variable's sort
+
+A variable can be in scope while its sort is still unknown. During
+elaboration we keep a `Binding` with an optional sort, initialized
+from the annotation if there is one. Saving the binder's `Ident`
+lets us point to it if we get to the end of its scope and still need
+an annotation. A checked `Parameter` always has a sort.
+
+The quotation patterns extract the name and optional sort annotation
+as syntax. `resolveBindings` checks that each annotation names a
+declared sort before using it to initialize the binding. A list of
+binders introduces one binding per name so each use has a unique
+meaning in that scope. The shared `distinctNames` helper, described in
+the Utilities appendix, enforces this rule. A binder can still shadow
+a name from an enclosing scope.
+-/
 
 private structure Binding where
   source : Ident
@@ -110,6 +141,15 @@ private def resolveBindings (context : Context) (binders : Array (Ident
     let sort ← annotation.mapM (lookupSort context)
     return { source, sort }
 
+/-!
+When a variable occurs in an atom, its expected sort constrains its
+binding. The first visible binding for the name controls that use.
+If its sort is missing, record the expected sort. If it already has a
+sort, check equality. This is sort inference by comparing and filling
+in named sorts. It only needs the current scope and the expected sort
+from the signature.
+-/
+
 /-- Constrain the first visible binding for this name. -/
 private def constrain (name : String) (expected : SortName) :
     List Binding → Except String (List Binding)
@@ -141,6 +181,38 @@ private def elabTerm (context : Context) (scope : List Binding)
       throwErrorAt identifier
         "unbound variable or undeclared constant '{name}'"
   | _ => throwErrorAt source "expected a name"
+
+/-!
+# Passing bindings through a formula
+
+An atom pairs its arguments with the signature positions. We first
+reuse F0's arity check with the ordered labels, so the pairing accounts
+for every argument. Each checked argument returns any newly learned
+sorts for the next argument. A conjunction does the same from its
+left formula to its right.
+
+In `WorkLocations(person, org, country)`, the header puts three
+variables in scope with their sorts unknown. `Works(person, org)`
+records `Person` for `person`, then `Organization` for `org`.
+`Located(org, country)` confirms the sort of `org` and supplies
+`Country` for `country`. In the variant with
+`Works(x, o) ∧ Located(o, x)`, the last position requires `Country`
+after the first position has already given `x` the sort `Person`.
+Elaboration can report the conflict at that second use.
+
+An existential prepends its own bindings so lookup finds the local
+name first. Checking the body can refine sorts in both the local
+prefix and the outer suffix. We turn the prefix into parameters for
+the existential tree and return the suffix as the updated outer scope.
+
+In `StaffInNewZealand(person)`, the body `∃ org, Works(person, org) ∧
+Located(org, nz)` constrains the local `org` and the enclosing
+`person`. The formula keeps the resolved `org` parameter, and the
+returned scope keeps `person` with the sort learned inside the body.
+
+The recursive calls follow smaller syntax children. We use the same
+syntax-size lemma from the Utilities appendix as in Q1 elaboration.
+-/
 
 private def checkArity (signature : Signature) (source : Syntax) (count
     : Nat) : CoreM Unit :=
@@ -184,6 +256,19 @@ decreasing_by
     · assumption
     · decide
 
+/-!
+# Finishing checks and declarations
+
+A standalone formula check starts with an empty scope. For a relation
+definition, the header supplies the starting scope. After checking the
+body, the header bindings must all convert to parameters. A fact
+relation has no body to refine its bindings, so every sort comes from
+its header. Once the signature and any body are checked, both become
+available under the relation's name. In the quotation for a
+declaration, `$[:= $body:q1sFormula]?` captures the body only when
+the `:=` clause is present.
+-/
+
 /-- Elaborate a formula with no free variables. -/
 def elabClosedFormula (context : Context) (source : TSyntax `q1sFormula)
     : CoreM Formula := do
@@ -213,6 +298,13 @@ def elabRelation (context : Context) (source : TSyntax `q1sRelationDecl)
     { signature := ⟨name, parameters⟩, body }
   return { context with relations :=
     context.relations.insert name declaration }
+
+/-!
+A ground fact also checks its arity and positional sorts, here using
+only declared constants. After that check the ground atom needs just
+the relation name and the values in order. The context retains the
+sorts we will need when choosing values for formula variables.
+-/
 
 /-- Check a ground fact before handing it to the shared fact store. -/
 def elabFact (context : Context) (source : TSyntax `q1sFact) : CoreM

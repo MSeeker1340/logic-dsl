@@ -103,6 +103,11 @@ The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 # Many-sorted facts and queries
 
+A Q1 signature lets us check how many arguments an atom provides.
+We now want the signature to tell us which kinds of objects those
+arguments can name. Giving each position that information lets us
+check a formula before looking for assignments that satisfy it.
+
 {includeListing "." LogicDsl.Logics.Relational.Q1S.AbstractSyntax "Sorted signatures and formulas" (level := 2)}
 
 {includeListing "." LogicDsl.Logics.Relational.Q1S.Grammar "Writing declarations and formulas" (level := 2)}
