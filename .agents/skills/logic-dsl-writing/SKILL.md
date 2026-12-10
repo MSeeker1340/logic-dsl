@@ -133,14 +133,20 @@ to support a claim, discuss the issue with the user and record the proposed impl
 
 ## Writing for the HTML tutorial
 
-The book renders the library modules in chapter order. Edit narrative in
-`/-! ... -/` comments and declaration documentation in `/-- ... -/`
-comments. A `#` heading in a module doc comment starts a subsection under
-its section title. Use prose for transitions between modules. For a shared
-utility, explain its role for the caller and point interested readers to the
-Utilities appendix. In `Book.lean`, chapter prose and heading text are
-editable. Imports, options, inclusion directives, examples and proofs belong
-to the implementation pass.
+Keep the Lean source and the rendered chapter readable on their own.
+Use `--` for brief implementation notes where they help a reader follow
+a definition or proof in the source. The book renderer omits ordinary
+comments from code listings. Use `/-! ... -/` block comments for book
+exposition and `/-- ... -/` for declaration documentation. Keep exposition
+in prose outside the rendered code listings. Show checked example results
+through the renderer's output blocks.
+
+The book renders the library modules in chapter order. A `#` heading in a
+module doc comment starts a subsection under its section title. Use prose
+for transitions between modules. For a shared utility, explain its role for
+the caller and point interested readers to the Utilities appendix. In
+`Book.lean`, chapter prose and heading text are editable. Imports, options,
+inclusion directives, examples and proofs belong to the implementation pass.
 
 Compare the source diff with the supplied revision. Every changed span in a
 Lean file should be reader-facing text. Review the finished chapter
