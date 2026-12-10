@@ -133,12 +133,21 @@ to support a claim, discuss the issue with the user and record the proposed impl
 
 ## Writing for the HTML tutorial
 
+Follow the rendered presentation of [Theorem Proving in Lean 4](https://lean-lang.org/theorem_proving_in_lean4/Dependent-Type-Theory/#simple-type-theory).
+Put exposition between Lean listings, keep code comments in the listings,
+and show checked results in output blocks below the relevant code.
+
+The official tutorial authors prose in Verso chapter documents and puts
+examples in fenced Lean blocks that its build extracts and checks. Here
+the compilable library modules are the chapter source. Keep definitions,
+proofs, and executable examples directly in those modules. Write the
+chapter narrative in Lean's `/-! ... -/` module doc comments, which the
+renderer turns into prose between listings.
+
 Keep the Lean source and the rendered chapter readable on their own.
 Use `--` for brief implementation notes, `/- ... -/` for longer code
-comments, and `/-- ... -/` for declaration documentation. The book
-shows all three as written in its monospaced code listings. Use
-`/-! ... -/` for chapter exposition between listings. Show checked
-example results through the renderer's output blocks.
+comments, and `/-- ... -/` for declaration documentation. All three
+appear as written in the monospaced code listings.
 
 The book renders the library modules in chapter order. A `#` heading in a
 module doc comment starts a subsection under its section title. Use prose
