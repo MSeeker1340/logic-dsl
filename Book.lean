@@ -1,4 +1,5 @@
 import VersoManual
+import Book.Presentation
 import LogicDsl.Utilities.Answers
 import LogicDsl.Utilities.Names
 import LogicDsl.Utilities.Syntax
@@ -24,37 +25,37 @@ open Verso.Genre Manual
 #doc (Manual) "Logic DSLs in Lean" =>
 
 We will build a language for recording facts and asking questions about them.
-The first chapter starts with relations and ends with a working language
-embedded in Lean. The second chapter adds questions that ask which
-values make a formula hold.
+First we will ask whether a particular fact holds, such as “Does Alice
+work at the lab?” Then we will leave a position open and ask which
+values fill it, as in “Who works at the lab?”
 
 The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
 # A language for recording facts
 
-{includeLiterate "." LogicDsl.Logics.Relational.F0.AbstractSyntax "Signatures and ground atoms" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.F0.AbstractSyntax "Signatures and ground atoms" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.F0.Grammar "A written form for facts" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.F0.Grammar "A written form for facts" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.F0.Elaboration "From surface syntax to an abstract syntax tree" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.F0.Elaboration "From surface syntax to an abstract syntax tree" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.F0.Facts "When does an atom hold?" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.F0.Facts "When does an atom hold?" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.F0.Document "Writing a complete program" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.F0.Document "Writing a complete program" (level := 2)}
 
 # Conjunctive queries
 
-{includeLiterate "." LogicDsl.Logics.Relational.Q1.AbstractSyntax "From ground atoms to formulas" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.Q1.AbstractSyntax "From ground atoms to formulas" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.Q1.Grammar "Writing terms and formulas" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.Q1.Grammar "Writing terms and formulas" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.Q1.Elaboration "Elaborating terms and formulas" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.Q1.Elaboration "Elaborating terms and formulas" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.Q1.Evaluation "Finding witnesses and answers" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.Q1.Evaluation "Finding witnesses and answers" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.Q1.Document "Defining and querying relations" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.Q1.Document "Defining and querying relations" (level := 2)}
 
-{includeLiterate "." LogicDsl.Logics.Relational.Q1.Laws "When can a binder move?" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.Q1.Laws "When can a binder move?" (level := 2)}
 
 # Many-sorted facts and queries
 
