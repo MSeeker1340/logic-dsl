@@ -24,10 +24,24 @@ open Verso.Genre Manual
 
 #doc (Manual) "Logic DSLs in Lean" =>
 
-We will build a language for recording facts and asking questions about them.
-First we will ask whether a particular fact holds, such as “Does Alice
-work at the lab?” Then we will leave a position open and ask which
-values fill it, as in “Who works at the lab?”
+Suppose we record which towns a traveler can reach in a single trip.
+Which towns can the traveler reach in several trips? The facts describe
+individual journeys. A rule for joining journeys lets us reason about
+routes of any length. In this book we build domain-specific languages in Lean to
+explore choices like this one. What can we express in a language, and
+what counts as an answer to a question we write in it?
+
+We begin with facts and queries. From there the languages take different
+directions. We use rules to derive facts and search for proofs. We use
+constraints to describe possible arrangements and search for one that fits.
+In description logic we ask what must hold in every arrangement allowed by
+our statements. With graphs we can ask which connections match a pattern,
+which further connections follow from rules about edge labels, and where
+a requirement fails.
+
+The examples assume familiarity with Lean programming and basic tactics.
+As we design each language, we give its statements a written form,
+represent them in Lean, and run examples to see what their meaning entails.
 
 The {ref "utilities"}[Utilities appendix] contains the shared helpers.
 
