@@ -151,18 +151,6 @@ built by hand in §2.1.
   readStaffFormula (← `(q1Formula| ∃ org, Works(person, org) ∧ Located(org, "nz")))
 
 /-!
-```
-Except.ok (LogicDsl.Q1.Formula.exists
-  "org"
-  (LogicDsl.Q1.Formula.conj
-    (LogicDsl.Q1.Formula.atom
-      { relation := "Works", arguments := [LogicDsl.Q1.Term.variable "person", LogicDsl.Q1.Term.variable "org"] })
-    (LogicDsl.Q1.Formula.atom
-      { relation := "Located", arguments := [LogicDsl.Q1.Term.variable "org", LogicDsl.Q1.Term.constant "nz"] })))
-```
--/
-
-/-!
 In the second input, the recursive call on `Located` has only
 `person` in scope. The error comes from the identifier branch of
 `elabTerm` when it checks `org`.
@@ -172,12 +160,6 @@ In the second input, the recursive call on `Located` has only
   readStaffFormula (← `(q1Formula| (∃ org, Works(person, org)) ∧ Located(org, "nz")))
 
 /-!
-```
-Except.error "unbound variable 'org'"
-```
--/
-
-/-!
 What if the input supplies `person` but omits the workplace argument
 to `Works`? We reach `F0.checkArity` with one argument, so elaboration
 stops at the atom before it checks the term.
@@ -185,12 +167,6 @@ stops at the atom before it checks the term.
 
 #eval show CoreM (Except String Formula) from do
   readStaffFormula (← `(q1Formula| Works(person)))
-
-/-!
-```
-Except.error "relation 'Works' expects 2 arguments, got 1"
-```
--/
 
 end Examples
 

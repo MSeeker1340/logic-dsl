@@ -145,6 +145,10 @@ closed check can start with an empty assignment, and the scope law traces
 the witness through both directions of the proof. All six sections passed
 the final reading. The executable listings and proofs match `5a525a3`.
 
+The HTML listings show Lean's `#eval` messages in output blocks below the
+examples and through Verso's blue message underlines. This includes the
+printed formulas and elaboration diagnostics.
+
 ## Verification
 
 The chapter examples agree with the hand calculations. Focused document

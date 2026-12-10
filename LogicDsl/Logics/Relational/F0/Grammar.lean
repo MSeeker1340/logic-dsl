@@ -81,13 +81,10 @@ private def readsAsItem (text : String) : Lean.CoreM Bool := do
   return result.isOk
 
 #eval readsAsItem "def Works(person, org)"
--- true
 
 #eval readsAsItem "def Works(person org)"
--- false
 
 #eval readsAsItem "def Works(person, org,)"
--- false
 
 end Examples
 
@@ -118,13 +115,10 @@ of the fact exactly as an author would write them.
 namespace Examples
 
 #eval readsAsItem r#"Works("alice", "lab")"#
--- true
 
 #eval readsAsItem "Works(alice, lab)"
--- false
 
 #eval readsAsItem r#"Works("alice")"#
--- true
 
 end Examples
 

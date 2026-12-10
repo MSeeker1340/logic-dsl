@@ -26,6 +26,9 @@ recovers the label nodes and why labels must be distinct. The closing
 question carries into Q1 as `Works(person, "lab")`. The reviewer signed off on
 the five sections and the handoff. The executable listings match `5a525a3`.
 
+The HTML listings show Lean's `#eval` messages in output blocks below the
+examples and through Verso's blue message underlines.
+
 ## Approved reading order
 
 1. **What is logic-based modeling, and where does F0 begin?** Introduce the

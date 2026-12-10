@@ -116,10 +116,8 @@ def employment : GroundAtom where
   arguments := ["alice", "lab"]
 
 #eval worksSignature
--- { name := "Works", labels := ["person", "org"] }
 
 #eval employment
--- { relation := "Works", arguments := ["alice", "lab"] }
 
 /-!
 The declaration calls for two arguments. Our atom supplies both. If we supplied only Alice's name,
@@ -181,7 +179,6 @@ namespace Examples
   let knownBefore := before.contains employment.relation
   let knownAfter := after.contains employment.relation
   return (knownBefore, knownAfter)
--- Except.ok (false, true)
 
 /-!
 The atom carries its arguments in order. Their *roles* come from the
@@ -190,7 +187,6 @@ constant at that position. What does the first pair tell us about Alice?
 -/
 
 #eval worksSignature.labels.zip employment.arguments
--- [("person", "alice"), ("org", "lab")]
 
 /-!
 Exchanging the arguments puts the lab in the worker's position and Alice
@@ -206,7 +202,6 @@ example : employment ≠ reversedEmployment := by
   decide
 
 #eval reversedEmployment.fitsSignature worksSignature
--- true
 
 /-!
 Why does the reversed atom still fit? The labels tell us how to read the two

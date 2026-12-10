@@ -120,16 +120,12 @@ private def readsAsFormula (text : String) : Lean.CoreM Bool := do
   return result.isOk
 
 #eval readsAsFormula r#"∃ org, Works(person, org) ∧ Located(org, "nz")"#
--- true
 
 #eval readsAsFormula r#"(∃ org, Works(person, org)) ∧ Located(org, "nz")"#
--- true
 
 #eval readsAsFormula "∃ org Works(person, org)"
--- false
 
 #eval readsAsFormula "Works(person, org) ∧"
--- false
 
 end Examples
 

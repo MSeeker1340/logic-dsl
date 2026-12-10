@@ -54,7 +54,6 @@ structure Atom where
   deriving Repr
 
 #eval (⟨"Located", [.variable "org", .constant "nz"]⟩ : Atom)
--- { relation := "Located", arguments := [LogicDsl.Q1.Term.variable "org", LogicDsl.Q1.Term.constant "nz"] }
 
 /-!
 # Combining atoms into a formula
@@ -135,16 +134,8 @@ namespace Examples
 def staffBody : Formula := .exists "org" staffConditions
 
 #eval staffBody
--- LogicDsl.Q1.Formula.exists
---   "org"
---   (LogicDsl.Q1.Formula.conj
---     (LogicDsl.Q1.Formula.atom
---       { relation := "Works", arguments := [LogicDsl.Q1.Term.variable "person", LogicDsl.Q1.Term.variable "org"] })
---     (LogicDsl.Q1.Formula.atom
---       { relation := "Located", arguments := [LogicDsl.Q1.Term.variable "org", LogicDsl.Q1.Term.constant "nz"] }))
 
 #eval (staffConditions.freeVariables, staffBody.freeVariables)
--- (["person", "org", "org"], ["person"])
 
 end Examples
 

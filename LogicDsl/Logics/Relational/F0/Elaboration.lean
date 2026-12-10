@@ -70,7 +70,6 @@ def employmentContext : CoreM Context := do
 #eval show CoreM (Option Signature) from do
   let context ← employmentContext
   return context["Works"]?
--- some { name := "Works", labels := ["person", "org"] }
 
 end Examples
 
@@ -123,18 +122,15 @@ private def tryIncompleteAtom (context : Context) : CoreM String := do
     error.toMessageData.toString
 
 #eval tryIncompleteAtom {}
--- "unknown relation 'Works'"
 
 #eval show CoreM String from do
   let context ← employmentContext
   tryIncompleteAtom context
--- "relation 'Works' expects 2 arguments, got 1"
 
 #eval show CoreM GroundAtom from do
   let context ← employmentContext
   let source ← `(f0Atom| Works("alice", "lab"))
   elabAtom context source
--- { relation := "Works", arguments := ["alice", "lab"] }
 
 end Examples
 

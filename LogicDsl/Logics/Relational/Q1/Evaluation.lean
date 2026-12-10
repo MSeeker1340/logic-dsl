@@ -153,7 +153,6 @@ does this give when the only output is `person`?
   let facts := facts.insert ⟨"Located", ["lab", "nz"]⟩
   let facts := facts.insert ⟨"Located", ["clinic", "nz"]⟩
   staffBody.answers ["person"] facts
--- [["alice"]]
 
 end Examples
 

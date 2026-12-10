@@ -50,16 +50,12 @@ private def emptyFacts : FactSet := {}
 private def withEmployment := emptyFacts.insert employment
 
 #eval emptyFacts.contains employment
--- false
 
 #eval withEmployment.contains employment
--- true
 
 #eval (withEmployment.insert employment).size
--- 1
 
 #eval withEmployment.contains reversedEmployment
--- false
 
 end Examples
 
@@ -97,7 +93,6 @@ namespace Examples
   let zoeVisits : GroundAtom := ⟨"Visits", ["zoe", "lab"]⟩
   let facts : FactSet := (withEmployment.insert benWorks).insert zoeVisits
   facts.tuples worksSignature.name
--- [["alice", "lab"], ["ben", "clinic"]]
 
 end Examples
 
