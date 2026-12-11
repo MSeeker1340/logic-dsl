@@ -67,8 +67,7 @@ whose names Lean already provides.
 Propose an outline before writing or revising a teaching module. Lead each
 chapter and section with the concept. Explain what it means and why the
 language needs it. Then illustrate it with an example or proof. Explain how the result leads to the
-next step. Have the reviewer read the outline, address its findings, and present the
-reading order to the user for approval before drafting.
+next step. Discuss the reading order directly with the user for approval before drafting.
 
 Write the tutorial from the point of view of the author and reader designing
 the language together. Explain the design choice the implementation makes.
@@ -171,7 +170,7 @@ and report the review outcome.
 
 ## Independent reader review
 
-Automatically delegate the outline and each completed section to the configured
+Once a section is drafted, send its full text to the configured
 `reviewer` in a fresh thread without the author conversation. Supply the exact
 version, its lead-in, reader background, and the prerequisites available at
 that point in the book. If a source is inaccessible, supply the passage.

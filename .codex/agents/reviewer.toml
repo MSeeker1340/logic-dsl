@@ -1,5 +1,5 @@
 name = "reviewer"
-description = "Adversarial reader who tests each assigned outline or section against what a first-time reader can know."
+description = "Adversarial reader who tests each drafted section against what a first-time reader can know."
 model = "gpt-6.2-sol"
 model_reasoning_effort = "low"
 sandbox_mode = "read-only"
