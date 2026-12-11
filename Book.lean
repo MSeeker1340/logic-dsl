@@ -51,7 +51,7 @@ branches of this family.
   `D1` in a different direction. Terms can have constructors, and a query
   starts a search for a proof. Unification finds substitutions that let a
   clause apply to the current goal.
-* *Chapter 6 · Relational modeling.* Relational algebra (`R1`) expresses
+* *Chapter 6 · Relation algebra and model finding.* Relation algebra (`R1`) expresses
   the joins of `Q1` as operations on relations. `M1` uses those relation
   expressions in constraints and searches for a satisfying model within a
   bound on the size of its domain.
@@ -212,31 +212,62 @@ own.
 
 {includeTutorial "." LogicDsl.Logics.Relational.P1.Document "Querying list membership" (level := 2)}
 
-# Relational modeling
+# Relation algebra and model finding
+%%%
+file := "Relational-modeling"
+%%%
 
-{includeListing "." LogicDsl.Logics.Relational.R1.AbstractSyntax "Relation expressions" (level := 2)}
+*Relation algebra* gives us a language for constructing relations
+from relations. We already know how to describe an answer in Q1 by
+specifying the conditions its members must satisfy. Suppose we also
+want to take a construction apart, name an intermediate result, and
+use it in several further constructions. What should each stage
+produce so that the next one can use it? In a relation algebra, each
+operation returns a relation. Its result can go anywhere a relation
+with those positions is expected. Once we can express a construction
+in different ways, we can ask whether changing it preserves its
+members for every choice of the original facts. This is what the laws
+of the algebra will let us prove.
 
-{includeListing "." LogicDsl.Logics.Relational.R1.Grammar "Writing relation expressions" (level := 2)}
+Consider employment and location. A pair in `Works` tells us where a
+person works, and a pair in `Located` tells us the country of a
+workplace. Their *composition*, written `Works · Located`, contains
+a person and a country whenever some workplace connects them. If
+Alice works at the lab and the lab is in New Zealand, the lab
+witnesses the pair Alice and New Zealand. If the clinic also connects
+Alice to New Zealand, there are two witnesses for that same pair.
+The country relation keeps the pair once. We can name it `InCountry`
+and use it without knowing which workplace supplied the connection.
 
-{includeListing "." LogicDsl.Logics.Relational.R1.Elaboration "Checking labels and arity" (level := 2)}
+How could we construct that relation out of simpler operations?
+Answering this will give us our first expressions in R1. Later we
+will use the same algebra in a second way. Given requirements on a
+computed relation, M1 will search for primitive relations whose
+tuples make those requirements hold.
 
-{includeListing "." LogicDsl.Logics.Relational.R1.Evaluation "Computing tuples" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.R1.AbstractSyntax "Relation expressions" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.R1.Document "Querying supplied relations" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.R1.Grammar "Writing relation expressions" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.R1.Laws "Laws of relational expressions" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.R1.Elaboration "Checking labels and arity" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.M1.AbstractSyntax "Sentences about relations" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.R1.Evaluation "Computing tuples" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.M1.Grammar "Writing constraints" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.R1.Document "Querying supplied relations" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.M1.Elaboration "Checking constraint sentences" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.R1.Laws "Laws of relational expressions" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.M1.Evaluation "Evaluating a candidate model" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.M1.AbstractSyntax "Sentences about relations" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.M1.Search "Searching within a scope" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.M1.Grammar "Writing constraints" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.M1.Document "Finding a model" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.M1.Elaboration "Checking constraint sentences" (level := 2)}
+
+{includeTutorial "." LogicDsl.Logics.Relational.M1.Evaluation "Evaluating a candidate model" (level := 2)}
+
+{includeTutorial "." LogicDsl.Logics.Relational.M1.Search "Searching within a scope" (level := 2)}
+
+{includeTutorial "." LogicDsl.Logics.Relational.M1.Document "Finding a model" (level := 2)}
 
 # Description logics
 

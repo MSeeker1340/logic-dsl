@@ -3,7 +3,7 @@ type: Project Reference
 title: "Relational Modeling"
 description: "Records the R1 relational algebra and M1 bounded model-search contracts, checked examples, and verification limits."
 tags: ["relational-algebra", "model-finding", "r1", "m1", "tutorial"]
-timestamp: 2026-12-03T00:00:00Z
+timestamp: 2026-12-11T00:00:00Z
 ---
 
 # Relational modeling
@@ -15,6 +15,25 @@ The S6 implementation pass is complete. The public entry points are
 `dsl r1 { … }` or `dsl m1 { … }` to select the parser explicitly.
 The [surface specification](./surface-language-specification.md#r1-and-m1)
 gives their common notation.
+
+## Chapter 6 writing review
+
+The chapter starts from the purpose of relation algebra. Returning a
+relation from each operation lets a modeler compose constructions, name
+their intermediate results, and reason about their equivalence.
+The employment trace follows a mismatched product tuple through selection,
+then follows two surviving witnesses through projection to one pair.
+The positive-path proof distinguishes induction on the vertex fold from
+induction on a path. M1 reuses the projection and closure in sentences,
+with one failed domain and one satisfying model for each example.
+
+Independent first-reader review covered all twelve sections and the
+transition between R1 and M1. Revisions corrected the comparison with
+Q1’s active domain, distinguished output labels from membership in an
+algebraic law, and explained how closure through an earlier vertex
+survives later steps. The module comparison uses `88d59e0`, which
+includes the checked classical algebra and the current listing format.
+Chapter 6 uses the original HTML path `Relational-modeling/`.
 
 ## R1 contract
 

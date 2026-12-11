@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- Rewrote Chapter 6 from the checked implementation and restored tutorial rendering at its original address. [Writing review](./s6-progress.md#chapter-6-writing-review)
+
 - Completed Chapter 5 and its independent reader review. The chapter traces list membership through term unification, clause selection, and bounded proof search. [Chapter review](./s5-progress.md#chapter-5-writing-review)
 
 ## 2026-12-10

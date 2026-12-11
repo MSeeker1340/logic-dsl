@@ -4,9 +4,22 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Two expressions can yield the same relation even when their evaluations
-list the tuples in different orders. We compare the results by asking
-whether the same tuples belong to both.
+A law of relation algebra tells us when we may substitute one
+construction for another under every interpretation of the inputs. To
+prove such a law, pick an arbitrary tuple and show that each
+construction contains it exactly when the other does. This compares
+membership after elaboration. To replace an expression in a written
+program we must also provide the position labels its callers expect. The
+order in which Lean lists the member tuples plays no role. It also tells
+us what evidence to look for in each direction of the proof.
+
+For example, what would convince us that Alice and New Zealand belong to
+the composition of employment and location? Exhibit an employment tuple
+ending in a workplace and a location tuple starting with that same
+workplace. Deleting the matched entries gives the claimed result.
+Conversely, the evaluator emits a pair only when it finds just such a
+match. We can forget which workplace supplied the pair in the result
+while still using that workplace as a witness in the proof.
 -/
 
 namespace LogicDsl.R1
@@ -26,6 +39,17 @@ theorem mem_product {left right : Tuples} {tuple : List String} :
       ∃ first ∈ left, ∃ second ∈ right, tuple = first ++ second := by
   simp [product, eq_comm]
 
+/-!
+Selection and product have supplied our first two membership rules.
+Selection requires an input member and a successful test. Product
+membership supplies a tuple from each side, whose concatenation is the
+proposed output. Composition needs a little more evidence. In
+`mem_compose`, the right tuple has a head called `shared` and a suffix.
+The final entry on the left must be that head. Expanding the two list
+traversals in the evaluator exposes these witnesses, and membership
+survives duplicate removal.
+-/
+
 /--
 A composite tuple comes from two tuples with one shared connecting
 value.
@@ -38,6 +62,22 @@ theorem mem_compose {left right : Tuples} {tuple : List String} :
   simp only [compose, List.mem_eraseDups, List.mem_flatMap,
     List.mem_filterMap]
   grind
+
+/-!
+In a projection we run this reasoning backward from a shorter tuple. To
+establish that Alice occurs in the projection onto person, supply any
+original tuple at the requested positions that projects to Alice. This
+explains the two constructions of InCountry on *any* employment and
+location facts. A member of the projection has a witness in the selected
+product. Split that witness into its two input tuples. Selection equates
+their workplace entries, exactly the shared value required by
+composition. Conversely, any witness to composition gives a product
+tuple that passes selection, and projecting keeps its person and
+country. This equivalence follows from the operations, even if tomorrow
+we change every fact. Union gives a different kind of evidence,
+membership on either side, and difference requires membership on the
+left together with absence on the right.
+-/
 
 /-- Projection keeps the selected positions of any input tuple. -/
 theorem mem_eval_project (relations : Instance) (positions : List Nat)
@@ -65,11 +105,21 @@ theorem mem_eval_difference (relations : Instance) (left right : Expr)
   simp [Expr.eval]
 
 /-!
-Suppose we take a trail and then either a trail or a shuttle. We can
-combine the two choices for the second step first, or compute each of
-the two kinds of path separately and take their union. In a composed
-tuple, the second tuple comes from one of the two relations in either
-description.
+# Distributing composition over union
+
+Does `A · (B ∪ C)` give the same tuples as `(A · B) ∪ (A · C)`? Imagine
+following a trail and then taking either a trail or a shuttle. On the
+left we pool the two kinds of second leg before matching endpoints. On
+the right we discover the two kinds of connection separately.
+
+Take any member on the left. The composition rule gives us a first
+tuple, a connecting value and a second tuple. Where did the second tuple
+come from? If it came from B, the very same connecting value witnesses
+membership in `A · B`. If it came from C, we have a witness for `A · C`.
+Conversely, a witness from either branch supplies a second tuple in the
+union. Even if both branches succeed we have established one membership
+claim. This is the split into cases that Lean performs after the
+simplifier expands composition and membership in an appended list.
 -/
 
 /-- Composition distributes over union in its right operand. -/
@@ -84,9 +134,21 @@ theorem mem_eval_compose_union (relations : Instance) (first second
     or_and_right, exists_or, and_or_left]
 
 /-!
-Every original edge is already a path of length one. The closure
-computation starts with these edges and keeps the paths it has found at
-each step.
+# Why closure finds exactly the positive paths
+
+The claim about closure also has two directions, but inspecting one
+operation no longer suffices. The evaluator folds over the vertices,
+whereas a path is built by taking successive edges. For every pair the
+fold adds, we will construct a path. For every path, we will show the
+final fold contains its endpoints. Each direction suggests a different
+induction.
+
+Start with a fact that lets the path-to-membership proof use the first
+edge of a path. Every input edge remains in the result. Before the fold
+it is still present after duplicate removal. At each step
+`extendThrough` appends new pairs to the old ones, so a member before
+the step remains a member afterward. This is why the motive of the first
+fold proof asks only whether this particular tuple is present.
 -/
 
 /-- Every input edge belongs to its positive transitive closure. -/
@@ -98,6 +160,16 @@ theorem mem_transitiveClosure_of_mem {edges : Tuples} {tuple : List
   · simpa only [List.mem_eraseDups] using member
   · intro paths alreadyPresent vertex _
     exact List.mem_eraseDups.mpr (List.mem_append_left _ alreadyPresent)
+
+/-!
+Next specialize the composition rule to an edge relation. A binary tuple
+has exactly a source and a target. At vertex v the two matched tuples
+therefore have shapes (source, v) and (v, target). Removing their shared
+entries leaves exactly (source, target). This gives a precise
+description of a step. Either a pair survived from before, or two old
+pairs met at v. It also shows that every new tuple still has arity two,
+so the same argument applies at the next vertex.
+-/
 
 /-- The tuples of a binary relation each have two positions. -/
 def IsBinary (tuples : Tuples) : Prop :=
@@ -139,12 +211,24 @@ private theorem pair_mem_extendThrough {paths : Tuples} (binary :
   simp [mem_extendThrough binary vertex]
 
 /-!
-Once the evaluator has processed a vertex, any two known paths meeting
-there can be combined. This remains true when it processes the next
-vertex. For example, if only the first path is new, it arrives through
-the new vertex and then continues to the old vertex. Combine that last
-part with the second path using the old vertex first. The resulting
-path can then be joined through the new vertex.
+For the direction from paths to computed pairs we need more than
+retention. Suppose v has been processed, and a pair *ending* at v is
+added later. The final relation must still let us join that pair with a
+pair starting at v. Call a relation closed through v when it contains
+the result of every such join.
+
+Why does processing another vertex w preserve this property? Consider
+the case where the incoming path to v is new and the outgoing path is
+old. The new path splits at w into an old prefix and an old suffix
+ending at v. Join the suffix to the outgoing path using closure through
+v in the old relation. Then join the prefix to this result at w in the
+new step. If both paths are new through w, their old outer segments
+already end and start at w, so the step through w joins them directly.
+When w is v itself, any new pair ending at v uses an old pair already
+ending there from the same source. The analogous fact holds for a pair
+starting at v. Thus the very step that processes v closes the relation
+through v. The fold lemma propagates this property once v has been
+processed, however many vertices remain.
 -/
 
 private def ClosedThrough (paths : Tuples) (vertex : String) : Prop :=
@@ -170,6 +254,15 @@ private theorem closedThrough_fold (vertices : List String) {paths :
     apply ih (extendThrough_isBinary binary vertex)
     grind [closedThrough_extend]
 
+/-!
+We can now specify a path independently of the evaluator. There are two
+ways to build evidence that a positive path exists. Supply a single
+edge, or supply an edge and a positive path for the rest of the journey.
+There is no empty journey among these constructors. To concatenate two
+such paths, induct on the first. Its first edge stays first, and the
+second path follows whatever remains.
+-/
+
 /--
 A positive path is a single edge or an edge followed by a positive path.
 -/
@@ -189,6 +282,16 @@ private theorem PositivePath.append {edge : String → String → Prop}
   induction first with
   | single edge => exact .step edge second
   | step edge _ ih => exact .step edge (ih second)
+
+/-!
+To recover a path from a computed pair, follow the fold with two claims
+in hand. Every stored tuple still has two entries, and each stored pair
+has a path in the original graph. An initial edge supplies a path of
+length one. On an update, the binary shape lets us use the old-or-joined
+membership rule. An old pair keeps its path. A new pair has two path
+witnesses meeting at the same vertex, so the append lemma supplies their
+concatenation.
+-/
 
 private theorem positivePath_of_mem_closure {edges : Tuples} (binary :
     IsBinary edges)
@@ -212,10 +315,13 @@ private theorem positivePath_of_mem_closure {edges : Tuples} (binary :
       (sound a vertex left).append (sound vertex b right)
 
 /-!
-For the converse, follow the path one edge at a time. Its first edge
-places the intermediate vertex among the vertices processed by the
-evaluator. The closure can therefore join that edge to the rest of the
-path.
+The reverse direction starts with a path and has to find its endpoints
+in the computed relation. We can induct on the evidence for that path. A
+single edge survives every step. In the longer case the induction
+hypothesis supplies the endpoints of the tail in the final relation. The
+first edge also survives. Its endpoint is a vertex of the input, hence
+the final relation is closed through it. Joining there completes the
+path. This explains why one pass over the vertices is enough.
 -/
 
 /--
@@ -241,11 +347,25 @@ theorem mem_transitiveClosure_iff_positivePath {edges : Tuples} (binary
     exact closed source target (mem_transitiveClosure_of_mem edge) rest
 
 /-!
-A fixed point of the reachability equation satisfies
-`X = Edge ∪ (Edge · X)`, where equality means agreement on every pair.
-The path characterization gives both directions of the equation. It
-also gives leastness: any fixed point contains the single edges and,
-by induction, contains the longer paths built from them.
+# The least solution of the reachability equation
+
+Chapter 4 used a rule for a single edge and another for an edge followed
+by a reachable pair. Written in the algebra, the same alternatives give
+the equation `X = Edge ∪ (Edge · X)`. Here X stands for a relation, and
+equality means that the same pairs belong on both sides. A solution is a
+fixed point. Why ask for the *least* solution? With only a loop at a,
+the equation would allow a proposed solution to include (a, b). The loop
+followed by that proposed pair reproduces it. There is no path from a to
+b. Leastness excludes pairs supported only in this circular way.
+
+The path theorem gives both parts of the proof. Splitting a positive
+path at its first edge shows that its endpoints satisfy the equation.
+Conversely, either alternative on the right constructs a positive path.
+For leastness, take any other solution. The equation forces it to
+contain every edge. Whenever it contains the endpoints of a path's tail,
+the equation forces it to contain the pair obtained by prefixing the
+first edge. By induction it contains every positive path, hence every
+pair computed by R1.
 -/
 
 /-- The relation satisfies the reachability equation for these edges. -/
@@ -306,6 +426,7 @@ each table a short name, so `w.person` means the `person` column of
 `works`. `JOIN … ON` matches rows with the same organization. `SELECT`
 keeps the person and country from each match. This is the same product,
 selection, and projection we used to define `InCountry` in R1.
+`DISTINCT` counts each resulting person–country pair once.
 
 ```
 SELECT DISTINCT w.person, l.country
@@ -361,6 +482,14 @@ because the shuttle connects them directly. It includes lab → station,
 which has a path through the museum and the park and has no direct
 connection.
 [PostgreSQL set operations](https://www.postgresql.org/docs/18/queries-union.html)
+-/
+
+/-!
+Both SQL queries began with supplied tuples. Now keep the reachability
+expression fixed, require the lab–station pair in Reach, and forbid that
+pair in Direct. Could we discover edges that meet both requirements? To
+pose that problem we need a language for requirements on the value of an
+expression.
 -/
 
 end LogicDsl.R1

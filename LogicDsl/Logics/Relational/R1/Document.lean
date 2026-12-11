@@ -7,9 +7,20 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-A fact supplies a tuple for a primitive relation. A query evaluates the
-definitions using all tuples supplied so far. When several DSLs are
-imported, `dsl r1 { … }` selects this language explicitly.
+A query on a named relation observes the value of its defining
+expression at a particular point in a document. This distinction matters
+as soon as a modeler adds facts below a definition. Freezing the result
+when we read the definition would make later employment facts invisible.
+We keep the construction itself, so that a request can use every fact
+supplied above it.
+
+Three forms of item suffice. A declaration adds a signature and perhaps
+a definition. A ground atom contributes one tuple to a primitive
+relation. A query asks for the current tuples of a declared name. The
+explicit spelling `dsl r1` selects this document language when several
+fragments are imported. The examples below use the shorter `dsl` form.
+Its parser priority helps Lean choose among the document grammars that
+accept that spelling.
 -/
 
 namespace LogicDsl.R1
@@ -23,6 +34,16 @@ syntax "#query" ident : r1Item
 
 syntax (priority := 690) "dsl" "{" (r1Item ";")* "}" : command
 syntax "dsl" &"r1" "{" (r1Item ";")* "}" : command
+
+/-!
+A declaration and a fact update different parts of the state. In
+particular, adding a fact directly to a defined relation could make its
+membership disagree with the very expression that defines it. The fact
+branch checks for this case before insertion. In the query branch, the
+requested name gives us the output labels and evaluation gives us the
+tuples. The formatting helper in the Utilities appendix puts each value
+beside its label and displays the answers in sorted order.
+-/
 
 private def elabDocument (items : Array (TSyntax `r1Item)) : CoreM Unit
     := do
@@ -51,12 +72,21 @@ elab_rules : command
   | `(dsl r1 { $[$items:r1Item;]* }) => liftCoreM (elabDocument items)
 
 /-!
-To recover the country for an employment fact, pair each employment
-tuple with every location tuple. Call the organization from the location
-tuple `site` so we can distinguish it from `org` in the employment
-tuple. Selection keeps the pairs where those two values agree.
-Projection keeps the person and country. Composition `Works · Located`
-does these three steps together in this case.
+# Computing the country of employment
+
+Follow the first request down the chain of definitions. `Location` gives
+the location positions fresh labels. `Candidates` pairs tuples,
+`Matching` removes disagreements between the two workplace positions,
+and `InCountry` retains person and country. `InCountryByComposition`
+describes the same match directly. Each definition can be queried in its
+own right.
+
+At the first request, which of Alice's workplaces can witness a country?
+Before the second request, the clinic gains a location and Bob starts
+working there. Work out which new *matches* these facts create, then
+which new *pairs* the projection will display. Use that count to predict
+the second output. Would doing the matching in a single composition
+change the third output?
 -/
 
 dsl {
@@ -82,13 +112,28 @@ dsl {
 }
 
 /-!
-# Positive transitive closure
+The first request has one witness, the lab. At the second there are
+three matches. Alice goes through the lab and through the clinic. Bob
+goes through the clinic. Projection keeps two person–country pairs. The
+direct composition gives those same two pairs. The last requests return
+to employment alone. Selection for the lab retains both positions of
+Alice's lab tuple. Projecting onto person retains Alice and Bob once
+each, regardless of their workplaces.
 
-Which places can we reach without a direct connection? First combine the
-trails and shuttles. Composing these connections with themselves gives
-paths of exactly two steps. Closure allows any positive number of steps.
-Subtract the direct connections from the closure, then keep only the
-destination of each remaining pair.
+# Removing direct connections
+
+Difference lets us ask a more precise question about reachability. We
+want pairs for which some route exists *and* no direct connection
+exists. First take the union of the trails and shuttles so that a route
+can use either kind of edge at each step. Two copies of this union in a
+composition give routes of exactly two steps. Positive closure includes
+these and routes of every other positive length.
+
+Compare two pairs before running the queries. We can go from the lab to
+the museum via the library, but there is also a direct shuttle. We can
+go from the lab to the station via the museum and the park. Which of
+these pairs will appear in `TwoSteps`? Which will survive subtracting
+`Direct` from `Reach`?
 -/
 
 dsl {
@@ -110,12 +155,19 @@ dsl {
 }
 
 /-!
-The museum is two steps from the lab via the library. The direct shuttle
-from the lab to the museum excludes that pair from `Indirect`. The
-shortest path from the lab to the station takes three steps via the
-museum and the park. That pair belongs to `Indirect`. Both the lab and
-the library yield the park as an indirect destination, so the projection
-counts it once.
+The lab–museum pair is in the first output because of the two trails. It
+drops out of the second because of the shuttle. The lab–station pair
+first appears in the second output. Its shortest route takes three
+steps, and there is no direct connection to remove. Difference tests
+whole pairs. A direct connection excludes a pair even when that pair
+also has a longer route. The last projection keeps the park and the
+station because each is an indirect destination from at least one
+source.
+
+A calculation establishes what happened on these facts. To justify
+rearranging expressions, or to know that the closure operation
+implements positive paths for every binary input, we need an argument
+about arbitrary members of an arbitrary result.
 -/
 
 end LogicDsl.R1

@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- Rewrote Chapter 6 from the checked implementation and restored tutorial rendering at its original address. [Writing review](./project/s6-progress.md#chapter-6-writing-review)
+
 - Chapter 5 now renders all six Horn programming sections as tutorials with checked examples. [Writing review](./project/s5-progress.md#chapter-5-writing-review)
 
 ## 2026-12-10

@@ -7,9 +7,20 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-An expression's labels identify its tuple positions. The declaration
-header can give those positions new labels for subsequent uses of the
-relation.
+Checking an algebra expression means determining the shape of its result
+before we know a single tuple. Knowing just the arity would let us
+reject a three-position header for a two-position result. It would leave
+us unable to tell which position a subsequent projection calls
+`country`. We therefore calculate an ordered list of output labels
+alongside the checked expression.
+
+Consider the product of `Works(person, org)` with
+`Located(org, country)`. The labels in order are person, org, org,
+country. The product is meaningful even with the two occurrences of org.
+The difficulty arises when a test asks to read org. If we quietly chose
+its first occurrence on both sides of an intended workplace comparison,
+the test would always pass. Instead we accept a label reference only
+when it identifies exactly one position.
 -/
 
 namespace LogicDsl.R1
@@ -21,6 +32,15 @@ open Utilities (identifierName distinctNames)
 structure Context where
   signatures : F0.Context := {}
   declarations : Array Declaration := #[]
+
+/-!
+The context keeps signatures for looking up names and a separate
+sequence of declarations for evaluating their bodies in order. At a
+label reference, `zipIdx` attaches indices starting at zero. The empty,
+singleton, and longer lists of matches correspond to three things we can
+tell the author. The label is missing, its position is known, or several
+positions answer to it.
+-/
 
 private def elabPosition (labels : List String) (operation : String)
     (label : Ident) :
@@ -41,6 +61,25 @@ private def elabSelectionOperand (labels : List String) (source :
     return .position (← elabPosition labels "selection" label)
   | `(r1SelectionOperand| $value:str) => return .literal value.getString
   | _ => throwErrorAt source "expected a position label or a literal"
+
+/-!
+Now apply the renaming definition from the grammar. The product with
+`Location` has labels person, org, site, country. Elaborating
+`σ(org = site)` over it produces a comparison of positions 1 and 2. The
+selection returns the same four labels. A projection asking for person
+and country produces indices 0 and 3 and returns just those two labels.
+This calculation starts inside, with the operand. Only its result tells
+us how to resolve the outer operation.
+
+Read the branches of the elaborator as rules for passing labels up the
+tree. Product concatenates its lists. Composition discards the final
+left label and the initial right label, so neither list may be empty.
+Closure connects pairs and preserves their two labels. Union and
+difference compare by position and require equal arities. If the
+operands use different labels, the left list supplies the names of the
+result. Projection checks both that every requested label resolves and
+that the request itself contains no repetitions.
+-/
 
 /-- The checked expression together with its ordered position labels. -/
 def elabExpr (signatures : F0.Context) (source : TSyntax `r1Expr) :
@@ -102,6 +141,22 @@ decreasing_by
     apply Utilities.sizeOf_getArg_lt_of_kind
     · assumption
     · decide
+
+/-!
+In each recursive branch the quoted syntax pattern exposes a child of
+the expression being checked. Lean needs that child to be smaller, even
+when a recursive call happens inside a monadic computation. The
+syntax-size lemma in the Utilities appendix establishes the decrease
+from the parsed node and the selected child.
+
+At a definition there are two contexts worth distinguishing. We check
+the new header and can already look up its result labels. We check the
+body against the signatures from *before* adding the header. A body may
+use an earlier definition but cannot accidentally define its own meaning
+in terms of itself. At the boundary we compare the body arity with the
+header arity. The header can now rename every position without changing
+the computed tuples.
+-/
 
 /--
 Check a header and its optional body, with only earlier names in scope
