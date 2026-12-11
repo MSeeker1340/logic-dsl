@@ -8,16 +8,13 @@ description: Plan, draft, revise, and discuss a Logic DSL tutorial chapter when 
 Work directly with the user on the selected chapter. Start with the checked
 revision, phase record, reader background and preceding sections.
 
-A reader can understand every declaration in a file and still have no idea
-how anyone came to write it. When drafting a tutorial, start with a decision
-the reader will learn to make. What must this language express? What information
-must its representation preserve? Answering those questions gives the reader a
-reason to inspect the first Lean definition.
+Begin the outline you show the user, the chapter, and each section with the
+concept. Name it, explain what it means, and say why the language needs it.
+Then illustrate it with an example.
 
 ## Introducing a concept
 
-1. **Start with the concept.** Name it, define it using the reader’s
-   existing vocabulary, and state its role in the language. Assume ordinary
+1. **Use the reader’s existing vocabulary.** Assume ordinary
    Lean, basic tactics, and informal reasoning with connectives and
    quantifiers. Introduce unfamiliar formal notation at first use.
 2. **Identify the design decision.** Explain what the construct lets us
@@ -64,10 +61,9 @@ whose names Lean already provides.
 
 ## Planning the reading order
 
-Propose an outline before writing or revising a teaching module. Lead each
-chapter and section with the concept. Explain what it means and why the
-language needs it. Then illustrate it with an example or proof. Explain how the result leads to the
-next step. Discuss the reading order directly with the user for approval before drafting.
+Propose an outline before writing or revising a teaching module. Explain how
+each section leads to the next. Discuss the reading order directly with the
+user for approval before drafting.
 
 Write the tutorial from the point of view of the author and reader designing
 the language together. Explain the design choice the implementation makes.
