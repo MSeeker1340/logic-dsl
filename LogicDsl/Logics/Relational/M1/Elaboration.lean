@@ -6,21 +6,6 @@ import LogicDsl.Logics.Relational.M1.Grammar
 set_option doc.verso true
 set_option doc.verso.suggestions false
 
-/-!
-A constraint can test a candidate model only after we know what each
-variable refers to and how many values each membership test needs. For
-`("start", "end") ∈ Edge⁺`, R1 checks that the closure has two
-positions. Comparing that arity with the two terms checks the shape of
-the test before we have chosen any edges.
-
-In `∀ p, Person(p) → p ∈ Employed`, checking the binder extends the
-scope used for both sides of the implication. Q1 resolves the variable
-in that scope. The named atom and the explicit membership test both
-produce a membership node, so the evaluator can handle them alike. A
-document starts with an empty variable scope, which makes each accepted
-constraint a sentence.
--/
-
 namespace LogicDsl.M1
 
 open Lean

@@ -5,22 +5,9 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Membership connects the formula language to the algebra. We can write
-`Person(p)` to test a named relation. We also want to test a computed
-relation directly, so we admit a relation expression after the
-membership sign `∈`. A single term suffices for a unary relation, while
-parentheses group the terms of a tuple. Empty parentheses test the
-empty tuple in a relation with zero positions. Thus
-`("start", "end") ∈ Edge⁺` says that a positive path connects these
-endpoints.
-
-To require employment of every person we write
-`∀ p, Person(p) → p ∈ Employed`. The implication lies inside the
-quantifier's body, so both occurrences of `p` refer to the same binder.
-Negation binds most tightly among the connectives, followed by
-conjunction, disjunction, and implication. An implication admits
-another implication in its right operand, so a chain of implications
-groups to the right.
+An atom tests a named relation. Membership can also take a relational
+expression on the right. A quantifier's body extends to the next
+delimiter.
 -/
 
 namespace LogicDsl.M1

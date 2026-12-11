@@ -4,19 +4,9 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-An algebraic law lets us replace one construction with another wherever
-we need its result. Agreement on one set of employment facts leaves
-open what happens when those facts change. We want the two expressions
-to contain the same tuples for every interpretation. This also gives us
-a way to state equality of results even when Lean enumerates their
-members in different orders.
-
-We begin by characterizing membership for the tuple operations. For
-composition a claim about one output tuple becomes a claim about two
-input tuples and the value where they meet. For projection we need an
-original tuple whose selected positions give the output. These
-descriptions let us reason about witnesses without tracing the order in
-which the evaluator visits them.
+Two expressions can yield the same relation even when their evaluations
+list the tuples in different orders. We compare the results by asking
+whether the same tuples belong to both.
 -/
 
 namespace LogicDsl.R1
@@ -94,12 +84,6 @@ theorem mem_eval_compose_union (relations : Instance) (first second
     or_and_right, exists_or, and_or_left]
 
 /-!
-For closure we want to prove that a computed pair belongs exactly when
-a positive path connects its endpoints. Every step must preserve a path
-for each pair it adds. In the other direction, we need to show that
-paths meeting at a processed vertex can still be joined after all the
-other vertices have been processed.
-
 Every original edge is already a path of length one. The closure
 computation starts with these edges and keeps the paths it has found at
 each step.
@@ -114,13 +98,6 @@ theorem mem_transitiveClosure_of_mem {edges : Tuples} {tuple : List
   · simpa only [List.mem_eraseDups] using member
   · intro paths alreadyPresent vertex _
     exact List.mem_eraseDups.mpr (List.mem_append_left _ alreadyPresent)
-
-/-!
-For binary input every tuple has the form `[source, target]`.
-Specializing `mem_compose` to that shape gives just two ways to
-be present after processing a vertex. A pair was already present, or
-its two endpoints were connected through that vertex.
--/
 
 /-- The tuples of a binary relation each have two positions. -/
 def IsBinary (tuples : Tuples) : Prop :=
@@ -192,14 +169,6 @@ private theorem closedThrough_fold (vertices : List String) {paths :
   | cons vertex rest ih =>
     apply ih (extendThrough_isBinary binary vertex)
     grind [closedThrough_extend]
-
-/-!
-To see that every computed pair represents a genuine path, we can
-follow the evaluator. Each initial pair represents a single edge. When
-the evaluator joins two pairs, concatenate their paths. Induction on
-the first path justifies concatenation, since its first edge can still
-be taken before following the combined remainder.
--/
 
 /--
 A positive path is a single edge or an edge followed by a positive path.
@@ -274,11 +243,9 @@ theorem mem_transitiveClosure_iff_positivePath {edges : Tuples} (binary
 /-!
 A fixed point of the reachability equation satisfies
 `X = Edge ∪ (Edge · X)`, where equality means agreement on every pair.
-The path characterization gives both directions of the equation.
-Chapter 4 expressed the same equation with two Datalog rules. Any
-solution must contain the single edges. If it contains a path’s tail,
-the equation also makes it contain the pair obtained by adding the
-first edge. Induction on paths then gives leastness.
+The path characterization gives both directions of the equation. It
+also gives leastness: any fixed point contains the single edges and,
+by induction, contains the longer paths built from them.
 -/
 
 /-- The relation satisfies the reachability equation for these edges. -/
@@ -339,7 +306,6 @@ each table a short name, so `w.person` means the `person` column of
 `works`. `JOIN … ON` matches rows with the same organization. `SELECT`
 keeps the person and country from each match. This is the same product,
 selection, and projection we used to define `InCountry` in R1.
-`DISTINCT` counts each resulting pair once.
 
 ```
 SELECT DISTINCT w.person, l.country

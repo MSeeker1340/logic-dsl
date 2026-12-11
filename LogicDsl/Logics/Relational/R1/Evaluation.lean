@@ -4,20 +4,6 @@ import LogicDsl.Logics.Relational.R1.AbstractSyntax
 set_option doc.verso true
 set_option doc.verso.suggestions false
 
-/-!
-An interpretation supplies tuples for each relation name. Evaluating an
-expression under that interpretation means applying its operations to
-those tuples. We use lists to enumerate a finite set. F0 already
-counts each supplied tuple once. Several matches
-can produce the same tuple, so operations that bring matches together
-must count each resulting tuple once.
-
-Suppose both the lab and the clinic employ Alice, and both are in New
-Zealand. Composition matches the lab with the lab and the clinic with
-the clinic. Dropping the matched positions yields the same pair twice.
-The final `eraseDups` in `compose` leaves one person–country pair.
--/
-
 namespace LogicDsl.R1
 
 abbrev Tuples := List (List String)
@@ -58,19 +44,9 @@ def compose (left right : Tuples) : Tuples :=
   tuples.eraseDups
 
 /-!
-Positive transitive closure extends the algebra with paths of arbitrary
-positive length. Composing an edge relation with itself gives paths of
-exactly two steps. To include paths of every length on a finite graph,
-we can instead process one possible intermediate vertex at a time.
-
-Start with the edges. At the museum, for instance, a known path from
-the lab to the museum and an edge from the museum to the park give a
-path from the lab to the park. We keep the old pairs and add the pairs
-that join through this vertex. After each step we have the endpoints of
-all positive paths whose interior vertices have been processed. A cycle
-can therefore give a pair with the same vertex at both ends. Every
-vertex on a positive path occurs in an input edge, so collecting the
-edge endpoints gives us every possible intermediate vertex.
+After processing a vertex, the relation includes every path whose
+interior vertices come from the processed vertices. A vertex on a cycle
+can therefore become reachable from itself.
 -/
 
 /--
@@ -86,16 +62,6 @@ def extendThrough (paths : Tuples) (vertex : String) : Tuples :=
 def transitiveClosure (edges : Tuples) : Tuples :=
   let vertices := edges.flatten.eraseDups
   vertices.foldl (init := edges.eraseDups) extendThrough
-
-/-!
-With these operations in hand we can read an expression from its leaves
-upward. Projection visits positions in the order requested. Projecting
-onto no positions extracts the empty tuple from each input tuple. Thus
-even this projection conveys information. It contains the empty tuple
-exactly when the input has a member. In a checked document the lookup
-of a position succeeds because elaboration resolved it against the
-input labels and facts have the declared arity.
--/
 
 /-- Evaluate an expression using the relations available so far. -/
 def Expr.eval (relations : Instance) : Expr → Tuples

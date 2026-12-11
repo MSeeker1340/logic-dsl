@@ -7,19 +7,9 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-A position label lets us specify which component to inspect without
-counting from the start of a tuple. To turn that label into an index,
-we must know the ordered labels produced by the operand. A product of
-`Works(person, org)` and `Located(org, country)` has two positions
-called `org`. The product itself is well defined. A selection asking
-for `org` on that product would leave us to guess which position to
-read.
-
-We can give the location relation new labels with the definition
-`def Location(site, country) := Located`.
-In the product with `Location`, the test
-`org = site` compares indices 1 and 2, counting from zero. The lookup
-below accepts precisely one occurrence of a label.
+An expression's labels identify its tuple positions. The declaration
+header can give those positions new labels for subsequent uses of the
+relation.
 -/
 
 namespace LogicDsl.R1
@@ -51,21 +41,6 @@ private def elabSelectionOperand (labels : List String) (source :
     return .position (← elabPosition labels "selection" label)
   | `(r1SelectionOperand| $value:str) => return .literal value.getString
   | _ => throwErrorAt source "expected a position label or a literal"
-
-/-!
-Each recursive call returns an expression and its labels. Selection
-passes the labels on. Projection returns the requested labels in the
-requested order and rejects repeated labels. Closure needs two input
-positions and keeps both labels.
-Composition drops the last label on the left and the
-first on the right, so each operand needs at least one position. Union
-and difference compare whole tuples by position. Equal arities suffice,
-and later operations see the left operand's labels.
-
-A parsed operand is a child of the enclosing syntax. The size lemma
-from the Utilities appendix lets Lean use that fact to check
-termination of the recursive calls.
--/
 
 /-- The checked expression together with its ordered position labels. -/
 def elabExpr (signatures : F0.Context) (source : TSyntax `r1Expr) :
@@ -127,13 +102,6 @@ decreasing_by
     apply Utilities.sizeOf_getArg_lt_of_kind
     · assumption
     · decide
-
-/-!
-A definition can rename every position at once. We check the number of
-labels in its header against the arity produced by its body. Checking
-the body with the earlier signatures ensures that evaluation can
-compute declarations in order.
--/
 
 /--
 Check a header and its optional body, with only earlier names in scope

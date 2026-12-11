@@ -5,20 +5,8 @@ import LogicDsl.Logics.Relational.M1.AbstractSyntax
 set_option doc.verso true
 
 /-!
-To check whether a candidate satisfies a sentence, we need its domain
-as well as its relations. A quantifier ranges over every object in that
-domain, including an object that occurs in no tuple. At a membership
-test the current variable assignment supplies the tuple, and R1
-evaluates the expression that we test it against.
-
-Consider a candidate with Alice as its only object. The sentence
-`Person("alice")` requires {lit}`Person` to contain Alice. For
-`∀ p, Person(p) → p ∈ Employed` we try {lit}`p` equal to Alice. Its
-premise holds, so the projection of {lit}`Works` must contain Alice.
-The only possible employment tuple is Alice paired with herself. If we
-also require `∀ p, ¬ Works(p, p)`, including that tuple violates the ban
-on self-employment. Omitting it leaves Alice unemployed. A larger domain
-can supply a different employer.
+A model gives each primitive relation a set of tuples over one common
+domain. The derived relations follow from those tuples by R1 evaluation.
 -/
 
 namespace LogicDsl.M1
