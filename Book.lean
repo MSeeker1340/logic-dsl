@@ -168,17 +168,49 @@ premise must be complete at an earlier level.
 
 # Horn programming
 
-{includeListing "." LogicDsl.Logics.Relational.P1.AbstractSyntax "Finite terms and definite clauses" (level := 2)}
+Horn programming lets us answer a question by working backward from a
+claim we want to prove. A *definite Horn clause* has one conclusion
+and zero or more premises. If the conclusion fits our claim, the
+premises tell us what we still have to prove. A clause with no
+premises finishes that branch of the proof when there are no other
+claims left to establish.
 
-{includeListing "." LogicDsl.Logics.Relational.P1.Grammar "Writing terms and clauses" (level := 2)}
+Consider a list with `"alice"` first and `"bob"` second. Which values
+can we put in place of `who` to prove that `who` belongs to this list?
+Two clauses capture what we mean by membership. The first says that
+the head of a list belongs to it. The head is `"alice"`, so we have
+one answer. The second says that an element belongs to a list if it
+belongs to the tail. Here the tail is the one-element list containing
+`"bob"`. Applying the first clause to that shorter list gives us our
+second answer.
 
-{includeListing "." LogicDsl.Logics.Relational.P1.Elaboration "Checking vocabulary and scope" (level := 2)}
+In Chapter 4, we could derive every reachable pair because each
+position in a pair drew from a finite set of names. Lists change what
+can go in an argument. Starting with the empty list, we can put
+`"alice"` at the front once, twice, or any number of times. Even a
+single name gives us infinitely many finite lists. A membership clause
+must cover all of them, while a proof about one particular list should
+be able to use its head and tail directly.
 
-{includeListing "." LogicDsl.Logics.Relational.P1.Unification "Unifying finite terms" (level := 2)}
+We’ll write `nil()` for the empty list and `cons("alice", tail)` for a
+list with `"alice"` at the front. Then the first membership clause
+reads `∀ x t, Member(x, cons(x, t))`. The two occurrences of `x` do
+the work. Whatever value occupies the head position must also occupy
+the element position. To see how a clause can express that connection,
+we first need a way to represent an argument that has structure of its
+own.
 
-{includeListing "." LogicDsl.Logics.Relational.P1.Search "Searching for proofs" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.P1.AbstractSyntax "Finite terms and definite clauses" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.P1.Document "Querying list membership" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.P1.Grammar "Writing terms and clauses" (level := 2)}
+
+{includeTutorial "." LogicDsl.Logics.Relational.P1.Elaboration "Checking vocabulary and scope" (level := 2)}
+
+{includeTutorial "." LogicDsl.Logics.Relational.P1.Unification "Unifying finite terms" (level := 2)}
+
+{includeTutorial "." LogicDsl.Logics.Relational.P1.Search "Searching for proofs" (level := 2)}
+
+{includeTutorial "." LogicDsl.Logics.Relational.P1.Document "Querying list membership" (level := 2)}
 
 # Relational modeling
 

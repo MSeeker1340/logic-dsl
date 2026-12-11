@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-11
+
+- Chapter 5 now renders all six Horn programming sections as tutorials with checked examples. [Writing review](./project/s5-progress.md#chapter-5-writing-review)
+
 ## 2026-12-10
 
 - Chapter 4 now teaches positive rules and stratified negation in the D1 and D2 library modules and renders both parts as tutorials. [Datalog writing review](./project/s4-progress.md#chapter-4-writing-review)

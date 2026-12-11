@@ -3,7 +3,7 @@ type: Project Reference
 title: "Horn Programming"
 description: "Records the implemented S5 P1 contract, worked proof search, design choices, and verification limits."
 tags: ["horn", "prolog", "p1", "tutorial"]
-timestamp: 2026-11-30T00:00:00Z
+timestamp: 2026-12-11T00:00:00Z
 ---
 
 # Horn programming
@@ -17,10 +17,24 @@ following Q1S's typed declaration pattern. Its source starts from the
 
 ## Writing readiness and review
 
-P1 is **not ready for the writing pass**. The user finds the current account
-of the unification logic incomprehensible and requires a serious rewrite
-before writing begins. The user is stopping the present review because P1 is
-a terminal node in the lineage tree. The rewrite has not begun.
+The implementation review deferred writing until the account of unification
+could be rewritten. Chapter 5 now follows one membership proof through that
+calculation, beginning with the opening approved in the writing pass.
+
+## Chapter 5 writing review
+
+Each of the six P1 sections received independent first-reader review. The
+revised unification section works out why binding the list head to Alice
+also determines the earlier query variable. It then explains how the occurs
+check excludes a finite tree containing itself and how each solver step
+decreases one component of the termination measure. The search and document
+sections connect the clause paths to the visited states and the status line
+after the three-visit query.
+
+The writing comparison used revision `0c4690c`, which includes the checked
+implementation and the current listing format. All six module bodies match
+that baseline after removing narrative, and the book includes them in the
+same order. The verification limits below still apply.
 
 ## The chapter's program
 

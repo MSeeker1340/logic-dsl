@@ -1,5 +1,9 @@
 # Update Log
 
+## 2026-12-11
+
+- Completed Chapter 5 and its independent reader review. The chapter traces list membership through term unification, clause selection, and bounded proof search. [Chapter review](./s5-progress.md#chapter-5-writing-review)
+
 ## 2026-12-10
 
 - Completed the Chapter 4 writing pass and reader review. The D1 trace follows reachability to closure, and D2 introduces strata through the meaning of absence. [Writing review](./s4-progress.md#chapter-4-writing-review)
