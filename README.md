@@ -1,56 +1,47 @@
 # Logic DSLs in Lean
 
-This tutorial introduces formal logic through the design and implementation of
-small languages in Lean. In logic-based modeling, you describe a domain by
-naming objects and relations and making statements about them. Facts describe
-what holds in a given situation. Rules let you derive further facts, and
-constraints describe which situations are possible.
+[Read the book on GitHub Pages](https://mseeker1340.github.io/logic-dsl/)
 
-As you build each language, you decide what its users can say, what their
-statements mean, and what answers the language can compute. You then put those
-decisions into Lean definitions and executable examples. Where a general
-property matters, a proof explains why it holds. The tutorial assumes basic
-Lean programming and tactics and introduces metaprogramming along the way.
+This book teaches formal logic by building small domain-specific languages in
+Lean. It starts with facts about objects and relations, then develops languages
+for asking queries, deriving facts, and checking constraints. Each chapter
+connects what users write to what it means and how Lean computes answers.
+Worked examples run against the implementation, and proofs establish
+properties that hold across inputs.
 
-The first chapter starts with relations and ground facts and builds a
-working language for recording and checking them. The second adds variables,
-conjunction, and existential binding so a defined relation can find values that
-make a formula hold. Both chapters pair the explanations with Lean code
-you can run.
-[A language for recording facts](LogicDsl/Logics/Relational/F0.lean)
-· [Conjunctive queries](LogicDsl/Logics/Relational/Q1.lean)
+The book assumes familiarity with Lean programming, basic tactics, and
+informal reasoning with connectives and quantifiers. It introduces Lean
+metaprogramming as the languages require it.
+
+## Chapters
+
+1. [A language for recording facts](https://mseeker1340.github.io/logic-dsl/A-language-for-recording-facts/)
+2. [Conjunctive queries](https://mseeker1340.github.io/logic-dsl/Conjunctive-queries/)
+3. [Many-sorted facts and queries](https://mseeker1340.github.io/logic-dsl/Many-sorted-facts-and-queries/)
+4. [Datalog](https://mseeker1340.github.io/logic-dsl/Datalog/)
+5. [Horn programming](https://mseeker1340.github.io/logic-dsl/Horn-programming/)
+6. [Relation algebra and model finding](https://mseeker1340.github.io/logic-dsl/Relation-algebra-and-model-finding/)
+7. [Description logics](https://mseeker1340.github.io/logic-dsl/Description-logics/)
+8. [Graphs](https://mseeker1340.github.io/logic-dsl/Graphs/)
 
 ## Read the book in a browser
 
-The pre-commit hook exports the book to `_out/html-multi`. To export it
-manually, run `lake --quiet exe generate-book` from the repository root. The
-first build downloads and compiles Verso using Lean 4.35.0. It requires a C
-compiler and standard C headers (`build-essential` on Ubuntu).
-
-With `git config core.hooksPath .githooks`, the post-checkout hook also
-refreshes the export when switching to a branch or revision with different
-book sources, Lake configuration, or Lean toolchain. Git uses the destination
-revision's hooks, so run the manual export after switching to a revision that
-predates the hook.
-
-Use Python 3 to preview the export.
+For a local copy, install Lean through [Elan](https://lean-lang.org/install/),
+along with Git, Python 3, and a C compiler with standard C headers
+(`build-essential` on Ubuntu). The checked-in toolchain selects Lean 4.35.0.
+The first build downloads and compiles Verso.
 
 ```sh
+git clone https://github.com/MSeeker1340/logic-dsl.git
+cd logic-dsl
+lake --quiet exe generate-book
 python3 scripts/preview-book.py
 ```
 
-In VS Code, use **Tasks: Run Task**, then choose **Preview book**. The preview
-refreshes open tabs when files in `_out/html-multi` change. If port 8001 is in
-use, stop the other server or pass `--port` with a different port to the script.
-
-[A language for recording facts](http://127.0.0.1:8001/A-language-for-recording-facts/)
-· [Conjunctive queries](http://127.0.0.1:8001/Conjunctive-queries/)
-
-Keep Lean source lines under `LogicDsl/` to 72 columns. Standalone
-Markdown links in chapter prose can keep their full URLs. The pre-commit
-hook checks the staged source, and the book wraps listings and results
-when the viewport is too narrow. Run `python3 scripts/check-lean-width.py`
-to check the working tree.
+Open the [local book](http://127.0.0.1:8001/). The preview refreshes open tabs
+when files in `_out/html-multi` change. Pass `--port` to choose a different
+port. In VS Code, you can also run **Tasks: Run Task** and choose **Preview
+book**.
 
 ## Try a document
 
@@ -74,17 +65,34 @@ because the fact hasn’t been recorded yet. The assertion adds the pair, so
 the second check returns `true`. The query lists the recorded tuples with
 their argument labels. [Why a ground fact holds](knowledge/theory/finite-relational-instances.md)
 
-Import `LogicDsl.Logics.Relational.Q1` or `LogicDsl` to use formula checks
-and relation definitions. The second chapter runs the same defined relation before and after a
-new employment fact, then proves when moving an existential binder preserves
-truth. [The Q1 program](LogicDsl/Logics/Relational/Q1/Document.lean)
-· [The scope proof](LogicDsl/Logics/Relational/Q1/Laws.lean)
+The second chapter uses `LogicDsl.Logics.Relational.Q1` to add formula checks
+and relation definitions. It runs a query before and after a new employment
+fact, then proves when moving an existential binder preserves truth.
+[The Q1 program](LogicDsl/Logics/Relational/Q1/Document.lean) ·
+[The scope proof](LogicDsl/Logics/Relational/Q1/Laws.lean)
 
-## Planned chapters
+## Contributing
 
-3. Many-sorted facts and queries
-4. Datalog
-5. Horn programming
-6. Relational modeling
-7. Description logics
-8. Graphs
+The book starts in [Book.lean](Book.lean) and draws its tutorials from the
+[Lean modules](LogicDsl/). Project records and references are in the
+[knowledge index](knowledge/index.md).
+
+Install `okflint==0.3.1` and run `git config core.hooksPath .githooks` to enable
+the repository hooks. The pre-commit hook checks staged Lean source lines
+under `LogicDsl/` for the 72-column limit, validates the knowledge base,
+builds Lean, and exports the book. The post-checkout hook refreshes the
+export when relevant sources change.
+
+## Publishing
+
+The [Lean CI workflow](.github/workflows/lean_action_ci.yml) builds the book
+and deploys `_out/html-multi` on pushes to `main`. For a new repository,
+select **GitHub Actions** under **Settings → Pages → Build and deployment →
+Source**. Run **Lean Action CI** from the Actions tab to publish an existing
+revision of `main`.
+
+## License
+
+The project's Lean code and original documentation are available under the
+[MIT License](LICENSE). The bundled theme and fonts carry their own
+[license notices](Book/Theme/NOTICE.md).

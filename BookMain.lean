@@ -28,7 +28,7 @@ pre.lean-output {
 
 def main := manualMain (%doc Book) (config := {
   htmlDepth := 1
-  extraFilesHtml := [("Book/Theme", "theme")]
+  extraFilesHtml := [("Book/Theme", "theme"), ("LICENSE", "LICENSE")]
   extraHead := themeStyles
   extraCss := { ⟨listingStyle⟩ }
 })

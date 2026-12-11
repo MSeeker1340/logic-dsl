@@ -9,7 +9,7 @@ site=_out/html-multi
 if [[ -f "$site/index.html" && ! "$1" =~ ^0+$ ]]; then
   status=0
   git diff --quiet "$1" "$2" -- \
-    Book.lean Book/ BookMain.lean LogicDsl.lean LogicDsl/ \
+    Book.lean Book/ BookMain.lean LICENSE LogicDsl.lean LogicDsl/ \
     lakefile.toml lake-manifest.json lean-toolchain || status=$?
   case "$status" in
     0) exit 0 ;;

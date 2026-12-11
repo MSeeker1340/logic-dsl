@@ -2,6 +2,9 @@
 
 ## 2026-12-11
 
+- Updated the README for all eight chapters, added the project license, and
+  configured Lean CI to publish the Verso export to GitHub Pages.
+
 - Chapter 8 now renders the G1, G2, Q2, and V1 modules as tutorials with checked results. [Writing review](./project/s8-progress.md#chapter-8-writing-review)
 
 - Rewrote Chapter 6 from the checked implementation and restored tutorial rendering at its original address. [Writing review](./project/s6-progress.md#chapter-6-writing-review)
