@@ -142,6 +142,26 @@ the existence of a parent gives no particular named role edge. Compare
 these checks with M1's bounded model requests using the quantification
 over all models and the worked countermodels.
 
+## Chapter 7 writing review
+
+The chapter introduces entailment through the change from M1's bounded
+model request to a claim about every model. O1 follows the lab-staff
+witness and uses an empty role to distinguish universal and existential
+restrictions. O2 uses the unnamed-parent countermodel to distinguish
+a witness from a particular named edge. The checker sections explain
+how surviving types give models and how asserted edges constrain type
+assignments to names.
+
+Independent first-reader review covered all twelve sections and checked
+the revised passages. Revisions clarified the scope and spelling of
+restriction fillers, the role of declaration labels, and the connection
+from type assignments to nonempty models. The prose also distinguishes
+a document's accumulated premises from a claim it checks.
+
+The twelve Lean modules match the accepted revision `db8cd9b` outside
+comments and layout. The book keeps their order and heading levels and
+uses tutorial rendering at the existing `Description-logics/` address.
+
 ## Verification
 
 The checks below apply to the accepted implementation.

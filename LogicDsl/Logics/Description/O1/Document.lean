@@ -10,6 +10,15 @@ namespace LogicDsl.O1
 
 open Lean Elab Command
 
+/-!
+An ontology document collects vocabulary declarations and
+axioms. A `#check` asks whether the preceding axioms entail
+an inclusion, using the vocabulary declared so far. It leaves
+those axioms available for subsequent checks. The command uses
+the elaborator to construct each inclusion and calls the entailment
+checker on the resulting trees.
+-/
+
 declare_syntax_cat o1Item
 syntax o1Decl : o1Item
 syntax o1Inclusion : o1Item
@@ -38,6 +47,15 @@ elab_rules : command
   | `(dsl { $[$items:o1Item;]* }) => liftCoreM (elabDocument items)
   | `(dsl o1 { $[$items:o1Item;]* }) => liftCoreM (elabDocument items)
 
+/-!
+In this document, each `LabStaff` member has a `Works` successor
+in `Organization`. Can such a member fail `∃ Works.⊤`? Try
+assigning it that failure. The checker would have to forbid
+all outgoing `Works` edges while requiring an organization
+witness. That removes the proposed violation type, so we
+expect `Entailed.`
+-/
+
 dsl o1 {
   def Organization(org);
   def Works(person, org);
@@ -48,8 +66,12 @@ dsl o1 {
 }
 
 /-!
-If the role has no edges, every successor belongs to `Organization`
-vacuously. Existence still requires an edge.
+The next document starts with new vocabulary and an empty list of
+axioms. Recall the model with no `Works` edges. Its element meets
+`∀ Works.Organization` and lacks a witness for `∃ Works.⊤`.
+Its type can survive because neither of those values requires a
+witness. We expect `Not entailed.` The document prints the
+decision, and the earlier Lean example supplies the model.
 -/
 
 dsl o1 {
@@ -57,5 +79,12 @@ dsl o1 {
   def Works(person, org);
   #check (∀ Works.Organization) ⊑ ∃ Works.⊤;
 }
+
+/-!
+An inclusion tells us what follows when an arbitrary element
+belongs to a concept. To apply such information to a named
+individual, we need a sentence that can assert the individual's
+membership in the first place.
+-/
 
 end LogicDsl.O1

@@ -271,33 +271,60 @@ tuples make those requirements hold.
 
 # Description logics
 
+A *description logic* describes classes of elements and relationships
+between them. An *ontology* uses those descriptions to state what
+must hold in an interpretation. In Chapter 6, M1 searched for a
+model within a supplied scope. Here we ask whether a claim follows
+from the ontology. This is *entailment*. The claim must hold in
+every interpretation that satisfies the ontology, across any
+nonempty domain. One model that satisfies the ontology and
+falsifies the claim is enough to refute entailment.
+
+We first use O1 to describe classes through the relationships their
+members have and to state inclusions between those classes. The
+employment example follows a workplace witness through an inclusion.
+O2 adds names for individuals and assertions about them. A parent
+example will show how an ontology can require a witness for Alice
+and still leave the identity of that witness open.
+
 ## Concepts and roles
 
-{includeListing "." LogicDsl.Logics.Description.O1.AbstractSyntax "Concept expressions and inclusions" (level := 3)}
+In O1, a *concept* describes a class of elements and a *role*
+describes a relation between pairs of elements. We can use a role
+to form a concept such as the class of elements that work at some
+organization. Once we can describe that class, we can require all
+members of the lab staff to belong to it.
 
-{includeListing "." LogicDsl.Logics.Description.O1.Semantics "Interpreting concepts" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Description.O1.AbstractSyntax "Concept expressions and inclusions" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Description.O1.Grammar "Writing terminology" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Description.O1.Semantics "Interpreting concepts" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Description.O1.Elaboration "Checking declarations and concept expressions" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Description.O1.Grammar "Writing terminology" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Description.O1.Check "Eliminating impossible types" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Description.O1.Elaboration "Checking declarations and concept expressions" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Description.O1.Document "Checking a concept inclusion" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Description.O1.Check "Eliminating impossible types" (level := 3)}
+
+{includeTutorial "." LogicDsl.Logics.Description.O1.Document "Checking a concept inclusion" (level := 3)}
 
 ## Named individuals
 
-{includeListing "." LogicDsl.Logics.Description.O2.AbstractSyntax "Assertions about individuals" (level := 3)}
+An *individual name* lets us state membership or a relationship
+about a particular element. An inclusion applies to Alice if she
+belongs to its left-hand concept. O2 gives us a way to state that
+premise and ask what it entails about her.
 
-{includeListing "." LogicDsl.Logics.Description.O2.Semantics "Interpreting individual names" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Description.O2.AbstractSyntax "Assertions about individuals" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Description.O2.Grammar "Writing assertions" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Description.O2.Semantics "Interpreting individual names" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Description.O2.Elaboration "Resolving individual names" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Description.O2.Grammar "Writing assertions" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Description.O2.Check "Assigning types to individuals" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Description.O2.Elaboration "Resolving individual names" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Description.O2.Document "Checking an assertion and its countermodel" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Description.O2.Check "Assigning types to individuals" (level := 3)}
+
+{includeTutorial "." LogicDsl.Logics.Description.O2.Document "Checking an assertion and its countermodel" (level := 3)}
 
 # Graphs
 

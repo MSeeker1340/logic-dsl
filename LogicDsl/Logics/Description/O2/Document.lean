@@ -10,6 +10,15 @@ namespace LogicDsl.O2
 
 open Lean Elab Command
 
+/-!
+Each O2 document starts with an empty ontology. In addition to
+O1's vocabulary and inclusions, it accepts individual
+declarations and assertions. A bare `def alice` makes an
+individual name available. An inclusion or assertion can be a
+premise or a `#check` claim. The elaborator adds premises to
+the sentence list and checks claims against the current list.
+-/
+
 declare_syntax_cat o2Item
 syntax o1Decl : o2Item
 syntax "def" ident : o2Item
@@ -42,8 +51,15 @@ elab_rules : command
   | `(dsl o2 { $[$items:o2Item;]* }) => liftCoreM (elabDocument items)
 
 /-!
-In the semantics module’s countermodel, both declared names denote
-`false`. The only parent target is `true`, which has no declared name.
+This ontology says that every person has a parent who is a
+person and that Alice and Bob are people. At the first check,
+`HasParent(alice)` must hold because the inclusion applies to
+Alice. At the second, recall the countermodel in which both
+names denote `false` and only `true` is a parent target.
+Can either check change the ontology? Both leave the premises
+as they found them. The following bare assertion supplies
+`Parent(alice, bob)` as a premise, so the edge is
+entailed at the final check.
 -/
 
 dsl o2 {
@@ -60,5 +76,13 @@ dsl o2 {
   Parent(alice, bob);
   #check Parent(alice, bob);
 }
+
+/-!
+The three results distinguish what the ontology requires of a
+witness, what it says about a particular pair of names, and
+what changes when we add an assertion. A model that satisfies
+the earlier premises can fail the named edge. Once we supply
+that edge, every model of the new premises must satisfy it.
+-/
 
 end LogicDsl.O2

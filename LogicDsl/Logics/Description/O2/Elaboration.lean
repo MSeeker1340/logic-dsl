@@ -9,6 +9,14 @@ namespace LogicDsl.O2
 
 open Lean
 
+/-!
+The vocabulary of individuals records which names may occur in
+assertions. We add that list to the O1 terminology context and
+prevent a declaration from reusing a name in either part.
+Declaring a name makes it available for lookup. The domain
+element it denotes belongs to the interpretation.
+-/
+
 structure Context where
   terminology : O1.Context := {}
   individuals : List String := []
@@ -35,6 +43,17 @@ private def lookupIndividual (context : Context) (source : Ident) :
   unless context.individuals.contains name do
     throwErrorAt source "unknown individual '{name}'"
   return name
+
+/-!
+Elaborating a sentence checks each position according to its
+kind. The old inclusion case delegates to O1. In
+`Person(alice)`, O1 resolves the concept and O2 checks that
+`alice` has been declared as an individual. In
+`Parent(alice, bob)`, O1 resolves the role name and O2 checks
+both endpoints. With these names resolved, the checker can ask
+which of O1's surviving types satisfy the assertions about
+each individual.
+-/
 
 def elabSentence (context : Context) (source : TSyntax `o2Sentence) :
     CoreM Sentence := do

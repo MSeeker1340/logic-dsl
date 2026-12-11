@@ -5,6 +5,21 @@ set_option doc.verso true
 
 namespace LogicDsl.O2
 
+/-!
+An *assignment of types to names* describes what must hold of
+the individuals in a candidate model. The O1 checker gives us
+the types realizable under the inclusions. Each concept
+assertion restricts the choice of type for its name, and each
+role assertion requires an allowed edge between the chosen
+types. An actual model provides such choices by reading off
+the type at each denotation.
+
+The search chooses a type for each name in an assertion, testing its
+required memberships as it goes. Once both endpoints of every
+asserted edge have a type, it can test all the edges. If a
+choice fails, the next candidate type is tried.
+-/
+
 private structure RoleAssertion where
   role : String
   subject : String
@@ -29,6 +44,32 @@ private def assignTypes (types : List O1.ElementType) (memberships :
         rest
         ((name, element) :: assigned)
 
+/-!
+Conversely, a successful assignment can be realized in a model.
+Start with the O1 construction using one anonymous element for
+each surviving type. Add one named copy of its assigned type
+for each name, giving the copy the primitive memberships of its
+type. From each copy, add all allowed edges to the
+anonymous elements so its restrictions have their witnesses.
+Add the asserted edges between the named copies. These edges
+are allowed, so they preserve each source's restrictions.
+Names mentioned only in declarations can denote any element
+of the nonempty domain.
+
+The model just constructed uses a separate copy for each name
+to show that such a model exists. The interpretation rules
+still allow names to co-denote. The construction works because
+O2 has no individual equality or restrictions on the number
+of successors.
+
+When looking for a violation of an inclusion, we ask for a
+surviving type with one extra property: it must satisfy the
+violation concept. Any element, named or anonymous, can witness
+that violation. Without this extra requirement, the search
+still needs at least one surviving type because the domain
+must be nonempty.
+-/
+
 private def hasModel (sentences : List Sentence) (witness : Option
     O1.Concept) : Bool :=
   let axioms := sentences.filterMap fun
@@ -48,9 +89,20 @@ private def hasModel (sentences : List Sentence) (witness : Option
     assignTypes types memberships edges names []
 
 /-!
-Named elements can take their required role successors from the
-realizable types of anonymous elements. This lets a model omit every
-unasserted edge between named elements.
+Each possible claim tells us what to look for in a countermodel.
+An inclusion can fail at any element. An assertion of concept
+membership can fail only at the denotation of its name, so
+the checker adds the negated concept as a requirement on that
+name. For a positive role assertion, the construction above
+includes only the asserted edges between named copies. Thus
+a role edge follows if it is asserted or if the ontology has
+no model. Otherwise that construction omits the requested
+edge and gives a countermodel.
+
+The searches are finite because the type list and the list of
+names are finite. The number of types can grow exponentially
+with the number of atoms collected by O1, and this second
+search may try many assignments of those types to names.
 -/
 
 def entails (sentences : List Sentence) (claim : Sentence) : Bool :=
