@@ -64,19 +64,11 @@ whose names Lean already provides.
 
 ## Planning the reading order
 
-Open the proposed reading order with the chapter’s conceptual motivation.
-In terms the reader knows from the preceding chapters, explain what they
-can already express or establish, what question this leaves open, and how
-the new concept addresses it. For each section, carry that argument forward
-to the next language or implementation decision. Then choose a checked
-example or proof that lets the reader examine the decision.
-
-Read the outline once with the worked examples omitted. Can the reader
-still explain why the chapter introduces its central concept and why one
-section leads to the next? If removing a sample query, calculation, or
-output also removes the motivation, supply the missing argument before
-requesting review. Present the reviewed reading order to the user for
-approval before drafting.
+Propose an outline before writing or revising a teaching module. Lead each
+chapter and section with the concept. Explain what it means and why the
+language needs it. Then illustrate it with an example or proof. Explain how the result leads to the
+next step. Have the reviewer read the outline, address its findings, and present the
+reading order to the user for approval before drafting.
 
 Write the tutorial from the point of view of the author and reader designing
 the language together. Explain the design choice the implementation makes.
@@ -183,10 +175,7 @@ Automatically delegate the outline and each completed section to the configured
 `reviewer` in a fresh thread without the author conversation. Supply the exact
 version, its lead-in, reader background, and the prerequisites available at
 that point in the book. If a source is inaccessible, supply the passage.
-Ask the reviewer to state the chapter’s motivating question in the reader’s
-vocabulary and identify the passage that establishes it before the first
-worked example. If the passage is missing, revise the opening. The reviewer
-also follows the reader's route and returns its concept map.
+The reviewer follows the reader's route and returns its concept map.
 
 Decide which findings warrant revision. Locate the earlier explanation when
 it already supplies a prerequisite. Recheck revisions that change what the
