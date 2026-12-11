@@ -7,9 +7,21 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Each request searches all declarations and sentences above it. The
-displayed domain includes atoms that occur in no tuple. When several
-DSLs are imported, `dsl m1 { … }` selects this language explicitly.
+A model request asks for a single interpretation that satisfies every
+sentence above the request. A ground assertion therefore requires a
+tuple in the returned model and leaves room for additional tuples. We
+can ask again with a larger bound while keeping the declarations and
+constraints in force.
+
+For example, the ground sentence `Person("alice")` tests a candidate
+chosen by the search. We can also assert membership in a derived
+relation. Its definition then constrains which primitive tuples the
+search can choose.
+
+The document reader accumulates the checked constraints alongside R1's
+declarations. A successful request displays the whole domain and the
+tuples of each primitive and derived relation. When several DSLs are
+imported, `dsl m1 { … }` selects this language explicitly.
 -/
 
 namespace LogicDsl.M1
@@ -58,6 +70,15 @@ elab_rules : command
   | `(dsl { $[$items:m1Item;]* }) => liftCoreM (elabDocument items)
   | `(dsl m1 { $[$items:m1Item;]* }) => liftCoreM (elabDocument items)
 
+/-!
+In the employment document, how many objects do the three constraints
+force us to have? Alice must be a person. Her membership in the
+projection `Employed` needs a witness in the organization position of
+`Works`. The last constraint rules out Alice herself as that witness.
+Predict the size of the model printed when the bound rises from one to
+three.
+-/
+
 dsl {
   def Person(person);
   def Works(person, org);
@@ -70,9 +91,15 @@ dsl {
 }
 
 /-!
-Two named vertices can reach each other by a single edge. Here the
-constraint excludes that edge, so a satisfying graph needs a third
-vertex.
+The search uses two objects. The fresh name `"$0"` is Alice's employer.
+Projecting the printed employment tuple gives exactly the printed
+member of `Employed`.
+
+Reachability gives another reason a model may need an unnamed object.
+Here the sentences require a positive path from one named endpoint to
+the other and forbid the direct edge. Could loops on the two endpoints
+satisfy both sentences? Trace the first step on which a path leaves the
+start.
 -/
 
 dsl {
@@ -82,5 +109,14 @@ dsl {
   #query model for 2;
   #query model for 3;
 }
+
+/-!
+With only the two named objects, leaving the start for the first time
+requires the forbidden edge. A third object can serve as an
+intermediate vertex. The two printed edges give a positive path through
+it while the direct pair stays absent from `Edge`. The search chose the
+edges. The meaning of positive closure determined whether those choices
+met the constraint.
+-/
 
 end LogicDsl.M1

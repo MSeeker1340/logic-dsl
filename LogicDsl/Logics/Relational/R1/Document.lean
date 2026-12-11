@@ -7,9 +7,15 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-A fact supplies a tuple for a primitive relation. A query evaluates the
-definitions using all tuples supplied so far. When several DSLs are
-imported, `dsl r1 { … }` selects this language explicitly.
+A named definition lets us reuse a construction as the supplied facts
+change. A fact contributes a tuple to a primitive relation. A query
+evaluates the definitions against all the facts above that request, so
+two requests for the same name can give different answers.
+
+The document reader keeps the declarations and the facts separately. At
+a query it uses the requested signature to label the resulting tuples.
+The formatting helper is in the Utilities appendix. When several DSLs
+are imported, `dsl r1 { … }` selects this one explicitly.
 -/
 
 namespace LogicDsl.R1
@@ -52,11 +58,18 @@ elab_rules : command
 
 /-!
 To recover the country for an employment fact, pair each employment
-tuple with every location tuple. Call the organization from the location
-tuple `site` so we can distinguish it from `org` in the employment
-tuple. Selection keeps the pairs where those two values agree.
-Projection keeps the person and country. Composition `Works · Located`
-does these three steps together in this case.
+tuple with every location tuple. Call the organization from the
+location tuple `site` so we can distinguish it from `org` in the
+employment tuple. Selection keeps the pairs where those two values
+agree. Projection keeps the person and country. Composition
+`Works · Located` does these three steps together in this case.
+-/
+
+/-!
+At the first request Alice has two workplaces but only the lab has a
+country. Which tuples will the next request gain once we locate the
+clinic and add Bob? Compare that answer with the request using
+composition.
 -/
 
 dsl {
@@ -82,13 +95,23 @@ dsl {
 }
 
 /-!
+Only the lab supplies a match for Alice at the first request. At the
+second, the clinic supplies another match for Alice and a first one for
+Bob. Projecting leaves one pair for Alice and one for Bob. The two
+definitions of the person–country relation agree here. The last two
+requests show what selection and projection each keep from employment
+alone.
+-/
+
+/-!
 # Positive transitive closure
 
-Which places can we reach without a direct connection? First combine the
+To find pairs of places connected only indirectly, first combine the
 trails and shuttles. Composing these connections with themselves gives
-paths of exactly two steps. Closure allows any positive number of steps.
-Subtract the direct connections from the closure, then keep only the
-destination of each remaining pair.
+paths of exactly two steps. Closure allows any positive number of
+steps. Subtract the direct connections from the closure, then keep only
+the destination of each remaining pair. A destination thus qualifies if
+at least one source can reach it and has no direct connection to it.
 -/
 
 dsl {
@@ -110,12 +133,12 @@ dsl {
 }
 
 /-!
-The museum is two steps from the lab via the library. The direct shuttle
-from the lab to the museum excludes that pair from `Indirect`. The
-shortest path from the lab to the station takes three steps via the
+The museum is two steps from the lab via the library. The direct
+shuttle from the lab to the museum excludes that pair from `Indirect`.
+The shortest path from the lab to the station takes three steps via the
 museum and the park. That pair belongs to `Indirect`. Both the lab and
-the library yield the park as an indirect destination, so the projection
-counts it once.
+the library yield the park as an indirect destination, so the
+projection counts it once.
 -/
 
 end LogicDsl.R1

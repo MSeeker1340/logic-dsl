@@ -51,7 +51,7 @@ branches of this family.
   `D1` in a different direction. Terms can have constructors, and a query
   starts a search for a proof. Unification finds substitutions that let a
   clause apply to the current goal.
-* *Chapter 6 · Relational modeling.* Relational algebra (`R1`) expresses
+* *Chapter 6 · Relation algebra and model finding.* Relation algebra (`R1`) expresses
   the joins of `Q1` as operations on relations. `M1` uses those relation
   expressions in constraints and searches for a satisfying model within a
   bound on the size of its domain.
@@ -212,31 +212,49 @@ own.
 
 {includeTutorial "." LogicDsl.Logics.Relational.P1.Document "Querying list membership" (level := 2)}
 
-# Relational modeling
+# Relation algebra and model finding
 
-{includeListing "." LogicDsl.Logics.Relational.R1.AbstractSyntax "Relation expressions" (level := 2)}
+In Chapter 2 we described a result by saying which assignments satisfy
+a formula. We now want to build a relation in stages. Each stage
+should produce something we can name, inspect, and use as an operand
+in the next stage. We also want to know when we can rearrange those
+stages and get the same result for every choice of the original facts.
 
-{includeListing "." LogicDsl.Logics.Relational.R1.Grammar "Writing relation expressions" (level := 2)}
+*Relation algebra* gives us operations on relations whose results are
+themselves relations. An expression records a construction, and a law
+tells us when two constructions agree. R1 implements these operations
+on finite sets of tuples.
 
-{includeListing "." LogicDsl.Logics.Relational.R1.Elaboration "Checking labels and arity" (level := 2)}
+For example, suppose we know where people work and in which country
+each workplace is located. We can pair each employment tuple with each
+location tuple, keep the pairs whose workplaces agree, and keep just
+the person and country from each match. The result is another relation.
+We can give it a name, use it in another expression, or ask whether a
+shorter expression would compute the same pairs.
 
-{includeListing "." LogicDsl.Logics.Relational.R1.Evaluation "Computing tuples" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.R1.AbstractSyntax "Relation expressions" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.R1.Document "Querying supplied relations" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.R1.Grammar "Writing relation expressions" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.R1.Laws "Laws of relational expressions" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.R1.Elaboration "Checking labels and arity" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.M1.AbstractSyntax "Sentences about relations" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.R1.Evaluation "Computing tuples" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.M1.Grammar "Writing constraints" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.R1.Document "Querying supplied relations" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.M1.Elaboration "Checking constraint sentences" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.R1.Laws "Laws of relational expressions" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.M1.Evaluation "Evaluating a candidate model" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.M1.AbstractSyntax "Sentences about relations" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.M1.Search "Searching within a scope" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.M1.Grammar "Writing constraints" (level := 2)}
 
-{includeListing "." LogicDsl.Logics.Relational.M1.Document "Finding a model" (level := 2)}
+{includeTutorial "." LogicDsl.Logics.Relational.M1.Elaboration "Checking constraint sentences" (level := 2)}
+
+{includeTutorial "." LogicDsl.Logics.Relational.M1.Evaluation "Evaluating a candidate model" (level := 2)}
+
+{includeTutorial "." LogicDsl.Logics.Relational.M1.Search "Searching within a scope" (level := 2)}
+
+{includeTutorial "." LogicDsl.Logics.Relational.M1.Document "Finding a model" (level := 2)}
 
 # Description logics
 

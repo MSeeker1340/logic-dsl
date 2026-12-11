@@ -3,7 +3,7 @@ type: Project Reference
 title: "Relational Modeling"
 description: "Records the R1 relational algebra and M1 bounded model-search contracts, checked examples, and verification limits."
 tags: ["relational-algebra", "model-finding", "r1", "m1", "tutorial"]
-timestamp: 2026-12-03T00:00:00Z
+timestamp: 2026-12-11T00:00:00Z
 ---
 
 # Relational modeling
@@ -15,6 +15,24 @@ The S6 implementation pass is complete. The public entry points are
 `dsl r1 { … }` or `dsl m1 { … }` to select the parser explicitly.
 The [surface specification](./surface-language-specification.md#r1-and-m1)
 gives their common notation.
+
+## Chapter 6 writing review
+
+Chapter 6 introduces relation algebra through the need to compose and
+reuse constructions on relations. The employment example traces a
+composition through product, selection, and projection. The graph
+example distinguishes two-step paths, positive closure, and the removal
+of direct connections. M1 keeps the algebraic definitions and asks
+which primitive relations can satisfy sentences about their results.
+
+Independent reader review covered all twelve sections. Revisions
+introduced the operations before their syntax trees, made the two
+directions of the closure proof explicit, and traced the role of a
+ground requirement when ruling out a one-object employment model.
+The Lean module bodies and inclusion order match revision `88d59e0`,
+which includes the checked classical algebra and its listing format.
+Lean proves the R1 closure theorem. The argument for exhausting the
+bounded M1 search is informal.
 
 ## R1 contract
 
@@ -186,7 +204,7 @@ of primitive tuples. The ordered definitions then determine the rest of
 the model. This reasoning assumes well-formed declarations and closed
 constraints, as checked by document elaboration.
 
-## Writing handoff
+## Worked examples
 
 Introduce relations, tuples, and tuple positions through the employment and
 reachability examples. Use the employment example to develop the classical

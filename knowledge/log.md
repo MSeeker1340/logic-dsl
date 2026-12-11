@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- Chapter 6 now renders R1 and M1 as tutorials, from composing relations through finding a model for constraints. [Writing review](./project/s6-progress.md#chapter-6-writing-review)
+
 - Chapter 5 now renders all six Horn programming sections as tutorials with checked examples. [Writing review](./project/s5-progress.md#chapter-5-writing-review)
 
 ## 2026-12-10

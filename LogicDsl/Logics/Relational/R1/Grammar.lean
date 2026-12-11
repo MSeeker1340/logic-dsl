@@ -4,8 +4,24 @@ set_option doc.verso true
 set_option doc.verso.suggestions false
 
 /-!
-Postfix closure binds most tightly. Selection and projection come next,
-then product and composition, then union and difference.
+The written algebra needs to show which relation each operation acts
+on. We write selection as `σ(org = "lab") Works` and projection as
+`π(person) Works`. A label names a tuple position, while a quoted
+string supplies a value directly. For composition we place the dot `·`
+between the two relations whose ends we want to match.
+
+Grouping affects the result. If we want to project a person from a
+product, we can write `π(person) (Works × Location)`. Without the
+parentheses we project from `Works` first, then pair the shorter tuples
+with location tuples. The grammar makes that reading precise by giving
+projection a higher precedence than product. The postfix sign `⁺` for
+positive closure binds even more tightly. Union and difference have the
+lowest precedence, so taking the union of two compositions needs no
+parentheses. Equal-precedence binary operations group to the left.
+
+A definition starts with the familiar F0 header. An optional expression
+after `:=` tells us how to compute the declared relation. Its header
+supplies the labels that subsequent expressions will see.
 -/
 
 namespace LogicDsl.R1

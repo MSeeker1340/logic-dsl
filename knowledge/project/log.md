@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- Completed reader review of the twelve Chapter 6 sections on relation algebra and bounded model finding. [Chapter review](./s6-progress.md#chapter-6-writing-review)
+
 - Completed Chapter 5 and its independent reader review. The chapter traces list membership through term unification, clause selection, and bounded proof search. [Chapter review](./s5-progress.md#chapter-5-writing-review)
 
 ## 2026-12-10
