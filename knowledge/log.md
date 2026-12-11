@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- Chapter 8 now renders the G1, G2, Q2, and V1 modules as tutorials with checked results. [Writing review](./project/s8-progress.md#chapter-8-writing-review)
+
 - Rewrote Chapter 6 from the checked implementation and restored tutorial rendering at its original address. [Writing review](./project/s6-progress.md#chapter-6-writing-review)
 
 - Chapter 5 now renders all six Horn programming sections as tutorials with checked examples. [Writing review](./project/s5-progress.md#chapter-5-writing-review)

@@ -328,55 +328,79 @@ premise and ask what it entails about her.
 
 # Graphs
 
+A *graph* records relationships as labeled, directed edges. An edge
+can say that Alice works at a workplace, and another can say where
+that same workplace is located. This representation gives us a
+common input for three questions. What follows from the graph and its
+schema? Which assignments match a pattern of edges? Which assignments
+violate a requirement on the supplied graph?
+
 ## Graphs and blank nodes
 
-{includeListing "." LogicDsl.Logics.Graph.G1.AbstractSyntax "Nodes and triples" (level := 3)}
+A *blank node* lets several edges refer to the same object while
+leaving its identity open. G1 uses a blank node to connect Alice's
+employment edge with an edge giving the workplace's location.
 
-{includeListing "." LogicDsl.Logics.Graph.G1.Semantics "Giving blank nodes witnesses" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.G1.AbstractSyntax "Nodes and triples" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Graph.G1.Grammar "Writing triples" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.G1.Semantics "Giving blank nodes witnesses" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Graph.G1.Elaboration "Resolving graph names" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.G1.Grammar "Writing triples" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Graph.G1.Document "Recording a graph" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.G1.Elaboration "Resolving graph names" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Graph.G1.Answers "Displaying graph terms" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.G1.Document "Recording a graph" (level := 3)}
+
+{includeTutorial "." LogicDsl.Logics.Graph.G1.Answers "Displaying graph terms" (level := 3)}
 
 ## Schema inference
 
-{includeListing "." LogicDsl.Logics.Graph.G2.AbstractSyntax "Edges, schema statements, and memberships" (level := 3)}
+A *schema* describes how classes and edge labels are related. G2
+uses those descriptions to derive new edges and memberships. A rule
+about affiliations can classify a workplace once we have derived an
+affiliation edge to it.
 
-{includeListing "." LogicDsl.Logics.Graph.G2.Grammar "Writing schema statements" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.G2.AbstractSyntax "Edges, schema statements, and memberships" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Graph.G2.Elaboration "Resolving names in schema statements" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.G2.Grammar "Writing schema statements" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Graph.G2.Evaluation "Closing a graph under schema rules" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.G2.Elaboration "Resolving names in schema statements" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Graph.G2.Document "Checking schema consequences" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.G2.Evaluation "Closing a graph under schema rules" (level := 3)}
+
+{includeTutorial "." LogicDsl.Logics.Graph.G2.Document "Checking schema consequences" (level := 3)}
 
 ## Graph queries
 
-{includeListing "." LogicDsl.Logics.Graph.Q2.AbstractSyntax "Patterns and projections" (level := 3)}
+A *graph query* finds assignments that agree with a pattern of edges.
+Q2 keeps track of every match, so two matches can give the same
+visible answer after we choose which values to show.
 
-{includeListing "." LogicDsl.Logics.Graph.Q2.Grammar "Writing graph queries" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.Q2.AbstractSyntax "Patterns and projections" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Graph.Q2.Elaboration "Resolving pattern variables" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.Q2.Grammar "Writing graph queries" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Graph.Q2.Evaluation "Matching and projecting" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.Q2.Elaboration "Resolving pattern variables" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Graph.Q2.Document "Querying a graph" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.Q2.Evaluation "Matching and projecting" (level := 3)}
+
+{includeTutorial "." LogicDsl.Logics.Graph.Q2.Document "Querying a graph" (level := 3)}
 
 ## Graph validation
 
-{includeListing "." LogicDsl.Logics.Graph.V1.AbstractSyntax "Predicates over graph nodes" (level := 3)}
+*Validation* finds assignments under which a requirement fails on
+the supplied graph. V1 can report a person whose project assignment
+calls for an employer edge when that edge is missing.
 
-{includeListing "." LogicDsl.Logics.Graph.V1.Grammar "Writing validation predicates" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.V1.AbstractSyntax "Predicates over graph nodes" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Graph.V1.Elaboration "Resolving validation variables" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.V1.Grammar "Writing validation predicates" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Graph.V1.Evaluation "Finding falsifying assignments" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.V1.Elaboration "Resolving validation variables" (level := 3)}
 
-{includeListing "." LogicDsl.Logics.Graph.V1.Document "Validating a graph" (level := 3)}
+{includeTutorial "." LogicDsl.Logics.Graph.V1.Evaluation "Finding falsifying assignments" (level := 3)}
+
+{includeTutorial "." LogicDsl.Logics.Graph.V1.Document "Validating a graph" (level := 3)}
 
 # Utilities
 %%%

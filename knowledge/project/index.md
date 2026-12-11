@@ -10,5 +10,5 @@
 - [Horn programming](./s5-progress.md) - Records the reviewed Horn programming chapter, its membership proof traces, and verification limits.
 - [Relational modeling](./s6-progress.md) - Records the reviewed chapter on relation algebra, positive paths and bounded model finding.
 - [Description logics](./s7-progress.md) - Records the reviewed chapter on entailment, type elimination, and assertions about named individuals.
-- [Graphs](./s8-progress.md) - Records G1 graphs, G2 schema syntax and closure, Q2 bag queries, V1 validation, and the final implementation handoff.
+- [Graphs](./s8-progress.md) - Records the reviewed chapter on blank nodes, schema closure, bag queries, and graph validation.
 - [Update log](./log.md) - Newest-first changes in this scope.

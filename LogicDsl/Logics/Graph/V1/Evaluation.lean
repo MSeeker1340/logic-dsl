@@ -3,6 +3,22 @@ import LogicDsl.Logics.Graph.V1.AbstractSyntax
 
 set_option doc.verso true
 
+/-!
+The *validation domain* consists of the nodes occurring as subjects
+or objects in the supplied graph. These nodes supply both the
+parameter values and the existential witnesses. An edge property
+by itself contributes no node to this domain. A blank endpoint
+can serve as a value just like a named endpoint. An employer
+witness must come from this graph and have the required incoming
+employment edge. The check uses recorded edges at the request.
+
+Given an assignment, we resolve each endpoint and test atom
+membership. Implication fails just when its antecedent holds and
+its consequent fails. For an existential we try the domain nodes
+until the body holds for one of them. The assignment passed to
+the body uses the new value for the binder, so a nested binder
+with the same name shadows an outer one for that call.
+-/
 namespace LogicDsl.V1
 
 open LogicDsl.G1 (Graph Node)
@@ -29,6 +45,12 @@ private def Formula.holds (graph : Graph) (nodes : List Node)
     nodes.any fun node => body.holds graph nodes (assignment.insert
       binder node)
 
+/-!
+To report failures, enumerate the possible parameter values.
+The empty parameter list has one assignment, with an empty row.
+For each parameter, pair each tail assignment with every domain
+node. The resulting row follows the parameter order.
+-/
 private def assignments (nodes : List Node) : List String → List (List
     Node × Assignment)
   | [] => [([], {})]
@@ -38,10 +60,10 @@ private def assignments (nodes : List Node) : List String → List (List
         node)
 
 /-!
-The domain consists of the subject and object nodes in the supplied
-graph. The report keeps the assignments where the predicate is false. In
-the employment example, that means a project assignment exists and an
-employer witness is missing.
+The report keeps a row exactly when its assignment makes the
+predicate false. In the employment requirement, this means the
+graph supplies a project witness for the person and supplies
+no employer witness.
 -/
 def Predicate.violations (predicate : Predicate) (graph : Graph) : List
     (List Node) :=
@@ -51,4 +73,8 @@ def Predicate.violations (predicate : Predicate) (graph : Graph) : List
     if predicate.body.holds graph nodes assignment then none else some
       row
 
+/-!
+The report can now name the values for which the check fails.
+Adding an edge can change whether an assignment belongs in it.
+-/
 end LogicDsl.V1

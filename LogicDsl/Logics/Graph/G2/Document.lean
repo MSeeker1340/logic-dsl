@@ -5,6 +5,13 @@ import LogicDsl.Logics.Graph.G2.Evaluation
 set_option doc.verso true
 set_option doc.verso.suggestions false
 
+/-!
+A G2 check asks whether a statement is in the closure of the ontology
+at the request. The block still processes inputs from top to bottom.
+When it reaches a check, it materializes the current ontology, tests
+for the requested triple or assertion, and returns the context.
+Later assertions can therefore change the result of the same request.
+-/
 namespace LogicDsl.G2
 
 open Lean Elab Command
@@ -36,9 +43,16 @@ elab_rules : command
     let _ ← items.foldlM elabItem ({} : Context)
 
 /-!
-The recorded edge with property `"subclass"` is an ordinary edge. The
-subclass statement that follows gives the instance its broader class.
-The last check needs both the subproperty and range statements.
+# Classifying a workplace
+
+The workplace belongs to the lab class. The example first records an
+ordinary edge labeled {lit}`"subclass"` between the class nodes, then
+adds an explicit subclass statement between them. Predict which of the
+first two checks can use the subclass rule.
+
+The final two checks follow the other chain. Alice works at the blank
+workplace. A subproperty statement makes that an affiliation, and the
+range statement classifies the object of that affiliation.
 -/
 dsl g2 {
   def OrgGraph(subject, property, object);
@@ -55,4 +69,14 @@ dsl g2 {
   #check instance_of(workplace, "affiliation_class");
 }
 
+/-!
+The first check returns {lit}`false`. The ordinary edge is a triple, and
+the subclass rule needs a subclass statement. The second returns
+{lit}`true` because the explicit inclusion supplies that premise. The
+third finds the derived affiliation edge. The fourth finds the workplace
+membership after the range rule uses that edge.
+
+Closure answers which statements these rules derive. We next ask
+which assignments fit a pattern of graph edges.
+-/
 end LogicDsl.G2

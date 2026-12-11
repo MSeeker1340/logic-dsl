@@ -2,6 +2,8 @@
 
 ## 2026-12-11
 
+- Completed Chapter 8 and its first-reader review. The chapter follows blank-node witnesses, rule closure, projected matches, and validation failures through the checked graph examples. [Writing review](./s8-progress.md#chapter-8-writing-review)
+
 - Completed the Chapter 7 writing pass and independent reader review. The chapter teaches ontology entailment through role restrictions, type elimination, and the unnamed-parent countermodel. [Writing review](./s7-progress.md#chapter-7-writing-review)
 
 - Rewrote Chapter 6 from the checked implementation and restored tutorial rendering at its original address. [Writing review](./s6-progress.md#chapter-6-writing-review)

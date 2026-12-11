@@ -5,6 +5,14 @@ import LogicDsl.Utilities.Syntax
 
 set_option doc.verso true
 
+/-!
+A validation variable must come from a predicate parameter or an
+enclosing existential binder. The context stores the named predicates
+alongside the G1 input. To elaborate an atom we check the graph
+relation and resolve the endpoints as terms. A quoted name denotes
+a named term. In a formula, a bare identifier denotes a variable
+and needs to be in scope.
+-/
 namespace LogicDsl.V1
 
 open Lean
@@ -36,6 +44,14 @@ private def elabAtom (context : G1.Context) (scope : List String)
       elabTerm scope object)
   | _ => throwErrorAt source "expected a validation atom"
 
+/-!
+When we enter an existential body, we extend the current scope with
+the binder. Both branches of a conjunction or implication start
+with the same incoming scope. This keeps a project variable bound
+on one side of the implication from becoming available on the
+other. The syntax utility in the appendix justifies recursion
+into smaller syntax trees.
+-/
 private def elabFormula (context : G1.Context) (scope : List String)
     (source : TSyntax `v1Formula) : CoreM Formula := do
   match source with
@@ -55,6 +71,11 @@ termination_by sizeOf source.raw
 decreasing_by
   all_goals exact sizeOf_getArg_lt_of_kind (by assumption) (by decide)
 
+/-!
+At a definition, distinct header parameters start the scope. We
+store the resulting formula under a name that is fresh among graph
+declarations and earlier predicates.
+-/
 def Context.checkNewName (context : Context) (source : Ident) : CoreM
     String := do
   let name := identifierName source
@@ -75,4 +96,8 @@ def elabDefinition (context : Context) (source : TSyntax `v1Definition)
       context.predicates.insert name ⟨labels, formula⟩ }
   | _ => throwErrorAt source "expected a validation predicate"
 
+/-!
+Elaboration gives us a scoped formula. To check it, we still need
+to specify which nodes the parameters and witnesses can range over.
+-/
 end LogicDsl.V1

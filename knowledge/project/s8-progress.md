@@ -1,7 +1,7 @@
 ---
 type: Project Plan
 title: "Graphs"
-description: "Records the checked graph representation, schema inference, bag queries, validation, and the S8 writing handoff."
+description: "Records the checked graph representation, schema inference, bag queries, validation, and the reviewed Chapter 8 tutorial."
 tags: ["s8", "graphs", "schema-inference", "queries", "validation"]
 timestamp: 2026-12-09T06:29:05Z
 ---
@@ -130,3 +130,25 @@ G2, then trace the two Q2 matching assignments through projection. In V1,
 trace the assignment that makes the implication false, then recheck after
 adding its witness. The G1 theorem applies throughout the stated G1 model
 class. The G2, Q2, and V1 document outcomes are executable examples.
+
+## Chapter 8 writing review
+
+The chapter follows the shared workplace from G1's existential
+interpretation into G2's schema rules. It traces Q2's two full matches
+for Alice through a projection and follows V1's missing employer
+witness from the first validation report to the repaired graph.
+The final section shows how a Lean caller can supply a materialized
+graph when querying or validating.
+
+Independent first-reader review covered all 21 sections. The revisions
+clarified the roles of edge properties and position labels, the scope of
+the G1 entailment theorem, the invariant behind G2's closure loop, and
+the difference between a full match and the row Q2 displays. They also
+made V1's existential grouping and graph-relative witnesses explicit.
+A second reading checked those explanations and prompted the argument
+that later G2 rounds stay within the original candidate bounds.
+
+The Lean source matches revision `88d59e0`, which includes the
+accepted implementation and its subsequent example and layout updates,
+outside module prose and blank lines. [Book.lean](../../Book.lean)
+keeps the same module order and renders all 21 sections as tutorials.

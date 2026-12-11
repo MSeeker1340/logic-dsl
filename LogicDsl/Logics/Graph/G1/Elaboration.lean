@@ -4,6 +4,14 @@ import LogicDsl.Utilities.Names
 
 set_option doc.verso true
 
+/-!
+Name resolution ties a bare handle to the blank node declared earlier
+in the same document. The context keeps those handles alongside the
+triples accumulated so far. It has room for one triple relation,
+initially absent. The relation identifier and blank handles share a
+declaration namespace. Quoted endpoints elaborate directly to named
+nodes, and bare endpoints need a lookup in the list of blank handles.
+-/
 namespace LogicDsl.G1
 
 open Lean
@@ -19,6 +27,10 @@ def Context.hasName (context : Context) (name : String) : Bool :=
   context.blanks.contains name || context.relation.any (fun relation =>
     relation.1 == name)
 
+/-!
+Q2 and V1 add their own definitions. They use {lit}`declaredName` to
+check G1 declaration names against those additional definitions.
+-/
 /--
 The identifier introduced by a graph declaration, if this item makes
 one.
@@ -57,6 +69,13 @@ def elabTriple (context : Context) (source : TSyntax `g1Triple) : CoreM
       elabNode context object⟩
   | _ => throwErrorAt source "expected a graph triple"
 
+/-!
+Elaborating an input either extends the vocabulary or adds a triple.
+Alongside the declaration checks, we verify that the relation has
+three distinct labels. The names utility from the appendix reads
+identifiers and checks label uniqueness. Once a triple has a known
+relation and resolved endpoints, set insertion records it.
+-/
 def elabInput (context : Context) (source : TSyntax `g1Input) : CoreM
     Context := do
   match source with
@@ -83,4 +102,8 @@ def elabInput (context : Context) (source : TSyntax `g1Input) : CoreM
       context triple) }
   | _ => throwErrorAt source "unrecognized graph input"
 
+/-!
+With a context update for each input, we can walk through a whole
+document and answer a request wherever it occurs.
+-/
 end LogicDsl.G1

@@ -4,6 +4,15 @@ import LogicDsl.Logics.Graph.Q2.Grammar
 
 set_option doc.verso true
 
+/-!
+A pattern variable gets its scope from the definition header. In a
+graph assertion a bare identifier refers to a blank handle. Inside
+a pattern it refers to a variable. Its occurrences within a single
+match agree, while different matches can bind it to different values.
+The context keeps previously defined queries alongside the G1 input.
+We reuse G1's check for the triple relation and the names utility's
+check for distinct parameters.
+-/
 namespace LogicDsl.Q2
 
 open Lean
@@ -47,6 +56,16 @@ def Context.checkNewName (context : Context) (source : Ident) : CoreM
     throwErrorAt source "name '{name}' is already declared"
   return name
 
+/-!
+A definition needs a name distinct from earlier queries and G1
+declarations. A pattern definition also checks that every parameter
+occurs in a pattern. Together with the check on each variable
+occurrence, this means that a successful full match binds every header
+variable. In a projection definition the list after {lit}`π` must agree
+with the new header in order. Each column must be visible in the source
+query. The new query keeps the source patterns and replaces the output
+labels.
+-/
 def elabDefinition (context : Context) (source : TSyntax `q2Definition)
     : CoreM Context := do
   match source with
@@ -83,4 +102,8 @@ def elabDefinition (context : Context) (source : TSyntax `q2Definition)
       context.queries.insert name { query with labels } }
   | _ => throwErrorAt source "expected a graph query definition"
 
+/-!
+We can now find assignments to the full set of pattern variables,
+then read just the requested values from each one.
+-/
 end LogicDsl.Q2
