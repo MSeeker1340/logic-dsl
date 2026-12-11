@@ -20,7 +20,7 @@ metaprogramming as the languages require it.
 3. [Many-sorted facts and queries](https://mseeker1340.github.io/logic-dsl/Many-sorted-facts-and-queries/)
 4. [Datalog](https://mseeker1340.github.io/logic-dsl/Datalog/)
 5. [Horn programming](https://mseeker1340.github.io/logic-dsl/Horn-programming/)
-6. [Relation algebra and model finding](https://mseeker1340.github.io/logic-dsl/Relation-algebra-and-model-finding/)
+6. [Relation algebra and model finding](https://mseeker1340.github.io/logic-dsl/Relational-modeling/)
 7. [Description logics](https://mseeker1340.github.io/logic-dsl/Description-logics/)
 8. [Graphs](https://mseeker1340.github.io/logic-dsl/Graphs/)
 
